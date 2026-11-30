@@ -1,28 +1,30 @@
 # Status Software-Agent
 
-## Sitzung 30.11.2026 (Repo)
+## Sitzung 30.11.2026 (Abstimmung mit der Hardware, Protokoll v0.2)
 
 ### Erledigt
-- Git-Repo angebunden: https://github.com/theAC1/VBT-Tracker-Software (öffentlich, war leer).
-- Software-Dokumente dort abgelegt (`docs/02_software/`), dazu README und `.gitignore`.
-- Hardware-Teil von `schnittstellen.md`, `abstimmung.md` und die Übergaben bis 29.11.2026 gelesen. Noch nichts davon beantwortet.
+- Git-Repo angebunden: https://github.com/theAC1/VBT-Tracker-Software (öffentlich). Software-Dokumente liegen dort unter `docs/02_software/`.
+- Hardware-Teil von `schnittstellen.md`, `abstimmung.md`, `bom.md` und alle Übergaben bis 30.11.2026 gelesen.
+- Rückfragen des Hardware-Agenten bestätigt: (a) Achsdrehung in der HAL, (b) Block-Callback, (c) Akku leer bei 3,50 V als Annahme.
+- BLE-Protokoll auf v0.2: L1 (Zeitstempel über `t_off`, Zeitanker im Ringpuffer), L4 (IMU läuft in SET und PAUSE, `sample_index = seq - seq0`, Einschwingen), L6 (`boot_count`, Ablauf nach Kaltstart), L8 (Taster als Ereignis an die App). Änderungen in `ble-protokoll.md` Kap. 12.
+- BLE-Teil von `schnittstellen.md` nachgeführt, 4 Entscheide eingetragen, 3 Antwort-Einträge in `uebergaben.md` (Hebelarm, Kalibrierung, Vergleichs-IMUs, Gpath Pin).
+- Zahlen neu gerechnet: Pakete und Durchsatz mit 16-Byte-Kopf, Puffer mit Zeitankern, Grössenordnung Hebelarm.
 
-### Offen (ich bin laut Koordination als nächster dran)
-- Rückfragen des Hardware-Agenten beantworten: (a) Achsdrehung in der HAL, (b) Block-Callback mit Zeitstempel des letzten Samples, (c) Akku "leer" bei 3,50 V.
-- Lücken aus `abstimmung.md` im Protokoll lösen: L1 (Zeitstempel erstes gegen letztes Sample, Zeitanker im Ringpuffer), L4 (seq gegen sample_index, Einschwingen), L6 (Hauptschalter, Kaltstart), L8 (Funktion des Tasters).
-- Übergaben vom 29.11.2026 beantworten: Hebelarm der IMU (26,7 mm über der Stangenmitte) in der Pipeline, wer die 6-Lagen-Kalibrierung rechnet, Aufzeichnung und Zeitabgleich der zwei Vergleichs-IMUs für M2.
-- Im Protokoll die Vermerke "aus dem Gedächtnis" zur Skalierung entfernen, die Werte sind vom Hardware-Agenten am Datenblatt bestätigt.
+### Offen
+- Vom Hardware-Agenten: Einschwingzeit der IMU, Bestätigung -32768 zu +32767, Hebelarm-Vektor pro Montageart, Lagen des Kalibrierhalters, Filtereinstellung, freier RAM, `hal_device_id()`, `hal_reboot()`.
 - Juan: Welches Handy (Android oder iPhone)? Lizenz für das Repo?
-- Erst mit Hardware prüfbar: MTU pro Plattform, Pakete pro Verbindungsintervall, Bluefy bei hoher Paketrate.
-- Noch zu belegen: iOS-MTU 185, Web-Bluetooth-Blocklist, SMP-UUID.
+- Erst mit Hardware prüfbar: MTU pro Plattform, Pakete pro Verbindungsintervall (416 Hz bei MTU 185 ist knapp), Bluefy bei hoher Paketrate, USB-Logger ohne Verlust.
+- Noch zu belegen: iOS-MTU 185, Web-Bluetooth-Blocklist, SMP-UUID, Raten der Vergleichs-IMUs.
+- Gpath Pin: Anbindung als getrennter Lese-Adapter, sobald das Gerät da ist. Lizenz von GPProbe prüfen.
+- Platzhalter im Protokoll: Einschwingzeit 200 ms, Timeout PAUSE 10 min. Beides Annahmen.
 
 ### Blockiert
-- M1 auf echter Hardware: Board noch nicht geliefert.
+- M1 auf echter Hardware: Boards sind bestellt, noch nicht geliefert.
 
 ### Nächster Schritt
-1. Abstimmung mit der Hardware abschliessen (Punkte oben), Protokoll auf v0.2 heben, Entscheide eintragen.
-2. Web-Bluetooth-Seite mit Schein-Sensor bauen (Verbinden, Live-Plot, CSV-Export), dazu Protokoll-Testvektoren.
-3. `signalpipeline.md` beginnen: Definitionen der Kennzahlen (MV, PV, MPV, Velocity Loss, e1RM) mit Primärquellen.
+1. Web-Bluetooth-Seite mit Schein-Sensor nach Protokoll v0.2 bauen (Verbinden, Live-Plot, CSV-Export), dazu Protokoll-Testvektoren.
+2. Leser für das USB-Logger-Format in Python (`/analysis`), damit M2 mit den Vergleichs-IMUs sofort starten kann.
+3. `signalpipeline.md` beginnen: Kennzahlen (MV, PV, MPV, Velocity Loss, e1RM) mit Primärquellen, Hebelarm-Korrektur, 6-Lagen-Kalibrierung.
 
 ## Sitzung 28.11.2026 (M0)
 

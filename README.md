@@ -8,7 +8,7 @@ Software für einen selbst gebauten VBT-Sensor (Velocity Based Training): BLE-Ü
 
 | Pfad | Inhalt |
 |---|---|
-| `docs/02_software/ble-protokoll.md` | BLE-Protokoll v0.1: GATT, UUIDs, Paketformate, Kommandos, Verhalten bei Verbindungsabbruch, OTA |
+| `docs/02_software/ble-protokoll.md` | BLE-Protokoll v0.2: GATT, UUIDs, Paketformate, Kommandos, Verhalten bei Verbindungsabbruch, OTA |
 | `docs/02_software/architektur.md` | Rechenort, App-Framework, Repo-Struktur, Arbeiten ohne Hardware |
 | `docs/02_software/status.md` | Erledigt, offen, blockiert, nächster Schritt |
 
