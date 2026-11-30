@@ -1,5 +1,22 @@
 # Status Software-Agent
 
+## Sitzung 30.11.2026 (Pipeline in Python, Simulation)
+
+### Erledigt
+- `analysis/` im Repo: Simulator mit bekannter Wahrheit, Pipeline (Lage, Ruhe-Erkennung, Driftmodell, Weg-Bedingung, Hauptrichtung, Hebelarm, Kennzahlen), 10 Tests, Vergleichsskript.
+- `docs/02_software/simulation.md`: Ergebnisse aus 11 Szenarien mit je 20 Läufen und die vorläufige Wahl der Verfahren.
+- `signalpipeline.md` nachgeführt: Zahlen zur Enode-Studie aus Suchtreffern, Nachtrag zum Lagefilter, zwei neue Hypothesen zur Überschätzung.
+
+### Offen
+- Alles ist Simulation. Das Modell ist gutmütiger als die Wirklichkeit (keine Stösse, kein Nachschwingen der Stange, keine Temperatur).
+- Volltext der Enode-Studie und VQF-Paper: Abruf zweimal an der Freigabe gescheitert.
+- Noch nicht gebaut: Hebelgeräte (Drehung), Neuausrichtung der Lage im Satz, Mehrlagen-Kalibrierung, MPV-Definition mit Quelle.
+
+### Nächster Schritt
+1. Web-Bluetooth-Seite mit Schein-Sensor nach Protokoll v0.2 (speist dieselben Simulationsdaten ein).
+2. Leser für das USB-Logger-Format, damit M2 mit den Vergleichs-IMUs sofort starten kann.
+3. Mehrlagen-Kalibrierung und Hebelgeräte in die Simulation aufnehmen.
+
 ## Sitzung 30.11.2026 (Recherche zu den Schwächen der Auswertung)
 
 ### Erledigt

@@ -16,3 +16,4 @@ dist/
 # Geheimnisse
 .env
 .env.*
+.pytest_cache/

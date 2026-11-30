@@ -2,7 +2,7 @@
 
 Software für einen selbst gebauten VBT-Sensor (Velocity Based Training): BLE-Übertragung, Firmware-Anwendungsschicht, Signalverarbeitung und App. Der Sensor misst mit einer 6-Achsen-IMU an der Langhantel, die App wertet live aus.
 
-**Stand 30.11.2026: Entwurf. Es gibt noch keinen Code und keine Hardware, nichts ist gemessen oder getestet.**
+**Stand 30.11.2026: Entwurf. Die Signalpipeline läuft in Python auf simulierten Daten. Es gibt noch keine Hardware und keine echte Messung.**
 
 ## Inhalt
 
@@ -11,6 +11,8 @@ Software für einen selbst gebauten VBT-Sensor (Velocity Based Training): BLE-Ü
 | `docs/02_software/ble-protokoll.md` | BLE-Protokoll v0.2: GATT, UUIDs, Paketformate, Kommandos, Verhalten bei Verbindungsabbruch, OTA |
 | `docs/02_software/architektur.md` | Rechenort, App-Framework, Repo-Struktur, Arbeiten ohne Hardware |
 | `docs/02_software/signalpipeline.md` | Fehlerbudget, bekannte Schwächen der IMU-Auswertung und Gegenmassnahmen, Prüfplan |
+| `docs/02_software/simulation.md` | Erste Ergebnisse der Pipeline auf simulierten Daten |
+| `analysis/` | Python: Simulator, Pipeline, Tests |
 | `docs/02_software/status.md` | Erledigt, offen, blockiert, nächster Schritt |
 
 Die Dokumente verweisen auf `docs/shared/`, `docs/01_hardware/` und `docs/00_recherche/`. Diese liegen nicht in diesem Repo, sondern im Projekt-Arbeitsbereich, wo Hardware und Software abgestimmt werden.

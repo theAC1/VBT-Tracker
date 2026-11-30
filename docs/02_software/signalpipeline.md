@@ -1,6 +1,6 @@
 # Signalpipeline: bekannte Schwächen und Gegenmassnahmen
 
-Stand 30.11.2026, Software-Agent. Status: Recherche und Konzept. Nichts davon ist implementiert oder gemessen. Welche Massnahme wirklich hilft, entscheidet sich in M2 an echten Rohdaten.
+Stand 30.11.2026, Software-Agent. Status: Recherche und Konzept. Ein Teil der Massnahmen ist seit dem 30.11.2026 in Python umgesetzt und in der Simulation geprüft (`simulation.md`), gemessen ist nichts. Welche Massnahme wirklich hilft, entscheidet sich in M2 an echten Rohdaten.
 
 Kennzeichnung: **[Q]** = Quelle gelesen (Liste am Ende, teils nur Abstract), **[R]** = selbst gerechnet, **[A]** = Annahme oder eigene Überlegung, noch zu prüfen.
 
@@ -36,6 +36,8 @@ Reihenfolge der Wichtigkeit für die Langhantel: Offset, Drift ohne Stillstand, 
 2. **Gyro-Bias in jeder Ruhephase neu schätzen.** Vor dem Satz und zwischen den Sätzen liegt die Hantel still, das reicht dafür.
 3. **Restfehler in Ruhe abziehen.** In Ruhe muss die Beschleunigung nach Abzug der Schwerkraft null sein. Was übrig bleibt, ist der Offset in der aktuellen Lage und wird abgezogen. Das macht auch gym-imu so. [Q14] Bei der Langhantel ändert sich die Lage im Satz kaum, damit ist der grösste Einzelfehler aus Kap. 1 weitgehend weg. [A]
 4. **Nachträglich rechnen.** Die Kennzahlen einer Wiederholung braucht die App erst nach deren Ende. Sie kann also Daten vor und nach der Wiederholung nutzen (Offline-Variante, Glättung), statt nur vorwärts zu rechnen.
+
+**Nachtrag aus der Simulation (30.11.2026, `simulation.md`):** Auf schräger Bahn lagen die Filter mit Accelerometer-Korrektur schlechter als die reine Kreisel-Integration nach einer Ausrichtung in Ruhe (Mahony 8,4 %, VQF 3,6 %, Kreisel 0,4 % Fehler). Die Bewegung selbst täuscht den Filter. Vorläufige Wahl für kurze Sätze ist deshalb: Lage aus der Ruhe, danach nur Kreisel. VQF bleibt Kandidat für lange Sätze. Das ist ein Ergebnis des Modells und wird in M2 geprüft.
 
 ## 3. Schwäche: Drift, vor allem bei schnellen Wiederholungen ohne Pause
 
@@ -81,7 +83,7 @@ Daraus ergeben sich drei Betriebsarten: senkrecht (Langhantel, Gewichtsstapel), 
 
 ## 6. Schwäche: Überschätzung bei leichten, schnellen Lasten
 
-Das ist kein Sonderfall des Gpath Pin. Auch der Enode lieferte gegen einen genauen Wegsensor zu hohe Geschwindigkeiten (Kniebeuge und Bankdrücken, 30, 50 und 70 % 1RM, 53 Probanden). [Q12] Eine ältere Übersicht stufte dagegen 7 von 8 IMU-Modellen bei geraden Bahnen als valide ein [Q13], eine weitere Studie fand IMUs bei Kniebeuge und Umsetzen schlechter als Seilzug und Video-App. [Q15] Die Lage ist also uneinheitlich. Die Ursachen der Überschätzung habe ich nicht belegt gefunden.
+Das ist kein Sonderfall des Gpath Pin. Auch der Enode lieferte gegen einen genauen Wegsensor zu hohe Geschwindigkeiten (Kniebeuge und Bankdrücken, 30, 50 und 70 % 1RM, 53 Probanden). [Q12] Aus den Suchtreffern zum Volltext: Die Abweichung war in allen Messungen systematisch, der mittlere Fehler lag bei 0,036 bis 0,198 m/s (4 bis 42 %), bei 70 % 1RM noch rund 8 %, bei 30 % am grössten. [Q19] Der Sensor sass dabei in der Mitte der Stange. [Q20] Der Messort erklärt die Überschätzung dort also nicht. Eine ältere Übersicht stufte dagegen 7 von 8 IMU-Modellen bei geraden Bahnen als valide ein [Q13], eine weitere Studie fand IMUs bei Kniebeuge und Umsetzen schlechter als Seilzug und Video-App. [Q15] Die Lage ist also uneinheitlich. Die Ursachen der Überschätzung habe ich nicht belegt gefunden.
 
 Hypothesen, die wir in M2 gezielt prüfen [A]:
 1. **Rep-Grenzen:** Wird der Anfang zu spät erkannt, fehlt der langsame Teil und der Mittelwert steigt.
@@ -89,6 +91,10 @@ Hypothesen, die wir in M2 gezielt prüfen [A]:
 3. **Drehung der Stange mit Hebelarm:** siehe Kap. 1.
 4. **Abtastrate und Filter:** Der Pin liefert laut Recherche 80 Hz. Wir zeichnen mit 416 Hz auf und rechnen offline herunter, um den Einfluss zu sehen.
 5. **Fehler der Abtastrate:** bei uns über Zeitstempel abgefangen.
+6. **Schwingungen:** In der Simulation hob eine Schwingung von 15 Hz die Spitzengeschwindigkeit um 0,02 m/s an, die mittlere blieb gleich. Gegenmittel: Tiefpass nur für die Spitze.
+7. **Definition der Wiederholung:** Je nach Schwelle für Anfang und Ende ändert sich die mittlere Geschwindigkeit im Modell um mehrere Prozent. Gerät und Referenz müssen gleich rechnen.
+
+Die Simulation zeigt ausserdem: Offset, Rauschen und Gyro-Nullrate allein ergeben nur rund 1 % Fehler (`simulation.md`). Sie erklären die berichtete Überschätzung nicht.
 
 ## 7. Sensor-Kalibrierung ohne genaue Winkel
 
@@ -124,7 +130,7 @@ Referenz jeweils Video oder Seilzug. Der Gpath Pin und die Vergleichs-IMUs laufe
 
 ## 10. Nicht gelesen oder nicht belegt
 
-- Volltext der Enode-Studie [Q12] (Abruf nicht möglich, nur Abstract): Höhe der Überschätzung und vermutete Ursachen fehlen.
+- Volltext der Enode-Studie [Q12] (Abruf zweimal nicht möglich): Die Höhe der Überschätzung kenne ich nur aus Suchtreffern [Q19], die von den Autoren vermuteten Ursachen fehlen weiterhin.
 - Genauigkeitszahlen von VQF und der Vergleich mit Mahony.
 - Methodenteil von [Q8].
 - Alle mit [A] markierten Punkte sind eigene Überlegungen ohne Quelle.
@@ -148,3 +154,5 @@ Referenz jeweils Video oder Seilzug. Der Gpath Pin und die Vergleichs-IMUs laufe
 - [Q16] Appleby et al. 2018, Messort an der Stange: https://core.ac.uk/download/210552076.pdf
 - [Q17] Tedaldi et al. 2014, IMU-Kalibrierung ohne Hilfsmittel: https://imeko.org/publications/tc4-2014/IMEKO-TC4-2014-429.pdf
 - [Q18] Webering et al. 2022, verbesserte Kalibrierung mit Hilfsobjekt: https://arxiv.org/abs/2207.04801v1
+- [Q19] EnodePro-Studie, Auszüge aus Suchtreffern zum Volltext: https://pmc.ncbi.nlm.nih.gov/articles/PMC11769546/ und https://www.db-thueringen.de/servlets/MCRFileNodeServlet/dbt_derivate_00066662/sensors-25-00549-v2.pdf
+- [Q20] Bildunterschrift zur selben Studie (Sensor in der Stangenmitte): https://www.researchgate.net/figure/The-Micro-Epsilon-WPS-1250-MK46-CR-P10-displacement-sensor-attached-to-the-side-of-the_fig4_388068757
