@@ -2,3 +2,4 @@ docs/01_hardware/cad/out/model.json
 __pycache__/
 *.pyc
 .DS_Store
+.local/
