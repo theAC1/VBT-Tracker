@@ -1,4 +1,4 @@
-# Gehäuse-Entwurf v0.4
+# Gehäuse-Entwurf v0.5
 
 Stand 30.11.2026, Hardware-Agent. Status: Entwurf im CAD. Nichts gedruckt, nichts gemessen, keine Hardware vorhanden.
 
@@ -8,6 +8,7 @@ Legende: [B] belegt, [A] Annahme, [O] offen, [R] gerechnet (aus dem CAD-Modell).
 - CAD-Quelle (parametrisch, Python/CadQuery): `docs/01_hardware/cad/vbt_gehaeuse.py`
 - Exporte im Repository: `docs/01_hardware/cad/out/` (STEP der Baugruppe, STEP pro Druckteil, STL in Drucklage, Prüfbericht)
 - Board-Frage: `docs/01_hardware/board-bewertung.md`
+- Verdrahtung: `docs/01_hardware/verdrahtung.md`
 
 ## 1. Versionen
 
@@ -17,6 +18,7 @@ Legende: [B] belegt, [A] Annahme, [O] offen, [R] gerechnet (aus dem CAD-Modell).
 | v0.2 | Board nach KiCad-Datei von Seeed, Gehäuse 1 mm schmaler, Adapter halb so schwer, Magnete und Litzen weg von der Antenne, Reset-Loch, Klettband-Führung |
 | v0.3 | Taster von oben, Band über der Deckelfuge, Fasen, Kalibrierhalter als neues Teil |
 | v0.4 | Magnete nach Bestellung von Juan: Ø 8 x 4 mm statt Ø 12 x 3 mm, je 3 in Gehäuse und Adapter. Gehäuse und Adapter je 1 mm höher |
+| v0.5 | Magnete neu verteilt: 3 auf der Mittellinie, 1 am Board-Ende, je 4 in Gehäuse und Adapter. Litzenschacht breiter. Litzen und Teile-Infos in der 3D-Ansicht |
 
 ### Was v0.3 ändert
 
@@ -29,20 +31,24 @@ Legende: [B] belegt, [A] Annahme, [O] offen, [R] gerechnet (aus dem CAD-Modell).
 | Kanten | scharf | Fase 0,4 mm am Boden, 0,6 mm am Deckel | sauberer Sitz im Adapter trotz erster Druckschicht, angenehmer in der Hand |
 | Kalibrierung | keine Vorrichtung | Kalibrierhalter mit 6 ebenen Aussenflächen | Das Gehäuse selbst hat wegen Band, Hebel und Stecker keine 6 sauberen Flächen |
 
-### Was v0.4 ändert
+### Was v0.4 und v0.5 ändern
 
 Juan hat RS PRO Neodym-Scheiben Ø 8 x 4 mm bestellt (10 Stück, Haftkraft 1,49 kg laut Händler). Das Gehäuse übernimmt diese Magnete.
 
-- Je **3 Magnete** in Gehäuse und Adapter statt 2, in einer Reihe auf der Mittellinie (X 7 / 17 / 27 mm), alle unter dem Akku. Rechnerisch 3 x 1,49 = 4,5 kg gegenüber vorher 2 x 2,4 = 4,8 kg, jeweils direkt auf Stahl. [B Händlerwerte, Summe ist eine Näherung]
-- Der Kalibrierhalter bekommt 2 Magnete (unter dem ersten und dritten des Gehäuses). Bedarf total 8, bestellt sind 10.
-- Die Magnete sind 1 mm höher. Deshalb ist der Boden 5,4 statt 4,4 mm dick und das Gehäuse 13,2 statt 12,2 mm hoch. Der Innenraum ist unverändert, alles darin liegt 1 mm höher.
-- Der Adapter ist ebenfalls 1 mm höher, damit die Flanken des Prismas gleich lang bleiben.
-- Die Magnete liegen weiter von der Antenne weg (9,6 statt 7,6 mm). [R]
-- Zwischen den Magnettaschen bleiben Stege von 1,7 mm. [R]
+- Die Magnete sind 1 mm höher als geplant. Deshalb ist der Boden 5,4 statt 4,4 mm dick und das Gehäuse 13,2 statt 12,2 mm hoch. Der Innenraum ist unverändert. Der Adapter ist ebenfalls 1 mm höher, damit die Flanken des Prismas gleich lang bleiben. (v0.4)
+- **Lage in v0.5:** je 4 Magnete in Gehäuse und Adapter, deckungsgleich übereinander.
+  - Drei auf der Mittellinie bei X 6,5 / 18,5 / 30,5 mm. Nur dort liegt der Adapter-Magnet nah an der Stange (0,6 mm Kunststoff plus bis 0,35 mm Luft). Neben der Mittellinie wächst der Abstand zur runden Stange schnell.
+  - Einer am Board-Ende bei X 39 / Y 23,8 mm, in der Ecke bei USB-C. Er hält Gehäuse und Adapter gegen Abkippen zusammen und hilft auf flachem Stahl. Zur Stange trägt er wenig bei.
+- **Warum nicht symmetrisch:** Unter dem Board liegen zwei Sperrzonen. Die Chip-Antenne (Metall in der Nähe verstimmt sie) und die Spule des Spannungswandlers (ein starker Magnet direkt darunter kann sie sättigen, auf der Achse wären es über 100 mT [A, Rechnung]). Die Ecke bei USB-C ist die einzige Stelle am Board-Ende mit Abstand zu beiden.
+- Rechnerisch 4 x 1,49 = 6,0 kg auf flachem Stahl, an der Stange tragen vor allem die drei auf der Mittellinie (4,5 kg, vorher 2 x 2,4 = 4,8 kg). [B Händlerwerte, Summen sind Näherungen]
+- Der Kalibrierhalter bekommt 2 Magnete. Bedarf total 10, bestellt sind 10.
+- Im Adapter sitzt der Magnet am Board-Ende auf einem eigenen Sockel in der Tasche. [R]
+- Litzenschacht zwischen Akku und Board von 3,9 auf 6,3 mm verbreitert.
+- 3D-Ansicht: Explosion bis 300 %, jedes Teil anklickbar mit Massen und Anschlüssen, Einzelansicht, Litzen eingezeichnet, Gehäuse durchsichtig schaltbar, Reiter «Verkabelung».
 
 ## 2. Masse
 
-| | Ziel | Entwurf v0.4 | gpath Pin |
+| | Ziel | Entwurf v0.5 | gpath Pin |
 |---|---|---|---|
 | Gehäuse (L x B x H) | ca. 50 x 28 x 15 mm | 53 x 30 x 13,2 mm | 57 x 30 x 17 mm |
 | mit TPU-Band | | 55,4 x 32,4 x 13,2 mm | |
@@ -54,12 +60,12 @@ Juan hat RS PRO Neodym-Scheiben Ø 8 x 4 mm bestellt (10 Stück, Haftkraft 1,49 
 
 | Teil | Material | Zweck |
 |---|---|---|
-| Unterteil | PETG | Wanne mit 3 Magnettaschen, Akkufach, Board-Auflage, Bedienstreifen, 2 Schraubdome |
+| Unterteil | PETG | Wanne mit 4 Magnettaschen, Akkufach, Board-Auflage, Bedienstreifen, 2 Schraubdome |
 | Deckel | PETG | Platte 1,2 mm mit Rand, Federzunge für den Taster, 2 Schrauben M2, Rastnasen, LED-Fenster, Reset-Loch |
 | TPU-Band | TPU | Stossschutz rundum und Abdeckung der Deckelfuge. Nur aussen, nicht im Kraftfluss |
-| Hantel-Adapter | PETG | 90-Grad-Prisma für Ø 28 bis 29 mm, 3 Magnete, Rand, Klettband-Führung |
+| Hantel-Adapter | PETG | 90-Grad-Prisma für Ø 28 bis 29 mm, 4 Magnete, Rand, Klettband-Führung |
 | Kalibrierhalter | PETG | Offene Schale, Sensor sitzt wie auf dem Adapter (Rand und 2 Magnete). 6 Aussenflächen zum Ablegen |
-| Bauteile (Platzhalter) | | XIAO nRF52840 Sense, Akku LP502030, 8 Magnete Ø 8 x 4, Schiebeschalter, Taster, 2 Schrauben M2 x 6 |
+| Bauteile (Platzhalter) | | XIAO nRF52840 Sense, Akku LP502030, 10 Magnete Ø 8 x 4, Schiebeschalter, Taster, 2 Schrauben M2 x 6 |
 
 ## 4. Aufbau
 
@@ -118,7 +124,7 @@ Nicht aus der Datei: Dicke der Leiterplatte (dort steht der KiCad-Standardwert 1
 | Anforderung | Lösung |
 |---|---|
 | IMU starr montiert | Board liegt auf einem festen Rahmen, die IMU sitzt 4 mm neben der unterstützten Kante. Fixierung mit dünnem Klebeband ohne Schaum oder zwei Tropfen Kleber, Niederhalter im Deckel mit 0,1 mm Luft |
-| Magnettaschen | 3 Scheibenmagnete Ø 8 x 4 im Boden auf der Mittellinie, 0,6 mm Haut, Druckpause |
+| Magnettaschen | 4 Scheibenmagnete Ø 8 x 4 im Boden (3 auf der Mittellinie, 1 am Board-Ende), 0,6 mm Haut, Druckpause |
 | Gewichtsstapel | Gehäuse direkt mit dem flachen Boden auf die Stahlplatte |
 | Langhantel Ø 28 bis 29 | Adapter mit 90-Grad-Prisma, zwei Linien Kontakt. Luft zur Mittelfläche 0,35 mm (Ø 29) bzw. 0,14 mm (Ø 28) [R] |
 | Nicht magnetische Stangen | Klettband 20 mm um Stange, Adapter und Gehäuse, Aussparungen am Adapter halten es |
@@ -129,17 +135,17 @@ Nicht aus der Datei: Dicke der Leiterplatte (dort steht der KiCad-Standardwert 1
 | Taster | von oben über die Federzunge, Kraft geht auf die Stange |
 | Hauptschalter | liegt im Bedienstreifen, Hebel durch ein Fenster im Band |
 | 6-Lagen-Kalibrierung | Sensor in den Kalibrierhalter setzen, Halter nacheinander auf alle 6 Flächen legen. Die Auswertung braucht nur Ruhe in 6 verschiedenen Lagen, keine exakten Winkel [A] |
-| Funk | Antenne zeigt zur Aussenwand, darunter und davor keine Litzen und kein Kunststoff. Abstand zu Magnet 9,6 mm, zu Akku 6,9 mm, zur Schraube 9,2 mm [R] |
+| Funk | Antenne zeigt zur Aussenwand, darunter und davor keine Litzen und kein Kunststoff. Abstand zu Magnet 6,2 mm, zu Akku 6,9 mm, zur Schraube 9,2 mm [R] |
 
-Litzenführung: Akku-Minus direkt durch die Lücke im Trennsteg zum GND-Pad. Akku-Plus über die Akku-Oberseite zum Schalter und von dort zurück zum VBAT-Pad. Tasterlitzen ebenso zu D1 und GND. Nichts läuft an der Antenne vorbei.
+Litzenführung: Alle Litzen zum Board gehen durch den Litzenschacht zwischen Akku und Board (1,4 x 6,3 mm). Akku-Minus waagrecht zum GND-Pad. Akku-Plus im Schacht hoch und über die Akku-Oberseite zum Schalter, von dort zurück zum Pad BAT+. Tasterlitzen ebenso zu D1 und GND. Nichts läuft an der Antenne vorbei. Details und Schaltbild: `verdrahtung.md`.
 
 ## 7. Druck auf dem X2D (Vorschlag, nicht getestet) [A]
 
 | Teil | Material | Lage | Stützen | Druckpause |
 |---|---|---|---|---|
-| Unterteil | PETG | Boden auf dem Bett | keine | bei z = 4,8 mm: 3 Magnete einlegen, gleiche Polung, mit Sekundenkleber sichern |
+| Unterteil | PETG | Boden auf dem Bett | keine | bei z = 4,8 mm: 4 Magnete einlegen, gleiche Polung, mit Sekundenkleber sichern |
 | Deckel | PETG | Aussenseite auf dem Bett (STL ist schon gedreht) | keine | |
-| Hantel-Adapter | PETG | Standflächen auf dem Bett, Prisma nach unten | keine | bei z = 12,6 mm: 3 Magnete, Polung so, dass sie die Gehäusemagnete anziehen |
+| Hantel-Adapter | PETG | Standflächen auf dem Bett, Prisma nach unten | keine | bei z = 12,6 mm: 4 Magnete, Polung so, dass sie die Gehäusemagnete anziehen |
 | Kalibrierhalter | PETG | Boden auf dem Bett | keine | bei z = 4,8 mm: 2 Magnete, Polung wie beim Adapter |
 | Band | TPU | als Ring stehend | keine | |
 
@@ -152,15 +158,15 @@ Litzenführung: Akku-Minus direkt durch die Lücke im Trennsteg zum GND-Pad. Akk
 
 ## 8. Gewicht (Schätzung) [R/A]
 
-| Posten | v0.2 | v0.3 | v0.4 |
+| Posten | v0.2 | v0.3 | v0.5 |
 |---|---|---|---|
-| Unterteil, Deckel, Band (voll gefüllt gerechnet) | 15,2 g | 15,4 g | 17,8 g |
-| Akku 6, Board ca. 3 [A], Magnete, Kleinteile ca. 2 [A] | 16,1 g | 16,2 g | 15,5 g |
-| **Sensor ohne Adapter** | ca. 31 g | ca. 32 g | **ca. 33 g** |
-| Adapter mit Magneten | 14,0 g | 14,1 g | 13,8 g |
+| Unterteil, Deckel, Band (voll gefüllt gerechnet) | 15,2 g | 15,4 g | 17,5 g |
+| Akku 6, Board ca. 3 [A], Magnete, Kleinteile ca. 2 [A] | 16,1 g | 16,2 g | 17,0 g |
+| **Sensor ohne Adapter** | ca. 31 g | ca. 32 g | **ca. 35 g** |
+| Adapter mit Magneten | 14,0 g | 14,1 g | 15,8 g |
 | Kalibrierhalter mit 2 Magneten (bleibt zu Hause) | | 21,7 g | 23,1 g |
 
-Magnet Ø 8 x 4 mm mit 1,5 g pro Stück gerechnet [A, Dichte 7,5 g/cm³]. Mit 20 % Füllung im Boden dürfte der Sensor bei rund 29 g landen [A]. Original: 32 g.
+Magnet Ø 8 x 4 mm mit 1,5 g pro Stück gerechnet [A, Dichte 7,5 g/cm³]. Mit 20 % Füllung im Boden dürfte der Sensor bei rund 31 g landen [A]. Original: 32 g.
 
 ## 9. Prüfung
 
@@ -183,6 +189,9 @@ Magnet Ø 8 x 4 mm mit 1,5 g pro Stück gerechnet [A, Dichte 7,5 g/cm³]. Mit 20
 8. **Deckelverschluss.** 2 Schrauben M2 in PETG plus Rastnasen, ungetestet. [O]
 9. **LED-Sichtbarkeit.** 3,8 mm Luft zwischen LED und Fenster. Helles oder transparentes PETG für den Deckel hilft. [A]
 10. **Kalibrierhalter.** Ebenheit und Rechtwinkligkeit hängen vom Druck ab. Für die Kalibrierung genügt das voraussichtlich, als Winkelnormal taugt der Halter nicht. [A]
+11. **Magnet am Board-Ende.** Er liegt 6,5 mm (Rand bis Mitte) neben der Spule des Spannungswandlers und 6,2 mm neben der Antenne. Am Ort der Spule schätze ich das Feld auf die Grössenordnung 10 mT [A, Dipolnäherung mit angenommener Remanenz 1,2 T]. Ob das den Wandler stört, zeigt nur die Messung. Fällt der Test schlecht aus, entfällt dieser Magnet oder der Wandler wird in der Firmware abgeschaltet. [O]
+12. **Litzenschacht.** 1,4 x 6,3 mm für drei senkrechte Litzen ist eng und hängt von der echten Länge des Akkus ab. [O]
+13. **Keine Magnet-Reserve.** Alle 10 bestellten Magnete sind verplant. Neodym ist spröde. Bricht einer, bleiben die zwei im Kalibrierhalter weg (Sensor dort mit Klebeband sichern). [A]
 
 ## 11. Was noch optimiert werden könnte (nicht in v0.3)
 
@@ -200,7 +209,7 @@ Magnet Ø 8 x 4 mm mit 1,5 g pro Stück gerechnet [A, Dichte 7,5 g/cm³]. Mit 20
 
 ## 12. Auswirkungen auf die BOM
 
-- Magnete: 8 Stück Ø 8 x 4 (3 Gehäuse, 3 Adapter, 2 Kalibrierhalter). Bestellt sind 10 (RS PRO, über Galaxus).
+- Magnete: 10 Stück Ø 8 x 4 (4 Gehäuse, 4 Adapter, 2 Kalibrierhalter). Bestellt sind 10 (RS PRO, über Galaxus), es bleibt keine Reserve.
 - Schiebeschalter Typ SS-12D00-G3 (Hebel 3 mm), 2 Stück.
 - Taster 6 x 6 mm, Bauhöhe 4,3 mm, 2 Stück.
 - Schrauben 2 x M2 x 6, Kopf höchstens Ø 3,8 mm.

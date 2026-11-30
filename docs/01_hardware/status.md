@@ -1,6 +1,6 @@
 # Status Hardware
 
-Letzte Aktualisierung: 30.11.2026 (Sitzung 11, Gehäuse v0.4 für die bestellten Magnete)
+Letzte Aktualisierung: 30.11.2026 (Sitzung 12, Gehäuse v0.5, Verdrahtung, neue 3D-Ansicht)
 
 ## Erledigt
 - Sitzung 1 (M0): `bom.md`, Hardware-Teil von `schnittstellen.md` (H1 bis H8), Übergaben und Entscheide.
@@ -34,6 +34,12 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 11, Gehäuse v0.4 für die bestellten
   - Entscheid Juan: Der Gpath Pin dient als Vergleich. Später wird geprüft, wie er sich an eine eigene Software anbinden lässt (Übergabe an den Software-Agenten).
   - Qwiic-Kabel in der Schweiz gesucht: Galaxus hat keines mit Dupont-Enden, BerryBase Schweiz listet SparkFun-Adapterkabel.
 
+- Sitzung 12 (Rückmeldung Juan: Magnete schlecht platziert, Adapter-Magnete nicht erkennbar, Explosion zu klein, Teile nicht einzeln abfragbar, Verkabelung fehlt):
+  - **Gehäuse v0.5:** Magnete neu verteilt (3 auf der Mittellinie, 1 am Board-Ende, je 4 in Gehäuse und Adapter, 2 im Kalibrierhalter). Litzenschacht verbreitert. Kollisionen neu gerechnet, keine.
+  - **3D-Ansicht neu:** Explosion bis 300 %, Teile anklickbar mit Hüllmass, Gewicht, Funktion und Anschlüssen, Einzelansicht, Litzen im Modell, Gehäuse durchsichtig schaltbar, Adapter-Magnete eigene Farbe, Reiter «Verkabelung» mit Schaltbild.
+  - **Neu `verdrahtung.md`:** Schaltung, Litzenführung, Bauteil-Pins, Prüfstand, Reihenfolge beim Löten.
+  - Befund: Zu den Pads unter dem Board führt nur der Litzenschacht (1,4 x 6,3 mm), das ist eng.
+
 ## Ablage
 - Massgebend für geteilte Dateien (`docs/shared/`, `docs/02_software/`) bleibt das Claude-Projekt. Sie liegen nicht im Hardware-Repository.
 - `docs/01_hardware/` wird in beiden Ablagen geführt. Nach jeder Sitzung beide nachführen.
@@ -41,6 +47,8 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 11, Gehäuse v0.4 für die bestellten
 
 ## Offen
 - Juan: Lötausrüstung und Löterfahrung vorhanden? Davon hängt ab, wie Prüfstand und Einbau verdrahtet werden.
+- Juan: Rückmeldung zur Magnetlage v0.5. Die Lage ist ein Parameter im Skript (`MAG_POS`) und schnell geändert.
+- Zu testen: Magnet am Board-Ende gegen Spule und Antenne, Litzenschacht am echten Akku. Pin-Nummern des DIL24-Adapters fehlen noch.
 - Noch zu bestellen: Taster 6 x 6 x 4,3 mm, Qwiic-Kabel (Empfehlung: Adafruit 4209 mit Steckern, DigiKey 1528-4209-ND, dazu 4397 mit Buchsen), Schalter SS-12D00-G3, Steckbrett und Stiftleisten falls nicht vorhanden.
 - Juan: PPK2 ja/nein, TPU jetzt oder später. Lizenz fürs Repository wählen.
 - Vergleichs-IMUs: Pinbelegung DIL24-Adapter und Adresse des LSM6DSV320X am Datenblatt prüfen, Arduino-Treiber suchen, Prüfstand-Halter konstruieren.
@@ -58,7 +66,7 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 11, Gehäuse v0.4 für die bestellten
 
 ## Nächster Schritt
 1. Restbestellung durch Juan (Taster, Kabel, Schalter).
-2. Datenblatt des DIL24-Adapters lesen, `verdrahtung.md` mit Prüfstand (3 IMUs) und Produkt.
+2. Pin-Nummern des DIL24-Adapters am Schaltplanbild oder am Board klären, Prüfstand-Halter konstruieren.
 3. `schnittstellen.md` nachführen (Board-Fakten, L2, L3, L5, L4).
 4. `firmware-hal.md`, `strombudget.md`, `testplan.md` (mit IMU-Vergleich).
 5. Nach Lieferung: Bauteile messen, CAD-Parameter anpassen, Probedruck.

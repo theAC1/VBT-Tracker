@@ -1,5 +1,5 @@
 {
- "version": "0.4",
+ "version": "0.5",
  "kollisionen": [
   [
    "unterteil",
@@ -8,20 +8,21 @@
   ]
  ],
  "volumen_mm3": {
-  "unterteil": 9930.2,
-  "deckel": 2067.0,
+  "unterteil": 9692.2,
+  "deckel": 2065.8,
   "tpu_band": 2113.6,
-  "hantel_adapter": 7351.7,
+  "hantel_adapter": 7754.4,
   "akku": 3000.0,
   "board": 804.6,
   "imu": 6.4,
   "schalter": 153.1,
   "taster": 133.7,
-  "magnete_gehaeuse": 603.2,
-  "magnete_adapter": 603.2,
+  "magnete_gehaeuse": 804.2,
+  "magnete_adapter": 804.2,
   "schrauben": 67.2,
   "stange": 66052.0,
-  "kalibrierhalter": 15845.2
+  "kalibrierhalter": 15845.2,
+  "magnete_halter": 402.1
  },
  "masse": {
   "gehaeuse_ohne_band": [
@@ -47,14 +48,37 @@
   "magnete": {
    "d": 8.0,
    "h": 4.0,
-   "gehaeuse": 3,
-   "adapter": 3,
+   "lage_xy": [
+    [
+     6.5,
+     15.0
+    ],
+    [
+     18.5,
+     15.0
+    ],
+    [
+     30.5,
+     15.0
+    ],
+    [
+     39.0,
+     23.8
+    ]
+   ],
+   "gehaeuse": 4,
+   "adapter": 4,
    "kalibrierhalter": 2,
    "pause_unterteil_z": 4.8,
    "pause_adapter_z": 12.6,
    "pause_kalibrierhalter_z": 4.8,
-   "steg_zwischen_taschen": 1.7
+   "steg_zwischen_taschen": 3.7,
+   "zu_spule_mitte": 6.55
   },
+  "litzenschacht": [
+   1.4,
+   6.3
+  ],
   "luft_taster_druckstueck": 0.1,
   "zunge_laenge": 11.0,
   "hoehe_ueber_stange_29": 18.75,
@@ -76,16 +100,16 @@
    40.44,
    8.32
   ],
-  "antenne_zu_magnetrand": 9.6,
+  "antenne_zu_magnetrand": 6.21,
   "antenne_zu_schraube": 9.18,
   "antenne_zu_akkukante": 6.89
  },
  "stange_in_adapter_mm3": 0.0,
  "kollisionen_kalibrierhalter": [],
  "gewicht_voll_g": {
-  "unterteil": 12.6,
+  "unterteil": 12.3,
   "deckel": 2.6,
-  "hantel_adapter": 9.3,
+  "hantel_adapter": 9.8,
   "tpu_band": 2.6,
   "kalibrierhalter": 20.1
  }
