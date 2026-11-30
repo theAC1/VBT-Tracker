@@ -1,6 +1,6 @@
 # Status Hardware
 
-Letzte Aktualisierung: 30.11.2026 (Sitzung 12, Gehäuse v0.5, Verdrahtung, neue 3D-Ansicht)
+Letzte Aktualisierung: 30.11.2026 (Sitzung 13, Gehäuse v0.6, Magnete in den Schrägen)
 
 ## Erledigt
 - Sitzung 1 (M0): `bom.md`, Hardware-Teil von `schnittstellen.md` (H1 bis H8), Übergaben und Entscheide.
@@ -40,6 +40,10 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 12, Gehäuse v0.5, Verdrahtung, neue 
   - **Neu `verdrahtung.md`:** Schaltung, Litzenführung, Bauteil-Pins, Prüfstand, Reihenfolge beim Löten.
   - Befund: Zu den Pads unter dem Board führt nur der Litzenschacht (1,4 x 6,3 mm), das ist eng.
 
+- Sitzung 13 (Vorgabe Juan mit Skizzen: Magnete in die Schrägen zur Stange, nicht drei nebeneinander, an den Seiten ist Platz):
+  - **Gehäuse v0.6:** Adapter mit 4 Magneten in den Schrägen (Schlitze von oben, nach dem Druck einkleben). Gehäuse und Adapter mit 3 Magnetpaaren im Dreieck an den Seiten. Kalibrierhalter ohne Magnete. Kollisionen neu gerechnet, keine.
+  - 3D-Ansicht, CAD, Exporte und Doku nachgeführt.
+
 ## Ablage
 - Massgebend für geteilte Dateien (`docs/shared/`, `docs/02_software/`) bleibt das Claude-Projekt. Sie liegen nicht im Hardware-Repository.
 - `docs/01_hardware/` wird in beiden Ablagen geführt. Nach jeder Sitzung beide nachführen.
@@ -47,8 +51,8 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 12, Gehäuse v0.5, Verdrahtung, neue 
 
 ## Offen
 - Juan: Lötausrüstung und Löterfahrung vorhanden? Davon hängt ab, wie Prüfstand und Einbau verdrahtet werden.
-- Juan: Rückmeldung zur Magnetlage v0.5. Die Lage ist ein Parameter im Skript (`MAG_POS`) und schnell geändert.
-- Zu testen: Magnet am Board-Ende gegen Spule und Antenne, Litzenschacht am echten Akku. Pin-Nummern des DIL24-Adapters fehlen noch.
+- Juan: Rückmeldung zur Magnetlage v0.6 (Parameter `MAG_POS`, `FLANK_X`, `FLANK_S` im Skript).
+- Zu testen: Halt an der Stange und dünne Haut über den Flankenmagneten beim Ablegen, Magnet am Board-Ende gegen Spule, Sitz im Kalibrierhalter, Litzenschacht am echten Akku. Pin-Nummern des DIL24-Adapters fehlen noch.
 - Noch zu bestellen: Taster 6 x 6 x 4,3 mm, Qwiic-Kabel (Empfehlung: Adafruit 4209 mit Steckern, DigiKey 1528-4209-ND, dazu 4397 mit Buchsen), Schalter SS-12D00-G3, Steckbrett und Stiftleisten falls nicht vorhanden.
 - Juan: PPK2 ja/nein, TPU jetzt oder später. Lizenz fürs Repository wählen.
 - Vergleichs-IMUs: Pinbelegung DIL24-Adapter und Adresse des LSM6DSV320X am Datenblatt prüfen, Arduino-Treiber suchen, Prüfstand-Halter konstruieren.

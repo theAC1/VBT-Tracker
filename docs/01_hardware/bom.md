@@ -17,7 +17,7 @@ Lagerangaben sind Momentaufnahmen aus Suchtreffern und können veraltet sein. Vo
 | Ladestrom | 50 mA (P0.13 hochohmig lassen) = Standardladung 0,2C der Zelle | Freigabe offen |
 | Hauptschalter | Schiebeschalter in der Akku-Plusleitung, bis Sleep-Strom in M3 gemessen ist | Freigabe offen |
 | Taster | 1 Taster an D1 (P0.03) gegen GND | Abstimmung SW offen |
-| Magnete | RS PRO Neodym-Scheibe Ø 8 x 4 mm (Entscheid Juan, 30.11.2026). Gehäuse v0.5 ist darauf ausgelegt | bestellt |
+| Magnete | RS PRO Neodym-Scheibe Ø 8 x 4 mm (Entscheid Juan, 30.11.2026). Gehäuse v0.6 ist darauf ausgelegt | bestellt |
 | Eigenes PCB | Nein | fix (Arbeitsregel) |
 
 ## 2. BOM Prototyp v1
@@ -29,7 +29,7 @@ Preise inkl. MwSt., ohne Versand, Stand 28.11.2026, wo nicht anders vermerkt.
 | 1 | Seeed Studio XIAO nRF52840 Sense (Hersteller-SKU 102010469) | 2 | Bastelgarage, Art. 422541 | 18.90 | 37.80 | [B] |
 | 1a | Alternative zu 1 | (2) | Chipdepot | 17.50 | (35.00) | [B] |
 | 2 | LiPo Akyga LP502030, 3,7 V 250 mAh, PCM, 5 x 20 x 30 mm, Kabel 150 mm | 2 | Galaxus, Art. 55702793 | 8.60 | 17.20 | [B] Preis, [O] PCM bei dieser Variante |
-| 3 | RS PRO Neodym-Magnet, Scheibe Ø 8 x 4 mm, 10 Stück, Haftkraft 1,49 kg. Bedarf laut Gehäuse v0.5: 10 Stück, keine Reserve | 1 Pack | Galaxus (Versand RS Components), Art. 17536602 | 2.99 | 29.88 | [B] |
+| 3 | RS PRO Neodym-Magnet, Scheibe Ø 8 x 4 mm, 10 Stück, Haftkraft 1,49 kg. Bedarf laut Gehäuse v0.6: 10 Stück (3 Gehäuse, 3 Adapter oben, 4 Adapter in den Schrägen), keine Reserve | 1 Pack | Galaxus (Versand RS Components), Art. 17536602 | 2.99 | 29.88 | [B] |
 | 4 | entfällt (vorher S-12-03-N und S-10-03-N von supermagnete.ch). Zusätzlich vorhanden: Folia Mini-Magnete, 20 Stück, Masse unbekannt | | | | | |
 | 5 | Schiebeschalter 1-polig, Typ SS-12D00-G3 (Hebel 3 mm) | 2 | keine Schweizer Quelle gefunden, nur eBay und Amazon. DigiKey nicht geprüft | unter 1.00 | ca. 2.00 | [O] |
 | 6 | Kurzhubtaster 6 x 6 mm, Bauhöhe 4,3 mm, Durchsteckmontage (Gehäuse v0.3) | 2 bis 5 | BerryBase, Art. KHT66PV43 (in der Schweizer Kategorie gelistet). Alternativ RS (Schurter 1301.9306) oder DigiKey | DE: EUR 0.08, CHF-Preis nicht gesehen | unter 1.00 | [B] Artikel und Masse, [O] CHF-Preis |

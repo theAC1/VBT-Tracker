@@ -1,5 +1,5 @@
 """
-VBT Tracker, Gehaeuse-Entwurf v0.5 (parametrisch, CadQuery)
+VBT Tracker, Gehaeuse-Entwurf v0.6 (parametrisch, CadQuery)
 Stand 30.11.2026, Hardware-Agent. ENTWURF, nicht gedruckt, nicht getestet.
 
 Koordinaten wie in docs/shared/schnittstellen.md (H3):
@@ -36,11 +36,17 @@ Aenderungen v0.5 gegenueber v0.4:
     Sperrzonen: Chip-Antenne und Spule des Spannungswandlers auf dem Board.
   - Litzenschacht zwischen Akku und Board von 3.9 auf 6.3 mm verbreitert.
   - Litzenfuehrung als Linienzuege im Modell (nur Darstellung), Teile-Infos fuer die 3D-Ansicht.
+
+Aenderungen v0.6 gegenueber v0.5 (Vorgabe Juan):
+  - Adapter: 4 Magnete in den Schraegen des Prismas, senkrecht zur Flanke, direkt an der Stange.
+    Sie werden nach dem Druck von oben in Schlitze gelegt und geklebt, keine Druckpause.
+  - Gehaeuse und Adapter: 3 Magnetpaare im Dreieck an den Seiten statt einer Reihe in der Mitte.
+  - Kalibrierhalter ohne Magnete (alle 10 sind verplant), dafuer mit engerem Sitz.
 """
 import json, math, os
 import cadquery as cq
 
-VERSION = "0.5"
+VERSION = "0.6"
 
 # ---------------------------------------------------------------- Parameter
 L, W, H = 53.0, 30.0, 13.2        # Aussenmasse Gehaeuse ohne TPU-Band
@@ -51,9 +57,11 @@ SKIN, MAG_POCKET, COVER = 0.6, 4.2, 0.6
 FLOOR_T = SKIN + MAG_POCKET + COVER          # 5.4, Innenboden
 MAG_D, MAG_H = 8.0, 4.0           # RS PRO Neodym-Scheibe 8 x 4 mm, 1.49 kg (Haendlerangabe) [B]
 MAG_FIT = 0.3                     # Durchmesserzugabe Tasche
-MAG_POS = ((6.5, 15.0), (18.5, 15.0), (30.5, 15.0),   # Mittellinie: nah an der Stange
-           (39.0, 23.8))                             # Board-Ende, weg von Antenne und Spule: gegen Abkippen
-MAG_JIG = (MAG_POS[0], MAG_POS[2])                   # Kalibrierhalter
+MAG_POS = ((6.0, 5.5), (6.0, 24.5),      # Dreieck: zwei Ecken am Akku-Ende
+           (39.6, 23.8))                 # und die Ecke bei USB-C, weg von Antenne und Spule des Boards
+FLANK_X = (16.0, 30.0)                   # Magnete in den Schraegen des Adapters, je Flanke bei diesen X
+FLANK_S = 4.5                            # Mitte des Magnets, gemessen entlang der Flanke ab der Mittelflaeche
+FLANK_SKIN = 0.5                         # Kunststoff zwischen Magnet und Stange (senkrecht zur Flanke)
 YC = W / 2
 
 # Bauteile
@@ -107,7 +115,7 @@ V_FLAT = (BAR_D / 2) * (math.sqrt(2) - 1) - BAR_GAP      # halbe Breite der Flae
 V_END = V_FLAT + (AD_H - AD_TC)    # Ende der Flanke, danach Standflaeche
 AD_WALL, AD_FLANK_T = 1.8, 2.0     # Aussenwand und Flankendicke (senkrecht gemessen) der Taschen
 STRAP_W = 21.0                     # Fuehrung fuer Klettband 20 mm
-JIG_WALL, JIG_GAP, JIG_FLOOR = 2.0, 0.3, 0.6 + MAG_POCKET + 0.4   # Kalibrierhalter
+JIG_WALL, JIG_GAP, JIG_FLOOR = 2.0, 0.15, 2.0              # Kalibrierhalter, ohne Magnete, Sitz ueber das TPU-Band
 
 
 # ---------------------------------------------------------------- Helfer
@@ -277,14 +285,39 @@ def make_adapter():
         for xa, xb in ((x0 + 1.6, xm - 0.6), (xm + 0.6, x1 - 1.6)):
             a = a.cut(cq.Workplane("YZ").polyline(prof).close().extrude(xb - xa).translate((xa, 0, 0)))
         # Fuehrung fuer ein Klettband (fuer nicht magnetische Stangen)
-        ys = sorted((YC + s * (half - 0.8), YC + s * (half + 0.1)))
+        ys = sorted((YC + s * (half - 0.5), YC + s * (half + 0.1)))
         a = a.cut(box(xm - STRAP_W / 2, xm + STRAP_W / 2, ys[0], ys[1], z_land - 0.1, RIM_H + 0.1))
     for mx, my in MAG_POS:                              # Sockel fuer Magnete neben der Mittellinie (in der Tasche)
         if abs(my - YC) > 0.1:
             a = a.union(cyl(mx, my, z_land, 0, MAG_D + MAG_FIT + 3.2).intersect(solid))
-    for mx, my in MAG_POS:                              # Druckpause bei z = -0.4
+    # Magnete in den Schraegen: massiver Block in der Tasche, dann Schlitz von oben mit 45-Grad-Sitz
+    r = (MAG_D + MAG_FIT) / 2
+    g = flank_geo()
+    for sg in (1, -1):
+        for fx in FLANK_X:
+            ya, yb = sorted((YC + sg * d_in, YC + sg * (d_out + 0.01)))
+            a = a.union(box(fx - r - 1.6, fx + r + 1.6, ya, yb, z_land, 0).intersect(solid))
+    for mx, my in MAG_POS:                              # Taschen der oberen Magnete, Druckpause bei z = -0.4
         a = a.cut(cyl(mx, my, -AD_TC + 0.6, -0.4, MAG_D + MAG_FIT))
+    for sg in (1, -1):
+        for fx in FLANK_X:
+            poly = [(YC + sg * d, z) for d, z in g["slot"]]
+            a = a.cut(cq.Workplane("YZ").polyline(poly).close().extrude(2 * r).translate((fx - r, 0, 0)))
     return a, z_land
+
+
+def flank_geo():
+    """Lage der Flankenmagnete im Schnitt (d = Abstand von der Mittelebene, z)."""
+    q = math.sqrt(0.5)
+    r, hp = (MAG_D + MAG_FIT) / 2, MAG_H + 0.15
+    pd, pz = V_FLAT + FLANK_S * q, -AD_TC - FLANK_S * q            # Punkt auf der Flanke unter der Magnetmitte
+    q1 = (pd - r * q + FLANK_SKIN * q, pz + r * q + FLANK_SKIN * q)
+    q2 = (pd + r * q + FLANK_SKIN * q, pz - r * q + FLANK_SKIN * q)
+    q3 = (q2[0] + hp * q, q2[1] + hp * q)
+    apex = -AD_TC + V_FLAT                                          # gedachte Spitze des Prismas
+    gap = {str(dia): round(math.hypot(pd, pz - (apex - dia / 2 * math.sqrt(2))) - dia / 2, 3) for dia in (29, 28)}
+    return {"slot": [q1, q2, q3, (q3[0], 0.1), (q1[0], 0.1)], "base": (pd + FLANK_SKIN * q, pz + FLANK_SKIN * q),
+            "aussen": q3[0], "luft_mitte": gap}
 
 
 # ---------------------------------------------------------------- Kalibrierhalter
@@ -296,8 +329,6 @@ def make_jig():
     j = box(x0, x1, y0, y1, -JIG_FLOOR, zt)
     j = j.cut(rbox(-RIM_GAP, L + RIM_GAP, -RIM_GAP, W + RIM_GAP, 0, 1.31, R_OUT + RIM_GAP))   # Sitz fuer die Bodenkante
     j = j.cut(rbox(-g, L + g, -g, W + g, 1.3, zt + 1, R_OUT + g))                             # Raum fuer Sensor mit Band
-    for mx, my in MAG_JIG:                              # 2 Magnete, Druckpause bei z = -0.4
-        j = j.cut(cyl(mx, my, -JIG_FLOOR + 0.6, -0.4, MAG_D + MAG_FIT))
     xs = SW_X0 + SW[0] / 2
     j = j.cut(box(xs - 3.5, xs + 3.5, y0 - 0.1, -g + 0.1, 3.5, zt + 0.1))                     # frei fuer den Schalterhebel
     for ya, yb in ((y0 - 0.1, -g + 0.1), (W + g - 0.1, y1 + 0.1)):                             # Griffmulden
@@ -337,6 +368,13 @@ def make_components():
     )
     c["magnete_gehaeuse"] = union(*[cyl(mx, my, SKIN, SKIN + MAG_H, MAG_D) for mx, my in MAG_POS])
     c["magnete_adapter"] = union(*[cyl(mx, my, -AD_TC + 0.6, -AD_TC + 0.6 + MAG_H, MAG_D) for mx, my in MAG_POS])
+    g = flank_geo()
+    fl = []
+    for sg in (1, -1):
+        for fx in FLANK_X:                              # Zylinder um die X-Achse gekippt, Achse senkrecht zur Flanke
+            m = cq.Workplane("XY").circle(MAG_D / 2).extrude(MAG_H).rotate((0, 0, 0), (1, 0, 0), -45 * sg)
+            fl.append(m.translate((fx, YC + sg * g["base"][0], g["base"][1])))
+    c["magnete_flanke"] = union(*fl)
     c["schrauben"] = union(*[cyl(sx, sy, H - 1.3, H, 3.8).union(cyl(sx, sy, H - 7.3, H - 1.3, 2.0))
                              for sx, sy in SCREWS])
     bar_zc = (-AD_TC + V_FLAT) - (BAR_D / 2) * math.sqrt(2)
@@ -401,7 +439,8 @@ def part_info():
         "tpu_band": {"mat": "TPU 95A, gedruckt", "text": "Stossschutz rund um das Gehäuse, deckt die Deckelfuge ab. Liegt nur aussen, die Auflageflächen bleiben hartes PETG.",
                      "an": ["Fenster für den Schalterhebel", "Aussparung für USB-C"]},
         "hantel_adapter": {"mat": "PETG, gedruckt", "text": "Sitzt mit einem 90-Grad-Prisma auf Stangen Ø 28 bis 29 mm. Das Gehäuse steht im Rand und wird von den Magneten gehalten.",
-                           "an": ["%d Magnete, Druckpause bei z = %.1f mm" % (len(MAG_POS), AD_H - 0.4), "Führung für ein Klettband 20 mm (nicht magnetische Stangen)", "Rand 1,2 mm hoch als Formschluss zum Gehäuse"]},
+                           "an": ["%d Magnete in den Schrägen: nach dem Druck von oben in die Schlitze legen und kleben" % (2 * len(FLANK_X)), "%d Magnete oben für das Gehäuse, Druckpause bei z = %.1f mm" % (len(MAG_POS), AD_H - 0.4),
+                                  "Führung für ein Klettband 20 mm (nicht magnetische Stangen)", "Rand 1,2 mm hoch als Formschluss zum Gehäuse"]},
         "akku": {"mat": "LiPo 3,7 V, 250 mAh, Akyga LP502030", "gewicht": 6.0, "text": "Mit Schutzschaltung. Geladen wird über USB-C am Board mit 50 mA, eine volle Ladung dauert rund 5 bis 6 Stunden. [A]",
                  "an": ["Rot (+): über den Schalter an Pad BAT+", "Schwarz (−): direkt an Pad BAT− (GND)", "Der Stecker wird abgeschnitten, die Litzen werden gelötet"]},
         "board": {"mat": "Seeed XIAO nRF52840 Sense", "gewicht": 3.0, "text": "Mikrocontroller nRF52840 mit Bluetooth, IMU, Akkulader und USB-C. Leiterplatte 21 x 17,8 mm.",
@@ -413,15 +452,16 @@ def part_info():
                      "an": ["3 Pins: der mittlere und einer der äusseren werden gebraucht", "Mittlerer Pin: an Pad BAT+", "Äusserer Pin: an Akku Plus", "Der dritte Pin bleibt frei"]},
         "taster": {"mat": "Kurzhubtaster 6 x 6 mm, Höhe 4,3 mm", "text": "Wird von oben über die Federzunge im Deckel gedrückt. Wofür er dient, legt die Software fest (noch offen).",
                    "an": ["4 Pins, je zwei sind intern verbunden", "Sicher ist: zwei diagonal gegenüberliegende Pins nehmen", "Ein Pin an D1, der andere an GND", "Kein Widerstand nötig, der Pull-up kommt aus dem Mikrocontroller [A]"]},
-        "magnete_gehaeuse": {"mat": mag, "gewicht": 1.5 * len(MAG_POS), "text": "%d Stück im Boden, 0,6 mm unter der Aussenfläche. Drei liegen auf der Mittellinie über der Stange, einer am Board-Ende gegen Abkippen. Unter Antenne und Spule des Boards liegt keiner." % len(MAG_POS),
+        "magnete_gehaeuse": {"mat": mag, "gewicht": 1.5 * len(MAG_POS), "text": "%d Stück im Boden, 0,6 mm unter der Aussenfläche, als Dreieck an den Seiten: zwei Ecken am Akku-Ende, eine bei USB-C. Unter Antenne und Spule des Boards liegt keiner." % len(MAG_POS),
                              "an": ["Alle gleich gepolt einlegen", "Halten das Gehäuse direkt auf Stahl (Gewichtsstapel) oder am Adapter"]},
-        "magnete_adapter": {"mat": mag, "gewicht": 1.5 * len(MAG_POS), "text": "%d Stück im Hantel-Adapter, genau unter den Magneten des Gehäuses. Sie haben zwei Aufgaben: Sie ziehen den Adapter an die Stahlstange und sie halten das Gehäuse im Adapter." % len(MAG_POS),
-                            "an": ["Zur Stange: 0,6 mm Kunststoff und bis 0,35 mm Luft", "Zum Gehäusemagnet: 1,0 mm Abstand", "Polung so, dass sie die Gehäusemagnete anziehen"]},
-        "magnete_halter": {"mat": mag, "gewicht": 3.0, "text": "2 Stück im Boden des Kalibrierhalters. Sie halten den Sensor, wenn der Halter auf die Seite oder auf den Kopf gelegt wird.", "an": ["Polung wie im Adapter"]},
+        "magnete_adapter": {"mat": mag, "gewicht": 1.5 * len(MAG_POS), "text": "%d Stück oben im Hantel-Adapter, genau unter den Magneten des Gehäuses. Sie halten und zentrieren das Gehäuse im Adapter. Mit der Stange haben sie nichts zu tun." % len(MAG_POS),
+                            "an": ["Zum Gehäusemagnet: 1,0 mm Abstand", "Polung so, dass sie die Gehäusemagnete anziehen", "Druckpause bei z = %.1f mm" % (AD_H - 0.4)]},
+        "magnete_flanke": {"mat": mag, "gewicht": 1.5 * 2 * len(FLANK_X), "text": "%d Stück in den beiden Schrägen des Prismas, senkrecht zur Flanke. Sie ziehen den Adapter an die Stahlstange und zentrieren ihn. Zwischen Magnet und Stange liegen %.1f mm Kunststoff." % (2 * len(FLANK_X), FLANK_SKIN),
+                           "an": ["Nach dem Druck von oben in die Schlitze legen, mit Sekundenkleber sichern", "Alle vier gleich gepolt, zum Beispiel Nordpol zur Stange", "Keine Druckpause nötig, später austauschbar"]},
         "schrauben": {"mat": "2 Schrauben M2 x 6, Stahl", "text": "Halten den Deckel zusammen mit den Rastnasen. Schneiden sich ins PETG, kein Gewinde-Einsatz.", "an": ["Kopf höchstens Ø 3,8 mm"]},
         "stange": {"mat": "Stahl, Ø 29 mm (Referenz)", "text": "Nur zur Orientierung gezeichnet. Der Adapter passt auch auf Ø 28 mm.", "an": []},
         "kalibrierhalter": {"mat": "PETG, gedruckt", "text": "Offene Schale mit 6 ebenen Aussenflächen. Der Sensor wird eingesetzt, dann legt man den Halter nacheinander auf alle 6 Seiten. So lassen sich Offset und Skalierung der IMU bestimmen.",
-                            "an": ["2 Magnete, Druckpause bei z = %.1f mm" % (JIG_FLOOR - 0.4), "Bleibt zu Hause, gehört nicht an die Hantel"]},
+                            "an": ["Ohne Magnete: der Sensor sitzt mit dem TPU-Band eng in der Schale", "Falls er zu locker sitzt: mit Klebeband sichern", "Bleibt zu Hause, gehört nicht an die Hantel"]},
     }
 
 
@@ -458,10 +498,6 @@ def main():
             report["kollisionen_kalibrierhalter"].append([b, round(v, 2)])
     allp["kalibrierhalter"] = jig
     printed["kalibrierhalter"] = jig
-    allp["magnete_halter"] = union(*[cyl(mx, my, -JIG_FLOOR + 0.6, -JIG_FLOOR + 0.6 + MAG_H, MAG_D) for mx, my in MAG_JIG])
-    v = jig.intersect(allp["magnete_halter"]).val().Volume()
-    if v > 0.02:
-        report["kollisionen_kalibrierhalter"].append(["magnete_halter", round(v, 2)])
     for k, s in allp.items():
         report["volumen_mm3"][k] = round(vol(s), 1)
 
@@ -475,9 +511,11 @@ def main():
         "adapter": [round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)],
         "kalibrierhalter": [round(jb.xlen, 1), round(jb.ylen, 1), round(jb.zlen, 1)],
         "magnete": {"d": MAG_D, "h": MAG_H, "lage_xy": [list(m) for m in MAG_POS], "gehaeuse": len(MAG_POS), "adapter": len(MAG_POS),
-                    "kalibrierhalter": len(MAG_JIG), "pause_unterteil_z": SKIN + MAG_POCKET, "pause_adapter_z": round(AD_H - 0.4, 2),
-                    "pause_kalibrierhalter_z": round(JIG_FLOOR - 0.4, 2),
-                    "steg_zwischen_taschen": round(MAG_POS[1][0] - MAG_POS[0][0] - MAG_D - MAG_FIT, 2),
+                    "flanke": 2 * len(FLANK_X), "flanke_x": list(FLANK_X), "kalibrierhalter": 0,
+                    "pause_unterteil_z": SKIN + MAG_POCKET, "pause_adapter_z": round(AD_H - 0.4, 2),
+                    "flanke_luft_zur_stange": flank_geo()["luft_mitte"], "flanke_haut": FLANK_SKIN,
+                    "flanke_aussenwand": round(W / 2 + RIM_GAP + RIM_T - 0.5 - flank_geo()["aussen"], 2),
+                    "stange_in_flankenmagnet_mm3": round(allp["stange"].intersect(allp["magnete_flanke"]).val().Volume(), 3),
                     "zu_spule_mitte": round(min(math.hypot(brd(K_IND)[0] - mx, brd(K_IND)[1] - my) for mx, my in MAG_POS) - MAG_D / 2, 2)},
         "litzenschacht": [round(BRD_X0 - BAT_X0 - BAT[0], 2), round(NOTCH_Y[1] - NOTCH_Y[0], 2)],
         "luft_taster_druckstueck": 0.1, "zunge_laenge": round(BTN_X0 + BTN[0] / 2 - TNG_X0, 1),
@@ -505,8 +543,8 @@ def main():
            "imu": (0.85, 0.2, 0.2), "schalter": (0.1, 0.1, 0.1), "taster": (0.1, 0.1, 0.1),
            "magnete_gehaeuse": (0.8, 0.8, 0.82), "magnete_adapter": (0.8, 0.8, 0.82),
            "schrauben": (0.6, 0.6, 0.6), "stange": (0.55, 0.57, 0.6), "kalibrierhalter": (0.55, 0.5, 0.42),
-           "magnete_halter": (0.8, 0.8, 0.82)}
-    asm = cq.Assembly(name="vbt_tracker_v0_5")
+           "magnete_flanke": (0.25, 0.7, 0.62)}
+    asm = cq.Assembly(name="vbt_tracker_v0_6")
     for k, s in allp.items():
         loc = cq.Location(cq.Vector(*JIG_OFFSET)) if k in ("kalibrierhalter", "magnete_halter") else cq.Location()
         asm.add(s, name=k, color=cq.Color(*col[k]), loc=loc)
@@ -528,18 +566,18 @@ def main():
         "unterteil": ("Unterteil", "gehaeuse", [0, 0, 0]),
         "deckel": ("Deckel", "deckel", [0, 0, 1.9]),
         "tpu_band": ("TPU-Band", "band", [0, 0, 1.45]),
-        "hantel_adapter": ("Hantel-Adapter", "adapter", [0, 0, -1.5]),
+        "hantel_adapter": ("Hantel-Adapter", "adapter", [0, 0, -1.65]),
         "akku": ("Akku 250 mAh", "bauteile", [0, 0, 0.8]),
         "board": ("Board XIAO nRF52840 Sense", "bauteile", [0, 0, 1.0]),
         "imu": ("IMU LSM6DS3TR-C", "bauteile", [0, 0, 1.0]),
         "schalter": ("Schiebeschalter", "bauteile", [0, 0, 0.45]),
         "taster": ("Taster", "bauteile", [0, 0, 0.45]),
-        "magnete_gehaeuse": ("Magnete im Gehäuse (%d)" % len(MAG_POS), "magnete", [0, 0, -0.5]),
-        "magnete_adapter": ("Magnete im Adapter (%d)" % len(MAG_POS), "magnete", [0, 0, -1.0]),
+        "magnete_gehaeuse": ("Magnete im Gehäuse (%d)" % len(MAG_POS), "magnete", [0, 0, -0.45]),
+        "magnete_adapter": ("Magnete im Adapter, oben (%d)" % len(MAG_POS), "magnete", [0, 0, -0.85]),
+        "magnete_flanke": ("Magnete in den Schrägen (%d)" % (2 * len(FLANK_X)), "magnete", [0, 0, -1.2]),
         "schrauben": ("Schrauben M2 x 6", "deckel", [0, 0, 2.4]),
-        "stange": ("Hantelstange Ø 29", "stange", [0, 0, -2.1]),
+        "stange": ("Hantelstange Ø 29", "stange", [0, 0, -2.3]),
         "kalibrierhalter": ("Kalibrierhalter", "halter", [0, 0, 0]),
-        "magnete_halter": ("Magnete im Kalibrierhalter (2)", "halter", [0, 0, -0.5]),
     }
     info = part_info()
     dens_all = dict(dens)
