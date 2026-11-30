@@ -1,5 +1,20 @@
 # Status Software-Agent
 
+## Sitzung 30.11.2026 (Recherche zu den Schwächen der Auswertung)
+
+### Erledigt
+- `docs/02_software/signalpipeline.md`: Fehlerbudget, Gegenmassnahmen pro Schwäche (Lage, Drift ohne Stillstand, Verrutschen, Hebelgeräte, Überschätzung bei schnellen Lasten), Kalibrierung ohne genaue Winkel, Prüfplan für M2. Mit Quellen.
+- Eigene Aussage korrigiert: Lagefehler wirkt senkrecht kaum, schräg stark.
+- Übergabe an den Hardware-Agenten (Kalibrierhalter, Filter, Verdrehsicherung, Messort).
+
+### Offen
+- Volltext der Enode-Studie und Genauigkeitszahlen zu VQF nicht gelesen.
+- Alle Massnahmen sind Konzept. Bewertung erst in M2 an Rohdaten.
+- Zwei der Quellen sind Patente (Driftmodell, Weg-Bedingung). Vor kommerzieller Nutzung prüfen lassen.
+
+### Nächster Schritt
+Unverändert: Web-Bluetooth-Seite mit Schein-Sensor, Leser für das USB-Logger-Format, dann die Pipeline in Python mit simulierten Daten (bekannte Bahn) aufbauen, damit die Massnahmen aus `signalpipeline.md` vor der Hardware testbar sind.
+
 ## Sitzung 30.11.2026 (Abstimmung mit der Hardware, Protokoll v0.2)
 
 ### Erledigt

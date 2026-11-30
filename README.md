@@ -10,6 +10,7 @@ Software für einen selbst gebauten VBT-Sensor (Velocity Based Training): BLE-Ü
 |---|---|
 | `docs/02_software/ble-protokoll.md` | BLE-Protokoll v0.2: GATT, UUIDs, Paketformate, Kommandos, Verhalten bei Verbindungsabbruch, OTA |
 | `docs/02_software/architektur.md` | Rechenort, App-Framework, Repo-Struktur, Arbeiten ohne Hardware |
+| `docs/02_software/signalpipeline.md` | Fehlerbudget, bekannte Schwächen der IMU-Auswertung und Gegenmassnahmen, Prüfplan |
 | `docs/02_software/status.md` | Erledigt, offen, blockiert, nächster Schritt |
 
 Die Dokumente verweisen auf `docs/shared/`, `docs/01_hardware/` und `docs/00_recherche/`. Diese liegen nicht in diesem Repo, sondern im Projekt-Arbeitsbereich, wo Hardware und Software abgestimmt werden.
