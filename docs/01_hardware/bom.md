@@ -1,6 +1,6 @@
 # BOM und Bestellliste
 
-Stand 30.11.2026, Hardware-Agent. Status: Entwurf. Freigegeben von Juan: die zwei Vergleichs-IMUs (Kap. 2b). Freigabe der übrigen Bestellung offen. Es wurde nichts bestellt.
+Stand 30.11.2026, Hardware-Agent. Status: Die Kernteile sind bestellt (Stand der Bestellungen in Kap. 3). Offen: Taster, Qwiic-Kabel, Schalter.
 
 Legende: [B] = belegt mit Quelle, [A] = Annahme oder Schätzung, [O] = offen, nicht verifiziert.
 
@@ -10,14 +10,14 @@ Lagerangaben sind Momentaufnahmen aus Suchtreffern und können veraltet sein. Vo
 
 | Thema | Vorschlag | Status |
 |---|---|---|
-| Board | Seeed XIAO nRF52840 Sense, 2 Stück (1 Einbau, 1 Entwicklung/Reserve) | Freigabe offen |
-| IMU | Onboard LSM6DS3TR-C für v1 | Freigabe offen |
-| Vergleichs-IMUs | LSM6DSV320X und ISM330DHCX, je 1 Stück, parallel aufzeichnen in M2 | **von Juan freigegeben am 29.11.2026** |
-| Akku | LiPo 3,7 V 250 mAh mit Schutzschaltung (Akyga LP502030, 5 x 20 x 30 mm) | Freigabe offen |
+| Board | Seeed XIAO nRF52840 Sense, 2 Stück (1 Einbau, 1 Entwicklung/Reserve) | bestellt |
+| IMU | Onboard LSM6DS3TR-C für v1 | fix für v1 |
+| Vergleichs-IMUs | LSM6DSV320X und ISM330DHCX, je 1 Stück, parallel aufzeichnen in M2 | freigegeben am 29.11.2026, bestellt |
+| Akku | LiPo 3,7 V 250 mAh mit Schutzschaltung (Akyga LP502030, 5 x 20 x 30 mm) | bestellt (3 Stück) |
 | Ladestrom | 50 mA (P0.13 hochohmig lassen) = Standardladung 0,2C der Zelle | Freigabe offen |
 | Hauptschalter | Schiebeschalter in der Akku-Plusleitung, bis Sleep-Strom in M3 gemessen ist | Freigabe offen |
 | Taster | 1 Taster an D1 (P0.03) gegen GND | Abstimmung SW offen |
-| Magnete | Neodym-Scheiben Ø 12 x 3 mm und Ø 10 x 3 mm zum Testen | Freigabe offen |
+| Magnete | RS PRO Neodym-Scheibe Ø 8 x 4 mm (Entscheid Juan, 30.11.2026). Gehäuse v0.4 ist darauf ausgelegt | bestellt |
 | Eigenes PCB | Nein | fix (Arbeitsregel) |
 
 ## 2. BOM Prototyp v1
@@ -29,8 +29,8 @@ Preise inkl. MwSt., ohne Versand, Stand 28.11.2026, wo nicht anders vermerkt.
 | 1 | Seeed Studio XIAO nRF52840 Sense (Hersteller-SKU 102010469) | 2 | Bastelgarage, Art. 422541 | 18.90 | 37.80 | [B] |
 | 1a | Alternative zu 1 | (2) | Chipdepot | 17.50 | (35.00) | [B] |
 | 2 | LiPo Akyga LP502030, 3,7 V 250 mAh, PCM, 5 x 20 x 30 mm, Kabel 150 mm | 2 | Galaxus, Art. 55702793 | 8.60 | 17.20 | [B] Preis, [O] PCM bei dieser Variante |
-| 3 | Scheibenmagnet Ø 12 x 3 mm, N45, 10er-Pack (S-12-03-N), ca. 2,4 kg Haftkraft. Bedarf laut Gehäuse v0.3: 6 Stück | 1 Pack | supermagnete.ch | 0.49 | 4.90 | [B] |
-| 4 | Scheibenmagnet Ø 10 x 3 mm, N42, 10er-Pack (S-10-03-N), ca. 1,8 kg Haftkraft | 1 Pack | supermagnete.ch | 0.48 | 4.80 | [B] |
+| 3 | RS PRO Neodym-Magnet, Scheibe Ø 8 x 4 mm, 10 Stück, Haftkraft 1,49 kg. Bedarf laut Gehäuse v0.4: 8 Stück | 1 Pack | Galaxus (Versand RS Components), Art. 17536602 | 2.99 | 29.88 | [B] |
+| 4 | entfällt (vorher S-12-03-N und S-10-03-N von supermagnete.ch). Zusätzlich vorhanden: Folia Mini-Magnete, 20 Stück, Masse unbekannt | | | | | |
 | 5 | Schiebeschalter 1-polig, Typ SS-12D00-G3 (Hebel 3 mm) | 2 | keine Schweizer Quelle gefunden, nur eBay und Amazon. DigiKey nicht geprüft | unter 1.00 | ca. 2.00 | [O] |
 | 6 | Kurzhubtaster 6 x 6 mm, Bauhöhe 4,3 mm, Durchsteckmontage (Gehäuse v0.3) | 2 bis 5 | BerryBase, Art. KHT66PV43 (in der Schweizer Kategorie gelistet). Alternativ RS (Schurter 1301.9306) oder DigiKey | DE: EUR 0.08, CHF-Preis nicht gesehen | unter 1.00 | [B] Artikel und Masse, [O] CHF-Preis |
 | 7 | Kleinteile: Silikonlitze AWG 28, Schrumpfschlauch, Kaptonband, Schaumklebeband, Kleber für Magnete, 2 Schrauben M2 x 6, Klettband 20 mm | 1 Satz | vorhanden? | | ca. 10.00 | [A] |
@@ -50,10 +50,13 @@ Zweck: In M2 an derselben Stange parallel zur Onboard-IMU aufzeichnen und mit Me
 | # | Teil | Menge | Bezugsquelle | Preis/Stk CHF | Beleg |
 |---|---|---|---|---|---|
 | 10 | ST STEVAL-MKI251A, Adapterplatine DIL24 mit LSM6DSV320X (±16 g und ±320 g) | 1 | DigiKey Schweiz, 497-STEVAL-MKI251A-ND | 13.39 ohne MwSt., 14.47 mit | [B] |
-| 11 | Adafruit 4502, Breakout ISM330DHCX mit STEMMA QT / Qwiic | 1 | **DigiKey Schweiz, 1528-4502-ND** | 16.52 | [B] Preis, [O] ob mit oder ohne MwSt., [O] Lagerbestand |
+| 11 | Adafruit 4502, Breakout ISM330DHCX mit STEMMA QT / Qwiic | 1 | **DigiKey Schweiz, 1528-4502-ND**, bestellt | 16.52 | [B] |
+| 11b | Adafruit 4554, Breakout ICM-20948 (versehentlich bestellt). Rauscht stärker als die Onboard-IMU, kein Upgrade-Kandidat. Allenfalls vierter Datenpunkt im Vergleich | 1 | DigiKey Schweiz, 1528-4554-ND, bestellt | 16.52 | [B] |
 | 11a | Wie 11, andere Quelle | (1) | BerryBase Schweiz, ADA4502. **Am 29.11.2026 nicht lieferbar** (Screenshot von Juan). Weitere Adafruit-Händler: Mouser, Pimoroni (nicht geprüft) | 18.10 mit MwSt. | [B] |
-| 12 | Kabel STEMMA QT / Qwiic (JST-SH 4-polig) auf Dupont-Enden, ca. 15 cm, z. B. Adafruit 4397 (Buchsen) | 1 bis 2 | DigiKey (Artikel noch nicht herausgesucht) oder BerryBase Schweiz (Kategorie Qwiic-Kabel) | [O] | [B] Artikel existiert, [O] Preis CH |
+| 12 | Kabel STEMMA QT / Qwiic (JST-SH 4-polig) auf Dupont-Enden, ca. 15 cm, z. B. Adafruit 4397 (Buchsen) | 1 bis 2 | DigiKey: 1528-4209-ND (Stecker), Buchsen-Variante 4397. Schweiz: BerryBase führt SparkFun-Adapterkabel Qwiic auf Dupont Male und Female, 150 mm (Lagerbestand auf der Seite prüfen). Galaxus hat nur JST-SH auf JST-SH (HutoPi, CHF 5.15), das hilft am XIAO nicht | [O] | [B] Artikel, [O] Preis und Bestand CH |
 | 13 | Für Pos. 10: Dupont-Buchsenkabel direkt auf die Stifte des DIL24-Adapters. Sockel nur, falls der Adapter auf Lochraster soll | 1 Satz | vorhanden? | | [A], Pinbelegung noch nicht geprüft |
+
+Hinweis zu Pos. 12: Das Kabel ist nicht zwingend. Dem Adafruit-Board liegt eine Stiftleiste bei. Wird sie angelötet, steckt das Board direkt im Steckbrett. [B, DigiKey: Header liegen bei, nicht montiert]
 
 Summe Pos. 10 und 11: rund CHF 30 ohne Versand.
 
@@ -79,14 +82,17 @@ Technische Hinweise:
 
 Begründung für 2 Boards: eines bleibt offen auf dem Tisch für Firmware und Messungen, eines wird eingebaut. Ein Lötfehler stoppt das Projekt nicht. Das offene Board trägt in M2 auch die Vergleichs-IMUs.
 
-### Bestellliste nach Shop (Stand 30.11.2026)
+### Stand der Bestellungen (30.11.2026, nach Belegen von Juan)
 
-| Shop | Artikel | ca. CHF |
+| Shop | Bestellt | Betrag |
 |---|---|---|
-| Bastelgarage | 2x XIAO nRF52840 Sense | 37.80 |
-| Galaxus | 2x Akku LP502030 | 17.20 |
-| supermagnete.ch | 1x S-12-03-N, 1x S-10-03-N (je 10 Stück) | 9.70 |
-| DigiKey Schweiz | STEVAL-MKI251A, Adafruit 4502, Qwiic-Kabel, Taster, wenn möglich Schalter | ca. 35 plus 20 Versand |
+| Bastelgarage | 2x XIAO nRF52840 Sense | CHF 44.70 mit Versand. Im Beleg: "Warten auf Zahlung" |
+| Galaxus | 3x Akku LP502030, RS PRO Magnete Ø 8 x 4 mm (10 Stück), Folia Mini-Magnete (20 Stück) | CHF 63.12 |
+| DigiKey | STEVAL-MKI251A (CHF 15.58), Adafruit 4554 (CHF 16.52, falscher Artikel) | |
+| DigiKey, zweite Bestellung | Adafruit 4502 (CHF 16.52) | |
+| gpath | 1x Gpath Pin als Referenzgerät | EUR 109 |
+
+Noch nicht bestellt: Taster (Pos. 6), Qwiic-Kabel (Pos. 12), Schalter (Pos. 5), TPU (Pos. 8), PPK2 (Pos. 9).
 
 ## 4. IMU-Entscheid
 

@@ -1,6 +1,6 @@
 # Status Hardware
 
-Letzte Aktualisierung: 30.11.2026 (Sitzung 10, Abgleich der Bestellungen mit der BOM)
+Letzte Aktualisierung: 30.11.2026 (Sitzung 11, Gehäuse v0.4 für die bestellten Magnete)
 
 ## Erledigt
 - Sitzung 1 (M0): `bom.md`, Hardware-Teil von `schnittstellen.md` (H1 bis H8), Übergaben und Entscheide.
@@ -28,25 +28,28 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 10, Abgleich der Bestellungen mit der
 | Galaxus | Folia Mini-Magnete, 20 Stück | Nicht geplant, Masse unbekannt |
 | gpath | 1x Gpath Pin (Original), EUR 109 | Nicht in der BOM, aber nützlich als Referenzgerät für M2 |
 
+- Sitzung 11:
+  - Juan hat den richtigen Adafruit 4502 (ISM330DHCX) bei DigiKey nachbestellt.
+  - Entscheid Juan: Die bestellten Magnete Ø 8 x 4 mm werden übernommen. **Gehäuse v0.4**: je 3 Magnete in Gehäuse und Adapter, 2 im Kalibrierhalter, Gehäuse 13,2 mm hoch. Kollisionen neu gerechnet, keine. CAD, Exporte, `gehaeuse.md`, `bom.md` und 3D-Ansicht nachgeführt.
+  - Entscheid Juan: Der Gpath Pin dient als Vergleich. Später wird geprüft, wie er sich an eine eigene Software anbinden lässt (Übergabe an den Software-Agenten).
+  - Qwiic-Kabel in der Schweiz gesucht: Galaxus hat keines mit Dupont-Enden, BerryBase Schweiz listet SparkFun-Adapterkabel.
+
 ## Ablage
 - Massgebend für geteilte Dateien (`docs/shared/`, `docs/02_software/`) bleibt das Claude-Projekt. Sie liegen nicht im Hardware-Repository.
 - `docs/01_hardware/` wird in beiden Ablagen geführt. Nach jeder Sitzung beide nachführen.
 - Offen: Lizenz für das Repository (Entscheid Juan).
 
 ## Offen
-- Juan: Entscheid zum falschen IMU-Board (bei DigiKey tauschen, oder behalten und den 4502 nachbestellen, oder auf den ISM330DHCX verzichten).
-- Juan: Entscheid Magnete (S-12-03-N nachbestellen oder Gehäuse auf Ø 8 x 4 mm umbauen).
 - Juan: Lötausrüstung und Löterfahrung vorhanden? Davon hängt ab, wie Prüfstand und Einbau verdrahtet werden.
 - Noch zu bestellen: Taster 6 x 6 x 4,3 mm, Qwiic-Kabel (Empfehlung: Adafruit 4209 mit Steckern, DigiKey 1528-4209-ND, dazu 4397 mit Buchsen), Schalter SS-12D00-G3, Steckbrett und Stiftleisten falls nicht vorhanden.
 - Juan: PPK2 ja/nein, TPU jetzt oder später. Lizenz fürs Repository wählen.
-- `bom.md` mit den tatsächlichen Bestellungen nachführen, sobald die zwei Entscheide oben gefallen sind.
 - Vergleichs-IMUs: Pinbelegung DIL24-Adapter und Adresse des LSM6DSV320X am Datenblatt prüfen, Arduino-Treiber suchen, Prüfstand-Halter konstruieren.
 - Die neuen Board-Fakten in `schnittstellen.md` (H7, H8) nachführen.
 - Aus `abstimmung.md` Kap. 4, noch nicht bearbeitet: L2 `hal_device_id()`, L3 `hal_reboot()`, L5 FIFO-Tiefe, L4 Einschwingzeit der IMU.
 - Gehäuse: Boarddicke und USB-C-Überstand am echten Board messen. Bezugsquelle für Schalter SS-12D00-G3.
 - Achszuordnung der IMU: Ableitung aus dem Datenblatt und Messung in M1 stehen aus.
 - Software-Agent: Bestätigung zu Achsdrehung, Block-Callback, Akku-Eckwert 3,50 V, Funktion des Tasters (L8), Aufzeichnung der Vergleichs-IMUs.
-- Nicht verifiziert: PCM beim Galaxus-Akku, Zertifizierung des XIAO-Moduls, Haltekraft der Magnete mit Abstand.
+- Nicht verifiziert: PCM beim Galaxus-Akku, Zertifizierung des XIAO-Moduls, Haltekraft der Magnete Ø 8 x 4 mm mit Abstand (Haltetest nach dem ersten Druck, bei Bedarf Bodenhaut dünner oder mehr Magnete).
 - Nicht geprüft: Breakout für ICM-45686, Rauschwerte ISM330DHCX, Sensoren oberhalb der Consumer-Klasse, Versandkosten der Shops ausser DigiKey, ob DigiKey das PPK2 führt.
 - Noch zu dokumentieren: Filtereinstellung der IMU (Punkt 7 des Software-Agenten).
 
@@ -54,7 +57,7 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 10, Abgleich der Bestellungen mit der
 - Probedruck mit Passungsprüfung und alles mit echter Hardware, bis bestellt und geliefert ist.
 
 ## Nächster Schritt
-1. Bestellung durch Juan.
+1. Restbestellung durch Juan (Taster, Kabel, Schalter).
 2. Datenblatt des DIL24-Adapters lesen, `verdrahtung.md` mit Prüfstand (3 IMUs) und Produkt.
 3. `schnittstellen.md` nachführen (Board-Fakten, L2, L3, L5, L4).
 4. `firmware-hal.md`, `strombudget.md`, `testplan.md` (mit IMU-Vergleich).

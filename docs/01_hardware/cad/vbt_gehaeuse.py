@@ -1,6 +1,6 @@
 """
-VBT Tracker, Gehaeuse-Entwurf v0.3 (parametrisch, CadQuery)
-Stand 29.11.2026, Hardware-Agent. ENTWURF, nicht gedruckt, nicht getestet.
+VBT Tracker, Gehaeuse-Entwurf v0.4 (parametrisch, CadQuery)
+Stand 30.11.2026, Hardware-Agent. ENTWURF, nicht gedruckt, nicht getestet.
 
 Koordinaten wie in docs/shared/schnittstellen.md (H3):
   X = lange Kante (parallel zur Stangenachse), Y = Breite, Z = weg von der Stange.
@@ -23,22 +23,28 @@ Aenderungen v0.3 gegenueber v0.2:
   - TPU-Band reicht ueber die Deckelfuge (Staubschutz), keine Oeffnung mehr fuer den Taster in der Wand
   - Fasen an Bodenkante und Deckelkante
   - Neues Druckteil: Kalibrierhalter mit 6 Auflageflaechen fuer die 6-Lagen-Kalibrierung
+
+Aenderungen v0.4 gegenueber v0.3:
+  - Magnete nach Bestellung von Juan: RS PRO Neodym-Scheibe 8 x 4 mm statt 12 x 3 mm.
+    Je 3 Stueck in Gehaeuse und Adapter (auf der Mittellinie), 2 im Kalibrierhalter.
+  - Boden dadurch 1 mm dicker, Gehaeusehoehe 13.2 statt 12.2 mm. Innenraum unveraendert.
+  - Adapter 1 mm hoeher, damit die Flanken des Prismas gleich lang bleiben.
 """
 import json, math, os
 import cadquery as cq
 
-VERSION = "0.3"
+VERSION = "0.4"
 
 # ---------------------------------------------------------------- Parameter
-L, W, H = 53.0, 30.0, 12.2        # Aussenmasse Gehaeuse ohne TPU-Band
+L, W, H = 53.0, 30.0, 13.2        # Aussenmasse Gehaeuse ohne TPU-Band
 WALL = 1.6                        # Wandstaerke
 LID_T = 1.2                       # Deckelplatte
 R_OUT = 2.5                       # Aussenradius vertikale Kanten
-SKIN, MAG_POCKET, COVER = 0.6, 3.2, 0.6
-FLOOR_T = SKIN + MAG_POCKET + COVER          # 4.4, Innenboden
-MAG_D, MAG_H = 12.0, 3.0          # Scheibenmagnet S-12-03-N [B]
+SKIN, MAG_POCKET, COVER = 0.6, 4.2, 0.6
+FLOOR_T = SKIN + MAG_POCKET + COVER          # 5.4, Innenboden
+MAG_D, MAG_H = 8.0, 4.0           # RS PRO Neodym-Scheibe 8 x 4 mm, 1.49 kg (Haendlerangabe) [B]
 MAG_FIT = 0.3                     # Durchmesserzugabe Tasche
-MAG_X = (8.5, 27.0)               # beide unter dem Akku, weg von Antenne und Spule des Boards
+MAG_X = (7.0, 17.0, 27.0)         # alle unter dem Akku, weg von Antenne und Spule des Boards
 YC = W / 2
 
 # Bauteile
@@ -83,15 +89,15 @@ NOTCH_Y = (BRD_Y0 + 9.8, BRD_Y0 + 13.7)                  # Litzendurchgang zu de
 # TPU-Band und Hantel-Adapter
 BAND_T, BAND_Z0, BAND_Z1 = 1.2, 1.5, H - 0.4             # Band reicht ueber die Deckelfuge
 RIM_T, RIM_H, RIM_GAP = 1.2, 1.2, 0.2
-AD_TC = 0.6 + 3.2 + 0.4            # Dicke Adapter in der Mitte (Haut, Tasche, Deckschicht)
-AD_H = 12.0                        # Hoehe Adapter ohne Rand
+AD_TC = 0.6 + MAG_POCKET + 0.4            # Dicke Adapter in der Mitte (Haut, Tasche, Deckschicht)
+AD_H = 13.0                        # Hoehe Adapter ohne Rand
 BAR_D = 29.0                       # Auslegung fuer 29 mm, passt auch fuer 28 mm
 BAR_GAP = 0.35                     # Luft Stange zu Flaeche bei 29 mm
 V_FLAT = (BAR_D / 2) * (math.sqrt(2) - 1) - BAR_GAP      # halbe Breite der Flaeche, 90-Grad-Prisma
 V_END = V_FLAT + (AD_H - AD_TC)    # Ende der Flanke, danach Standflaeche
 AD_WALL, AD_FLANK_T = 1.8, 2.0     # Aussenwand und Flankendicke (senkrecht gemessen) der Taschen
 STRAP_W = 21.0                     # Fuehrung fuer Klettband 20 mm
-JIG_WALL, JIG_GAP, JIG_FLOOR = 2.0, 0.3, 0.6 + 3.2 + 0.4   # Kalibrierhalter
+JIG_WALL, JIG_GAP, JIG_FLOOR = 2.0, 0.3, 0.6 + MAG_POCKET + 0.4   # Kalibrierhalter
 
 
 # ---------------------------------------------------------------- Helfer
@@ -160,7 +166,7 @@ def make_tray():
         box(BTN_X0 + BTN[0] + 0.2, BTN_X0 + BTN[0] + 0.8, YI0, RIB_Y0, f, f + 5.0),
     ]
     t = union(t, *add)
-    for mx in MAG_X:                                    # Magnettaschen (Druckpause bei z = 3.8)
+    for mx in MAG_X:                                    # Magnettaschen (Druckpause bei z = SKIN + MAG_POCKET)
         t = t.cut(cyl(mx, YC, SKIN, SKIN + MAG_POCKET, MAG_D + MAG_FIT))
     cuts = [
         # USB-C: Schlitz nach oben offen, aussen 0.8 mm Senke fuer den Steckergriff
@@ -276,7 +282,7 @@ def make_jig():
     j = box(x0, x1, y0, y1, -JIG_FLOOR, zt)
     j = j.cut(rbox(-RIM_GAP, L + RIM_GAP, -RIM_GAP, W + RIM_GAP, 0, 1.31, R_OUT + RIM_GAP))   # Sitz fuer die Bodenkante
     j = j.cut(rbox(-g, L + g, -g, W + g, 1.3, zt + 1, R_OUT + g))                             # Raum fuer Sensor mit Band
-    for mx in MAG_X:                                    # Druckpause bei z = -0.4 (3.8 mm ueber dem Bett)
+    for mx in (MAG_X[0], MAG_X[-1]):                    # 2 Magnete, Druckpause bei z = -0.4
         j = j.cut(cyl(mx, YC, -JIG_FLOOR + 0.6, -0.4, MAG_D + MAG_FIT))
     xs = SW_X0 + SW[0] / 2
     j = j.cut(box(xs - 3.5, xs + 3.5, y0 - 0.1, -g + 0.1, 3.5, zt + 0.1))                     # frei fuer den Schalterhebel
@@ -370,6 +376,9 @@ def main():
         "gehaeuse_mit_band": [L + 2 * BAND_T, W + 2 * BAND_T, H],
         "adapter": [round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)],
         "kalibrierhalter": [round(jb.xlen, 1), round(jb.ylen, 1), round(jb.zlen, 1)],
+        "magnete": {"d": MAG_D, "h": MAG_H, "gehaeuse": len(MAG_X), "adapter": len(MAG_X), "kalibrierhalter": 2,
+                    "pause_unterteil_z": SKIN + MAG_POCKET, "pause_adapter_z": round(AD_H - 0.4, 2),
+                    "pause_kalibrierhalter_z": round(JIG_FLOOR - 0.4, 2), "steg_zwischen_taschen": round(MAG_X[1] - MAG_X[0] - MAG_D - MAG_FIT, 2)},
         "luft_taster_druckstueck": 0.1, "zunge_laenge": round(BTN_X0 + BTN[0] / 2 - TNG_X0, 1),
         "hoehe_ueber_stange_29": round(H - (bar_zc + BAR_D / 2), 2),
         "luft_stange_flaeche_29": round(-AD_TC - (bar_zc + BAR_D / 2), 2),
@@ -394,7 +403,7 @@ def main():
            "imu": (0.85, 0.2, 0.2), "schalter": (0.1, 0.1, 0.1), "taster": (0.1, 0.1, 0.1),
            "magnete_gehaeuse": (0.8, 0.8, 0.82), "magnete_adapter": (0.8, 0.8, 0.82),
            "schrauben": (0.6, 0.6, 0.6), "stange": (0.55, 0.57, 0.6), "kalibrierhalter": (0.55, 0.5, 0.42)}
-    asm = cq.Assembly(name="vbt_tracker_v0_3")
+    asm = cq.Assembly(name="vbt_tracker_v0_4")
     for k, s in allp.items():
         loc = cq.Location(cq.Vector(*JIG_OFFSET)) if k == "kalibrierhalter" else cq.Location()
         asm.add(s, name=k, color=cq.Color(*col[k]), loc=loc)

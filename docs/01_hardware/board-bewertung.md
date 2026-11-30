@@ -62,6 +62,7 @@ Einordnung [A]:
 - Alle Kandidaten liegen bei 60 bis 70 µg/√Hz gegenüber 90 bis 130 an Bord. Das ist messbar, aber kein Klassensprung und nach heutigem Stand nicht der Engpass.
 - Relevanter als das Rauschen wären für uns ein grösserer Messbereich (±32 g oder der zweite Sensor mit ±320 g) und eine kleinere Temperaturdrift des Offsets.
 - Sensoren oberhalb dieser Klasse (Industrie- und Taktik-Module) wurden nicht geprüft. [O]
+- Versehentlich mitbestellt und damit vorhanden: Adafruit 4554 mit ICM-20948. TDK nennt 230 µg/√Hz und 15 mdps/√Hz, Offset ±50 mg, Drift ±0,8 mg/°C. Das ist in allen Punkten schwächer als die Onboard-IMU. Kein Upgrade-Kandidat, höchstens ein vierter Datenpunkt. [B] Quelle: https://invensense.tdk.com/?p=475
 - Ein DIL24-Adapter oder ein Breakout passt nicht ins Gehäuse v0.3. Für einen Vergleich auf dem Prüfstand reicht es.
 
 **Entscheid Juan, 29.11.2026:** Beide Vergleichs-IMUs werden beschafft (LSM6DSV320X-Adapter und ISM330DHCX-Breakout) und in M2 parallel zur Onboard-IMU an derselben Stange aufgezeichnet. Dann entscheiden Messdaten statt Datenblätter. Artikel und Bestellweg: `bom.md` Kap. 2b.

@@ -2,7 +2,7 @@
 
 Hardware für einen selbst gebauten Sensor für Velocity-Based Training (VBT): ein kleines Gerät mit Beschleunigungs- und Drehratensensor, das magnetisch an der Hantel oder am Gewichtsstapel sitzt und Rohdaten per Bluetooth an eine App schickt.
 
-**Stand 30.11.2026: Entwurf.** Es ist nichts bestellt, nichts gedruckt und nichts gemessen. Alle Angaben stammen aus Datenblättern, Herstellerdateien und dem CAD-Modell. Annahmen sind in den Dokumenten mit [A] markiert, Offenes mit [O].
+**Stand 30.11.2026: Entwurf.** Die Bauteile sind bestellt, es ist nichts gedruckt und nichts gemessen. Alle Angaben stammen aus Datenblättern, Herstellerdateien und dem CAD-Modell. Annahmen sind in den Dokumenten mit [A] markiert, Offenes mit [O].
 
 ## Inhalt
 
@@ -10,7 +10,7 @@ Hardware für einen selbst gebauten Sensor für Velocity-Based Training (VBT): e
 |---|---|
 | `docs/01_hardware/status.md` | Stand, offene Punkte, nächste Schritte |
 | `docs/01_hardware/bom.md` | Stückliste, Bezugsquellen, Bestellliste, Board-Fallen |
-| `docs/01_hardware/gehaeuse.md` | Gehäuse-Entwurf v0.3: Aufbau, Masse, Druckhinweise, Risiken |
+| `docs/01_hardware/gehaeuse.md` | Gehäuse-Entwurf v0.4: Aufbau, Masse, Druckhinweise, Risiken |
 | `docs/01_hardware/board-bewertung.md` | Warum das XIAO nRF52840 Sense, IMU-Vergleich |
 | `docs/01_hardware/cad/vbt_gehaeuse.py` | Parametrisches CAD-Modell (Python, CadQuery) |
 | `docs/01_hardware/cad/out/` | Exporte: STEP der Baugruppe und der Druckteile, STL in Drucklage, Prüfbericht |
@@ -19,8 +19,8 @@ Hardware für einen selbst gebauten Sensor für Velocity-Based Training (VBT): e
 
 - Board: Seeed XIAO nRF52840 Sense (nRF52840, IMU LSM6DS3TR-C, Akkulader an Bord)
 - Akku: LiPo 250 mAh, 30 x 20 x 5 mm
-- Gehäuse: 53 x 30 x 12,2 mm, PETG, mit TPU-Band aussen, rund 32 g
-- Befestigung: 2 Magnete Ø 12 x 3 mm im Boden, separater Adapter mit 90-Grad-Prisma für Stangen Ø 28 bis 29 mm
+- Gehäuse: 53 x 30 x 13,2 mm, PETG, mit TPU-Band aussen, rund 33 g
+- Befestigung: 3 Magnete Ø 8 x 4 mm im Boden, separater Adapter mit 90-Grad-Prisma für Stangen Ø 28 bis 29 mm
 - 3D-Ansicht: https://claude.ai/artifact/UzR13NsSNYMbxKd7ib8v8k
 
 ## CAD neu erzeugen
