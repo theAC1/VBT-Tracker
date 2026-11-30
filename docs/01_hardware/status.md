@@ -1,6 +1,6 @@
 # Status Hardware
 
-Letzte Aktualisierung: 30.11.2026 (Sitzung 9, Ablage im GitHub-Repository)
+Letzte Aktualisierung: 30.11.2026 (Sitzung 10, Abgleich der Bestellungen mit der BOM)
 
 ## Erledigt
 - Sitzung 1 (M0): `bom.md`, Hardware-Teil von `schnittstellen.md` (H1 bis H8), Übergaben und Entscheide.
@@ -16,15 +16,30 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 9, Ablage im GitHub-Repository)
   - `bom.md` nachgeführt: falsche Lagerangabe BerryBase korrigiert, DigiKey ist Hauptweg für beide Vergleichs-IMUs, Taster KHT66PV43, Preis S-10-03-N, Qwiic-Kabel, Bestellliste nach Shop.
   - `board-bewertung.md`: Entscheid von Juan zu den Vergleichs-IMUs eingetragen.
 
+- Sitzung 10: Juan hat bestellt (Belege als Screenshots gesehen, 29./30.11.2026). Abgleich mit der BOM:
+
+| Shop | Bestellt | Passt zum Plan? |
+|---|---|---|
+| Bastelgarage | 2x XIAO nRF52840 Sense, CHF 44.70 mit Versand | Ja. Auftragsstatus im Beleg: "Warten auf Zahlung" |
+| Galaxus (Conrad) | 3x Akku Akyga LP502030 | Ja (1 Stück mehr als geplant) |
+| DigiKey | STEVAL-MKI251A (LSM6DSV320X), CHF 15.58 | Ja |
+| DigiKey | Adafruit **4554** (ICM-20948, 1528-4554-ND), CHF 16.52 | **Nein.** Geplant war Adafruit 4502 (ISM330DHCX, 1528-4502-ND). Der ICM-20948 rauscht laut TDK stärker als die Onboard-IMU (230 µg/√Hz, 15 mdps/√Hz) und taugt nicht als Upgrade-Kandidat. Mein Preis CHF 16.52 stammte von der Produktseite des 4554, das hat die Verwechslung begünstigt |
+| Galaxus (RS) | RS PRO Neodym Ø 8 x 4 mm, 10 Stück, Haftkraft 1,49 kg | **Nein.** Das Gehäuse v0.3 ist für Ø 12 x 3 mm ausgelegt (Tasche 12,3 x 3,2 mm). Entweder S-12-03-N nachbestellen oder CAD anpassen |
+| Galaxus | Folia Mini-Magnete, 20 Stück | Nicht geplant, Masse unbekannt |
+| gpath | 1x Gpath Pin (Original), EUR 109 | Nicht in der BOM, aber nützlich als Referenzgerät für M2 |
+
 ## Ablage
 - Massgebend für geteilte Dateien (`docs/shared/`, `docs/02_software/`) bleibt das Claude-Projekt. Sie liegen nicht im Hardware-Repository.
 - `docs/01_hardware/` wird in beiden Ablagen geführt. Nach jeder Sitzung beide nachführen.
 - Offen: Lizenz für das Repository (Entscheid Juan).
 
 ## Offen
-- Juan: Bestellung auslösen. PPK2 ja/nein, TPU jetzt oder später, vorhandenes Werkzeug und Kleinteile (Dupont-Kabel, Lochraster).
-- Juan: Lizenz fürs Repository wählen.
-- DigiKey: Lagerbestand Adafruit 4502 prüfen, konkrete Artikel für Qwiic-Kabel, Taster und Schalter heraussuchen. Auf Wunsch Warenkorb über den Browser füllen.
+- Juan: Entscheid zum falschen IMU-Board (bei DigiKey tauschen, oder behalten und den 4502 nachbestellen, oder auf den ISM330DHCX verzichten).
+- Juan: Entscheid Magnete (S-12-03-N nachbestellen oder Gehäuse auf Ø 8 x 4 mm umbauen).
+- Juan: Lötausrüstung und Löterfahrung vorhanden? Davon hängt ab, wie Prüfstand und Einbau verdrahtet werden.
+- Noch zu bestellen: Taster 6 x 6 x 4,3 mm, Qwiic-Kabel (Empfehlung: Adafruit 4209 mit Steckern, DigiKey 1528-4209-ND, dazu 4397 mit Buchsen), Schalter SS-12D00-G3, Steckbrett und Stiftleisten falls nicht vorhanden.
+- Juan: PPK2 ja/nein, TPU jetzt oder später. Lizenz fürs Repository wählen.
+- `bom.md` mit den tatsächlichen Bestellungen nachführen, sobald die zwei Entscheide oben gefallen sind.
 - Vergleichs-IMUs: Pinbelegung DIL24-Adapter und Adresse des LSM6DSV320X am Datenblatt prüfen, Arduino-Treiber suchen, Prüfstand-Halter konstruieren.
 - Die neuen Board-Fakten in `schnittstellen.md` (H7, H8) nachführen.
 - Aus `abstimmung.md` Kap. 4, noch nicht bearbeitet: L2 `hal_device_id()`, L3 `hal_reboot()`, L5 FIFO-Tiefe, L4 Einschwingzeit der IMU.
