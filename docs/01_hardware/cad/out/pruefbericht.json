@@ -1,0 +1,81 @@
+{
+ "version": "0.3",
+ "kollisionen": [
+  [
+   "unterteil",
+   "schrauben",
+   7.85
+  ]
+ ],
+ "volumen_mm3": {
+  "unterteil": 8266.8,
+  "deckel": 2067.0,
+  "tpu_band": 1915.1,
+  "hantel_adapter": 7027.6,
+  "akku": 3000.0,
+  "board": 804.6,
+  "imu": 6.5,
+  "schalter": 153.1,
+  "taster": 133.7,
+  "magnete_gehaeuse": 678.6,
+  "magnete_adapter": 678.6,
+  "schrauben": 67.2,
+  "stange": 66052.0,
+  "kalibrierhalter": 13019.4
+ },
+ "masse": {
+  "gehaeuse_ohne_band": [
+   53.0,
+   30.0,
+   12.2
+  ],
+  "gehaeuse_mit_band": [
+   55.4,
+   32.4,
+   12.2
+  ],
+  "adapter": [
+   55.8,
+   32.8,
+   13.2
+  ],
+  "kalibrierhalter": [
+   60.0,
+   37.0,
+   17.0
+  ],
+  "luft_taster_druckstueck": 0.1,
+  "zunge_laenge": 11.0,
+  "hoehe_ueber_stange_29": 16.75,
+  "luft_stange_flaeche_29": 0.35,
+  "luft_stange_flaeche_28": 0.14,
+  "v_flaeche_breite": 11.31,
+  "innenboden_z": 4.4,
+  "deckel_unterkante_z": 11.0,
+  "board_oberkante_z": 10.5,
+  "akku_oberkante_z": 9.4,
+  "luft_board_deckel": 0.5,
+  "imu_mitte_xyz": [
+   37.67,
+   19.32,
+   7.63
+  ],
+  "imu_hoehe_ueber_stangenmitte_29": 26.68,
+  "antenne_mitte_xy": [
+   40.44,
+   8.32
+  ],
+  "antenne_zu_magnetrand": 7.6,
+  "antenne_zu_schraube": 9.18,
+  "antenne_zu_akkukante": 6.89
+ },
+ "stange_in_adapter_mm3": 0.0,
+ "kollisionen_kalibrierhalter": [],
+ "gewicht_voll_g": {
+  "unterteil": 10.5,
+  "deckel": 2.6,
+  "hantel_adapter": 8.9,
+  "tpu_band": 2.3,
+  "kalibrierhalter": 16.5
+ }
+}
