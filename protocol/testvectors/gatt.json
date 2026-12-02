@@ -1,0 +1,53 @@
+{
+  "protocol": "0.2",
+  "source": "docs/02_software/ble-protokoll.md",
+  "generated_by": "protocol/tools/make_vectors.py",
+  "note": "UUIDs aus Kap. 2. bytes_le_hex ist dieselbe UUID mit dem niederwertigsten Byte zuerst, so steht sie im Advertising-Paket und so erwartet sie der Bluefruit-Stack. standard_uuids sind die 16-Bit-Nummern der Standarddienste aus Kap. 2.",
+  "uuid_base": "12f8xxxx-742b-44aa-a26b-55083f6dbac5",
+  "uuids": [
+    {
+      "name": "service",
+      "uuid": "12f80001-742b-44aa-a26b-55083f6dbac5",
+      "bytes_le_hex": "c5ba6d3f08556ba2aa442b740100f812"
+    },
+    {
+      "name": "info",
+      "uuid": "12f80002-742b-44aa-a26b-55083f6dbac5",
+      "bytes_le_hex": "c5ba6d3f08556ba2aa442b740200f812"
+    },
+    {
+      "name": "control",
+      "uuid": "12f80003-742b-44aa-a26b-55083f6dbac5",
+      "bytes_le_hex": "c5ba6d3f08556ba2aa442b740300f812"
+    },
+    {
+      "name": "status",
+      "uuid": "12f80004-742b-44aa-a26b-55083f6dbac5",
+      "bytes_le_hex": "c5ba6d3f08556ba2aa442b740400f812"
+    },
+    {
+      "name": "raw",
+      "uuid": "12f80005-742b-44aa-a26b-55083f6dbac5",
+      "bytes_le_hex": "c5ba6d3f08556ba2aa442b740500f812"
+    },
+    {
+      "name": "rep",
+      "uuid": "12f80006-742b-44aa-a26b-55083f6dbac5",
+      "bytes_le_hex": "c5ba6d3f08556ba2aa442b740600f812"
+    }
+  ],
+  "standard_uuids": [
+    {
+      "name": "battery_service",
+      "uuid16": "180f"
+    },
+    {
+      "name": "battery_level",
+      "uuid16": "2a19"
+    },
+    {
+      "name": "device_information",
+      "uuid16": "180a"
+    }
+  ]
+}
