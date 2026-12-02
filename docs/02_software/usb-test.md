@@ -69,8 +69,17 @@ Das Lebenszeichen ohne Aufzeichnungsskript ansehen: `cat /dev/ttyACM0`. Erwartet
 | Nr. | Aufnahme | Befehl | Was sie zeigt |
 |---|---|---|---|
 | 1 | Ruhe, Board liegt 60 s flach auf dem Tisch | `--name ruhe --seconds 60` | echte Abtastrate, Lücken, Rauschen, Kreisel-Offset, Betrag der Schwerkraft |
-| 2 | Sechs Lagen, jede Seite etwa 8 s ruhig halten | `--name lagen --seconds 70` | Offset und Skalenfehler pro Achse, Grundlage für die Kalibrierung |
+| 2 | Sechs Lagen, geführt: hinlegen, loslassen, auf "gespeichert" warten, umlegen | `python scripts/usb_lagen.py` | Offset und Skalenfehler pro Achse, erste Kalibrierung |
 | 3 | Bekannter Weg: 3 s ruhig, dann 5 mal von einer Fläche auf eine höhere heben und wieder zurück, an jedem Ende 2 s ruhig, am Schluss 3 s ruhig. Höhenunterschied mit dem Massstab messen und in `--note` schreiben | `--name hub --seconds 60 --note "Hub 0.40 m"`, dann `usb_check.py <datei> --reps` | erster Vergleich der Pipeline mit einer bekannten Grösse (Weg), Abweichung in Prozent |
+
+### Geführte Lagen-Aufnahme
+
+`usb_lagen.py` zeigt live, ob das Board ruhig liegt, und zählt pro Lage 5 s. Nach "gespeichert" (mit Signalton) kommt die nächste Lage. Wird das Board vorher bewegt, beginnt der Zähler neu. Eine Lage, die näher als 30 Grad an einer schon erfassten liegt, wird abgelehnt. Genaue Winkel sind nicht nötig, anlehnen an ein Buch reicht. Am Schluss rechnet das Skript Offset und Skala pro Achse und den Kreisel-Offset.
+
+- `--lagen 9`: mehr und auch schräge Lagen. Erst dann ist der Restfehler eine Kontrolle, mit 6 Lagen ist er rechnerisch null.
+- `--halten 3`: kürzere Haltezeit.
+- Die Schwellen für "ruhig" (10 mg, 0.6 dps im Fenster von 0.5 s) sind Startwerte aus der ersten Aufnahme, keine belegten Grenzen.
+- Geprüft mit simulierten Daten und einem Schein-Board am Pseudo-Terminal, nicht am echten Board.
 
 Aufnahme 3 ist ein Plausibilitätstest, keine Validierung. Die Geschwindigkeit bleibt ohne Referenz ungeprüft, das Kabel stört die Bewegung, und die Ruhe-Erkennung ist bisher nur an Simulation eingestellt.
 

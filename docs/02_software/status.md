@@ -17,6 +17,7 @@
 | Kreisel-Offset | -0.77, -2.25, +0.13 dps | innerhalb ±3 dps aus H2. Offset aus der Ruhe vor jedem Satz ist nötig, die Pipeline macht das |
 | Rauschen Kreisel | 0.137, 0.052, 0.058 dps | Y und Z wie Simulation (rund 0.07). X 2.4 mal höher, Ursache offen (Bewegung am Kabel oder Achse). 1 LSB = 0.07 dps, das Rauschen liegt also bei 1 LSB |
 
+- Geführte Lagen-Aufnahme `usb_lagen.py` mit Live-Rückmeldung, dazu Mehrlagen-Kalibrierung `vbt/calib.py` (Offset und Skala, 6 Parameter). 21 Tests grün, Ablauf gegen ein Schein-Board am Pseudo-Terminal geprüft, noch nicht am echten Board.
 - Fehler im eigenen Werkzeug gefunden und behoben: `usb_check.py` rechnete die Rate aus dem Median der Abstände und zeigte 420.17 Hz. Der Median springt wegen des 30.5-µs-Rasters in Stufen von gut 1 %. Neu: Samples durch Dauer. Test dazu ergänzt, 17 Tests grün.
 
 ### Offen
