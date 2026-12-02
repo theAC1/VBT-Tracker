@@ -9,7 +9,25 @@ Hardware durchspielen. Alles, was aus dem Schein-Sensor stammt, ist als Simulati
 gekennzeichnet: Banner in der Oberfläche, Markierung in der Aufnahmeliste und im Export
 (`#M,simulation,ja`, Dateiname beginnt mit `sim_`).
 
-## Starten
+## Im Browser öffnen, ohne etwas zu installieren
+
+Die App wird auf GitHub Pages ausgeliefert: https://theac1.github.io/VBT-Tracker/
+
+Die Adresse ist HTTPS. Damit ist die Voraussetzung für Web Bluetooth auf dem Telefon (Chrome
+auf Android) und auf dem Windows-Laptop (Chrome oder Edge) erfüllt. Gegen echte Hardware lief
+es noch nie. Die Seite ist öffentlich, sie enthält nur die App. Aufnahmen werden nirgends
+hochgeladen. Sie liegen nur im Speicher der Seite: vor dem Neuladen oder Schliessen
+exportieren.
+
+Ausgeliefert wird der Stand von `main`, durch `.github/workflows/pages.yml`. Der Workflow
+läuft bei jeder Änderung auf `main` unter `web/`, an den Testvektoren oder an der
+Workflow-Datei, und von Hand (Reiter "Actions", "Run workflow"). Zuerst laufen `npm test`
+und `npm run build`, erst danach wird die neue Fassung ausgeliefert. In einem Pull Request
+laufen nur Tests und Bau. Welcher Stand online ist, zeigt im Repository die Liste
+"Deployments" unter `github-pages`. Der Test des Exports gegen `logio.py` läuft im Workflow
+nicht mit (kein Python mit numpy eingerichtet), er läuft lokal mit `VBT_PYTHON`.
+
+## Lokal starten
 
 Voraussetzung: Node.js 20.19 oder ab 22.12 (Vorgabe von Vite 8).
 
@@ -20,10 +38,10 @@ npm run dev
 ```
 
 Vite zeigt die Adresse an (Standard `http://localhost:5173`). Web Bluetooth läuft nur in einem
-sicheren Kontext, also über `https://` oder `http://localhost`. Für den Test auf dem Telefon
-muss die App deshalb über HTTPS ausgeliefert werden, oder man leitet den Port per
-`chrome://inspect` (Port-Weiterleitung) vom Rechner auf das Telefon um, dann gilt sie dort
-als `localhost`.
+sicheren Kontext, also über `https://` oder `http://localhost`. Für den Test eines lokalen
+Stands auf dem Telefon leitet man den Port per `chrome://inspect` (Port-Weiterleitung) vom
+Rechner auf das Telefon um, dann gilt sie dort als `localhost`. Ohne lokalen Stand nimmt man
+die Adresse auf GitHub Pages oben.
 
 Browser: Chrome auf Android oder Chrome/Edge auf dem Desktop. Firefox und Safari kennen
 Web Bluetooth nicht; der Schein-Sensor funktioniert dort trotzdem. Unter Linux muss in Chrome
