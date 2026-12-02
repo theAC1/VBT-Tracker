@@ -54,22 +54,35 @@ export class WebBluetoothLink implements SensorLink {
     if (!this.device.gatt) throw new Error('Gerät hat keinen GATT-Server');
     // Wiederverbinden mit demselben Geraet geht ohne neue Auswahl und ohne Klick.
     const server = await this.device.gatt.connect();
-    const service = await server.getPrimaryService(UUID_SERVICE);
-    this.info = await service.getCharacteristic(UUID_INFO);
-    const control = await service.getCharacteristic(UUID_CONTROL);
-    const status = await service.getCharacteristic(UUID_STATUS);
-    const raw = await service.getCharacteristic(UUID_RAW);
-    // Die Empfaenger werden nur einmal pro Characteristic-Objekt angehaengt. Ob der Browser
-    // nach dem Wiederverbinden dieselben oder neue Objekte liefert, ist hier egal.
-    this.listen(control, this.controlL);
-    this.listen(status, this.statusL);
-    this.listen(raw, this.rawL);
-    this.control = control;
-    this.status = status;
-    // Reihenfolge: Control zuerst, damit keine Antwort verloren geht. Raw zuletzt.
-    await control.startNotifications();
-    await status.startNotifications();
-    await raw.startNotifications();
+    try {
+      const service = await server.getPrimaryService(UUID_SERVICE);
+      const info = await service.getCharacteristic(UUID_INFO);
+      const control = await service.getCharacteristic(UUID_CONTROL);
+      const status = await service.getCharacteristic(UUID_STATUS);
+      const raw = await service.getCharacteristic(UUID_RAW);
+      // Die Empfaenger werden nur einmal pro Characteristic-Objekt angehaengt. Ob der Browser
+      // nach dem Wiederverbinden dieselben oder neue Objekte liefert, ist hier egal.
+      this.listen(control, this.controlL);
+      this.listen(status, this.statusL);
+      this.listen(raw, this.rawL);
+      // Reihenfolge: Control zuerst, damit keine Antwort verloren geht. Raw zuletzt.
+      await control.startNotifications();
+      await status.startNotifications();
+      await raw.startNotifications();
+      // Erst jetzt gilt die Verbindung als hergestellt (connected).
+      this.info = info;
+      this.control = control;
+      this.status = status;
+    } catch (e) {
+      // GATT ist verbunden, aber Dienst oder Notifications fehlen: nicht halb verbunden
+      // liegen lassen, sonst haelt der Browser die Verbindung und niemand trennt sie.
+      this.control = this.status = this.info = undefined;
+      if (this.device.gatt.connected) {
+        this.byUser = true;
+        this.device.gatt.disconnect();
+      }
+      throw e;
+    }
   }
 
   private readonly hooked = new WeakSet<BluetoothRemoteGATTCharacteristic>();

@@ -81,6 +81,10 @@ describe('Export im Logger-Textformat', () => {
     expect(p.meta.name).toBe('beispiel');
     expect(p.meta.note).toBe('Testbeispiel aus dem Schein-Sensor, Szenario mit Luecke und kurzem Abbruch');
     expect(p.info).toEqual(['#I', '0', 'SIMULATION_Schein-Sensor', '416', '0.000488', '0.07']);
+    // device_id aus dem Info-Paket, acht Hex-Stellen
+    expect(ex.out.text).toMatch(/^#M,device_id,0x[0-9a-f]{8}$/m);
+    expect(p.meta.device_id).toBe(`0x${ex.rec.info.device_id.toString(16).padStart(8, '0')}`);
+    expect(p.meta.device_id).toBe('0x51000001'); // Schein-Sensor mit Startwert 1
     expect(p.seq.length).toBe(ex.rec.count);
     for (let k = 1; k < p.seq.length; k++) {
       expect(p.seq[k]).toBeGreaterThan(p.seq[k - 1]);

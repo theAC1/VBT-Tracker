@@ -56,6 +56,9 @@ export class SetRecord {
   packetsWithoutTime = 0;
   /** GAP gesetzt, ohne dass ein Index fehlt. */
   gapFlagsWithoutJump = 0;
+  /** Anzahl Samples beim letzten Export. Kommen danach Samples dazu, ist der Satz wieder
+   *  nicht vollstaendig exportiert. */
+  exportedCount = 0;
 
   constructor(
     readonly setId: number,
@@ -81,6 +84,21 @@ export class SetRecord {
 
   get lostUnreported(): number {
     return this.gaps.filter((g) => !g.reported).reduce((s, g) => s + g.count, 0);
+  }
+
+  /** Nach einem Export: so viele Samples sind in der Datei. */
+  markExported(samples: number): void {
+    this.exportedCount = samples;
+  }
+
+  /** true, wenn Samples vorliegen, die in keinem Export stecken. */
+  get hasUnexported(): boolean {
+    return this.count > this.exportedCount;
+  }
+
+  /** Alles, was bisher angekommen ist, steckt in einem Export. */
+  get fullyExported(): boolean {
+    return this.count > 0 && !this.hasUnexported;
   }
 
   /** Nimmt ein Raw-Paket dieses Satzes auf. Gibt die Anzahl neuer Samples zurueck. */

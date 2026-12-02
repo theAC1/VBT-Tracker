@@ -1,8 +1,10 @@
 // Gemeinsamer Aufbau fuer Tests: Schein-Sensor, Verbindung und Session an einer Uhr, die
 // nur auf Befehl laeuft. Kein Test wartet echte Zeit ab.
+import { expect } from 'vitest';
 import { MockLink } from '../src/link/mockLink';
 import { type MockOptions, MockSensor } from '../src/mock/sensor';
 import { SessionController } from '../src/session/controller';
+import type { SetRecord } from '../src/session/recorder';
 import { ManualClock } from '../src/util/clock';
 
 export interface Truth {
@@ -50,4 +52,26 @@ export async function drive<T>(clock: ManualClock, p: Promise<T>, maxMs = 20_000
   if (!done) throw new Error('Promise nicht erfuellt');
   if (failed) throw error;
   return value as T;
+}
+
+/** Jeder erzeugte Index ist entweder genau einmal gespeichert oder liegt in einer
+ *  gemeldeten Luecke. Gespeicherte Werte gleichen den erzeugten. */
+export function checkComplete(rec: SetRecord, truth: Truth, lastIndex: number) {
+  const idx = rec.indices();
+  const data = rec.data();
+  const stored = new Set<number>();
+  for (let k = 0; k < idx.length; k++) {
+    expect(stored.has(idx[k])).toBe(false); // nicht doppelt
+    if (k > 0) expect(idx[k]).toBeGreaterThan(idx[k - 1]);
+    stored.add(idx[k]);
+    expect(Array.from(data.subarray(6 * k, 6 * k + 6))).toEqual(truth.data.get(idx[k]));
+  }
+  const inGap = new Set<number>();
+  for (const g of rec.gaps) for (let i = g.from; i < g.from + g.count; i++) inGap.add(i);
+  for (let i = 0; i <= lastIndex; i++) {
+    expect(stored.has(i) || inGap.has(i)).toBe(true);
+    expect(stored.has(i) && inGap.has(i)).toBe(false);
+  }
+  expect(rec.lostUnreported).toBe(0);
+  expect(rec.gaps.every((g) => g.reported)).toBe(true);
 }

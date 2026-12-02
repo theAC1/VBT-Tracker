@@ -15,6 +15,9 @@ export interface MockOptions {
   seed: number;
   /** Ausgehandelte MTU, bestimmt die Paketgroesse. */
   attMtu: number;
+  /** Nach jedem Verbinden bleibt die MTU so lange (ms) bei 23 und springt dann auf attMtu.
+   *  Info meldet dann 23, STREAM_START antwortet mit Status 6. 0: sofort attMtu. */
+  mtuDelayMs: number;
   bufSamples: number;
   /** Echte Abtastrate. Am Board gemessen 428.06 Hz bei Nennrate 416 Hz. */
   realRateHz: number;
@@ -33,6 +36,7 @@ export const DEFAULT_MOCK: MockOptions = {
   scenario: 'bewegt',
   seed: 1,
   attMtu: 247,
+  mtuDelayMs: 0,
   bufSamples: 5041,
   realRateHz: 428.06,
   odrHz: 416,
@@ -53,6 +57,14 @@ export interface MockPeer {
 
 type InternalState = 'idle' | 'settling' | 'set' | 'pause';
 
+/** W3 und W4 (IMU_CONFIG: feste 416 Hz wie die Test-Firmware): Antwort 5. */
+const UNSUPPORTED = new Set<number>([
+  P.OP_IMU_CONFIG, P.OP_SET_LOAD, P.OP_CAL_WRITE, P.OP_CAL_READ, P.OP_ENTER_DFU, P.OP_REP_REPLAY,
+]);
+
+/** ATT-MTU zu Beginn jeder Verbindung, bevor ausgehandelt ist. */
+const ATT_MTU_START = 23;
+
 const ANCHOR_EVERY = 8; // Zeitanker im Puffer: Samples mit i mod 8 = 7, wie in den Testvektoren
 
 export class MockSensor {
@@ -60,6 +72,7 @@ export class MockSensor {
   private readonly rng: Rng;
   private peer: MockPeer | null = null;
   private unreachableUntil = 0;
+  private connectedAt = 0;
   private bootMs: number;
   private tUsStart: number;
   private bootCount: number;
@@ -136,6 +149,12 @@ export class MockSensor {
 
   attach(peer: MockPeer): void {
     this.peer = peer;
+    this.connectedAt = this.clock.now();
+  }
+
+  /** MTU der laufenden Verbindung. Jede Verbindung beginnt mit 23 (ATT-Vorgabe). */
+  get attMtu(): number {
+    return this.clock.now() - this.connectedAt < this.opts.mtuDelayMs ? ATT_MTU_START : this.opts.attMtu;
   }
 
   /** Trennung durch die App. V4: Der Stream endet mit der Verbindung. */
@@ -178,7 +197,7 @@ export class MockSensor {
       caps: P.CAP_RAW_STREAM | P.CAP_REPLAY,
       device_id: this.deviceId,
       buf_samples: this.opts.bufSamples,
-      att_mtu: this.opts.attMtu,
+      att_mtu: this.attMtu,
       boot_count: this.bootCount,
     });
   }
@@ -220,6 +239,9 @@ export class MockSensor {
   private handle(req: P.Request, after: (() => void)[]): number | null {
     const op = req.opcode;
     if (op >= P.EVENT_OPCODE_MIN) return null;
+    // W3: nicht unterstuetzte Opcodes der Tabelle antworten 5, egal wie lang die Nutzlast
+    // ist (wie die Test-Firmware). Die Laenge wird gar nicht erst geprueft.
+    if (UNSUPPORTED.has(op)) return P.RSP_NOT_SUPPORTED;
     let params: P.Params = {};
     try {
       params = P.requestParams(req);
@@ -229,7 +251,7 @@ export class MockSensor {
     switch (op) {
       case P.OP_PING:
         // F5: das Echo muss in eine Notification passen
-        return 3 + req.payload.length > this.opts.attMtu - P.ATT_OVERHEAD ? P.RSP_INVALID_PARAM : P.RSP_OK;
+        return 3 + req.payload.length > this.attMtu - P.ATT_OVERHEAD ? P.RSP_INVALID_PARAM : P.RSP_OK;
       case P.OP_SET_TIME:
         this.timeSet = true;
         after.push(() => this.notifyStatus());
@@ -252,7 +274,7 @@ export class MockSensor {
         after.push(() => this.endSession());
         return P.RSP_OK;
       case P.OP_STREAM_START:
-        if (P.samplesPerPacket(this.opts.attMtu) < 1) return P.RSP_MTU_TOO_SMALL;
+        if (P.samplesPerPacket(this.attMtu) < 1) return P.RSP_MTU_TOO_SMALL;
         after.push(() => this.streamStart(params.ab_index));
         return P.RSP_OK;
       case P.OP_STREAM_STOP:
@@ -266,13 +288,6 @@ export class MockSensor {
       case P.OP_REBOOT:
         after.push(() => this.reboot());
         return P.RSP_OK;
-      case P.OP_IMU_CONFIG: // W4: feste 416 Hz wie die Test-Firmware
-      case P.OP_SET_LOAD:
-      case P.OP_CAL_WRITE:
-      case P.OP_CAL_READ:
-      case P.OP_ENTER_DFU:
-      case P.OP_REP_REPLAY:
-        return P.RSP_NOT_SUPPORTED; // W3
       default:
         return P.RSP_UNKNOWN_OPCODE; // W3
     }
@@ -459,7 +474,7 @@ export class MockSensor {
   /** Naechstes Raw-Paket aus dem Puffer oder null, wenn gerade keines faellig ist. */
   private buildPacket(): Uint8Array | null {
     if (this.state === 'idle' || this.state === 'settling') return null;
-    const spp = P.samplesPerPacket(this.opts.attMtu);
+    const spp = P.samplesPerPacket(this.attMtu);
     let start = this.sendCursor;
     let gap = this.pendingGap;
     if (start < this.tail) {

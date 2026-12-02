@@ -46,13 +46,17 @@ npm test                 # vitest, alle Tests
 npm run typecheck        # tsc --noEmit
 ```
 
-Drei Testdateien:
+Vier Testdateien:
 
 - `test/codec.test.ts` liest alle Testvektoren aus `protocol/testvectors/*.json` von der
   Platte und prüft Dekodieren, Kodieren und die ungültigen Fälle.
 - `test/resume.test.ts` prüft gegen den Schein-Sensor: Abbruch und Wiederaufnahme ab
   `zuletzt empfangener Index + 1` (W2), Abbruch länger als der Puffer (GAP), Neustart des
   Sensors, Lücken in der HAL, kleine MTU, Befehle und Fehlercodes.
+- `test/connection.test.ts` prüft, was beim Verbinden scheitern kann: STREAM_START nach dem
+  Wiederverbinden abgelehnt, weil die MTU noch 23 ist (Schein-Sensor mit `mtuDelayMs`),
+  Trennen während eines Verbindungsversuchs, Fehler nach dem GATT-Verbinden (mit Attrappen
+  von Verbindung und Browser), GATT-Zugriffe nacheinander, Export-Stand eines Satzes.
 - `test/export.test.ts` erzeugt das Beispiel `test/fixtures/sim_20261202T150000Z_beispiel.log`
   und vergleicht es Zeichen für Zeichen mit der Datei im Repo.
 
@@ -75,7 +79,7 @@ Von Hand mit den Werkzeugen aus `analysis/` (aus dem Ordner `analysis/` heraus):
 
 ```
 python scripts/usb_check.py ../web/test/fixtures/sim_20261202T150000Z_beispiel.log
-python scripts/usb_hub.py --datei ../web/test/fixtures/sim_20261202T150000Z_beispiel.log --ohne-kal
+python scripts/usb_hub.py --datei ../web/test/fixtures/sim_20261202T150000Z_beispiel.log --hub 0.5 --ohne-kal
 ```
 
 Weil der Schein-Sensor keine Ruhephasen kennt, melden beide Werkzeuge beim Beispiel, dass
@@ -107,8 +111,31 @@ Szenarien:
 
 Einstellbar sind MTU (bestimmt die Samples pro Paket) und Startwert. Gleicher Startwert und
 gleiche Bedienung ergeben die gleichen Daten. Die echte Rate des Schein-Sensors ist wie beim
-gemessenen Board 428.06 Hz statt nominal 416 Hz, der Zeitgeber tickt mit 32768 Hz, und
-`t_us` läuft während eines Satzes über 2^32.
+gemessenen Board 428.06 Hz statt nominal 416 Hz, und der Zeitgeber tickt mit 32768 Hz.
+
+Die MCU-Zeit des Schein-Sensors beginnt bei 4 290 000 000 us. `t_us` läuft deshalb rund 5 s
+nach dem Erzeugen des Schein-Sensors (Klick auf "Schein-Sensor verbinden") über 2^32. Nur ein
+Satz, der in diesem Moment läuft, sieht den Überlauf (so das Export-Beispiel). Ein später
+gestarteter Satz erreicht den nächsten Überlauf erst nach weiteren 2^32 us, rund 71.6 Minuten.
+
+Nur in den Tests einstellbar ist `mtuDelayMs`: Nach jedem Verbinden bleibt die MTU so lange
+bei 23 und springt dann auf den eingestellten Wert. Info meldet in dieser Zeit 23, und
+STREAM_START antwortet mit Status 6, wie bei der Test-Firmware, solange die MTU unter 31
+liegt. Standard ist 0 (sofort der eingestellte Wert).
+
+Bekannte Unterschiede zur Test-Firmware (bewusst so gelassen):
+
+- Ringpuffer 5041 Samples, in der Firmware 4096.
+- Nachgelieferte Pakete tragen nur alle 8 Samples einen Zeitanker (Index mod 8 = 7), die
+  Firmware hat für (fast) jedes Sample eine Zeit.
+- Kein Zeitlimit von 10 Minuten in PAUSE.
+- Kein Zustand ERROR.
+- Keine Warteschlange für Anfragen, also nie Status 4 wegen voller Warteschlange.
+  Status 4 gibt es nur bei START_SET, solange der Rest des gestoppten Satzes unterwegs ist.
+- Samples, die im Sensor direkt vor STOP_SET verloren gehen, zählen im Schein-Sensor zum
+  Satz und ergeben ein leeres Paket mit LAST und GAP. In der Firmware zählen sie nicht.
+- Nicht unterstützte Opcodes der Tabelle (SET_LOAD, IMU_CONFIG, REP_REPLAY und ähnliche)
+  antworten wie in der Firmware mit Status 5, unabhängig von der Länge der Nutzlast.
 
 ## Export
 
@@ -133,7 +160,7 @@ Bits in `flags` (Festlegung dieser App, nicht Teil des BLE-Protokolls):
 | --- | --- |
 | 1 | Sample kam nachgeliefert (REPLAY) |
 | 2 | vor diesem Sample fehlen Samples (Lücke) |
-| 8 | Paket hatte das Flag SAT (Anschlag) |
+| 8 | dieses Sample hat mindestens einen Rohwert mit Betrag ab 32700 (Regel F9, von der App pro Sample geprüft, unabhängig vom Flag SAT des Pakets) |
 
 Die Datei ist reines ASCII. Umlaute in Name und Notiz werden umgeschrieben (ä wird ae),
 weil `logio.py` die Datei mit der Systemkodierung öffnet.
@@ -157,9 +184,30 @@ Eine USB-Aufnahme desselben Satzes lässt sich mit
 - Web Bluetooth ist gebaut, aber nie gegen echte Hardware gelaufen.
 - Ein neuer Satz gleich nach dem Stoppen kann abgelehnt werden: Der Sensor antwortet mit
   Status 4 (beschäftigt), solange der Rest des gestoppten Satzes noch unterwegs ist. Die App
-  zeigt das an und wiederholt nicht von selbst. Noch einmal auf Start drücken genügt.
+  zeigt das an und wiederholt START_SET nicht von selbst. Noch einmal auf Start drücken genügt.
+- Wiederverbinden und Nachfordern: STREAM_START (nach dem Wiederverbinden und beim Start
+  eines Satzes) wird bei Status 6, Status 4, fehlender Antwort oder GATT-Fehler etwa alle
+  500 ms wiederholt, rund 10 s lang, jedes Mal ab dem dann nächsten erwarteten Index. Klappt
+  es nicht, trennt die App und verbindet neu, ohne Ende, bis "Trennen" gedrückt wird. Ein
+  "Verbunden" ohne laufenden Stream für einen unvollständigen Satz gibt es nicht. Solange
+  der Rest eines Satzes nicht wieder fliesst, lehnt die App "Satz starten" ab, weil START_SET
+  den Rest auf dem Sensor verwerfen würde.
+- Scheitert das erste Verbinden (auch nach dem GATT-Verbinden, etwa beim Suchen des Dienstes),
+  trennt die App und zeigt "Getrennt" mit dem Fehler. Sie verbindet dann nicht von selbst neu.
+- Ohne unvollständigen Satz wird STREAM_START nach dem Verbinden nur einmal gesendet (nur
+  live). Wird es abgelehnt, steht das im Protokoll. Daten gehen dabei keine verloren, der
+  nächste Satz fordert seinen Stream selbst an.
+- Alle Lese- und Schreibzugriffe auf GATT laufen nacheinander. Das ist nur gegen Attrappen
+  geprüft, nie gegen Chrome mit echtem Sensor.
 - Aufnahmen liegen nur im Speicher der Seite. Neu laden oder Schliessen des Tabs verwirft
-  alles, was nicht exportiert ist. Die Seite warnt davor.
+  alles, was nicht exportiert ist. Die Seite warnt davor, solange ein Satz Samples hat, die in
+  keinem Export stecken. Ein Export mitten im Satz deckt nur die Samples bis zu diesem
+  Zeitpunkt ab, danach warnt die Seite wieder ("teilweise exportiert" in der Liste).
+- "Session beenden" fragt nach, wenn der Rest des aktuellen Satzes noch fehlt: Der Sensor
+  gibt seinen Puffer sofort frei, der Rest wäre verloren.
 - Läuft der Tab im Hintergrund oder ist der Bildschirm aus, kann Chrome die Seite drosseln.
-  Die App hält den Bildschirm wach (Wake Lock), wenn der Browser das erlaubt.
+  Die App hält den Bildschirm wach (Wake Lock), solange der Sensor einen laufenden Satz meldet,
+  egal ob der Satz in der App oder am Sensor gestartet wurde, und wenn der Browser das
+  erlaubt. Der Browser gibt den Wake Lock frei, sobald die Seite verdeckt ist. Die App fragt
+  wieder an, sobald sie sichtbar wird und der Satz noch läuft.
 - Sehr lange Sätze belegen entsprechend Speicher (17 Byte pro Sample, beim Wachsen kurzzeitig das Doppelte).

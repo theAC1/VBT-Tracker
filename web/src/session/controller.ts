@@ -27,7 +27,14 @@ export interface ControllerOptions {
   reconnectDelaysMs?: number[];
   /** Nur fuer SET_TIME (Kap. 5.2). Die Daten tragen nie diese Zeit. */
   wallClock?: () => Date;
+  /** STREAM_START wird so lange wiederholt (Status 4, Status 6, keine Antwort, GATT-Fehler). */
+  streamRetryMs?: number;
+  /** Pause zwischen zwei Versuchen von STREAM_START. */
+  streamRetryIntervalMs?: number;
 }
+
+/** Ablehnung von STREAM_START, die eine Wiederholung nicht behebt. */
+class FatalStreamError extends Error {}
 
 interface PendingCmd {
   opcode: number;
@@ -49,10 +56,20 @@ export class SessionController {
   readonly stats: LinkStats = {
     samplesPerSecond: 0, packets: 0, replayPackets: 0, decodeErrors: 0, unknownTypes: 0, drops: 0, reconnects: 0,
   };
+  /** Letzter Fehler beim Verbinden oder Nachfordern, fuer die Anzeige. null, sobald verbunden. */
+  problem: string | null = null;
+  /** true, solange der Stream eines unvollstaendigen Satzes nicht wieder laeuft. Dann wird
+   *  kein neuer Satz gestartet, weil START_SET den Rest auf dem Sensor verwerfen wuerde. */
+  resumePending = false;
   private bootCount: number | null = null;
   private seq = 0;
   private readonly pending = new Map<number, PendingCmd>();
   private wantConnected = false;
+  /** Zaehlt jedes Verbinden und Trennen durch die App. Ein Versuch mit alter Nummer bricht ab. */
+  private gen = 0;
+  /** Ein Verbindungsversuch (connect und afterConnect) laeuft. */
+  private connecting = false;
+  private gattQueue: Promise<unknown> = Promise.resolve();
   private reconnectTimer: TimerId | null = null;
   private attempt = 0;
   private readonly arrivals: [number, number][] = [];
@@ -66,6 +83,8 @@ export class SessionController {
       responseTimeoutMs: 3000,
       reconnectDelaysMs: [500, 1000, 2000, 3000, 5000],
       wallClock: () => new Date(),
+      streamRetryMs: 10_000,
+      streamRetryIntervalMs: 500,
       ...options,
     };
     link.onControl((d) => this.handleControl(d));
@@ -86,34 +105,66 @@ export class SessionController {
   log(text: string): void { for (const fn of this.logListeners) fn(text); }
 
   // ---------- Verbindung ----------
+  // Ablauf: establish() verbindet und arbeitet afterConnect() ab. Erst danach heisst der
+  // Zustand "connected". Scheitert etwas nach dem Verbinden, wird die Verbindung getrennt.
+  // Beim ersten Verbinden geht es dann zurueck auf "disconnected", sonst in die Schleife zum
+  // Wiederverbinden. Will die App nicht mehr verbunden sein (Trennen, anderer Sensor), bricht
+  // jeder Schritt ab und trennt.
   async connect(): Promise<void> {
     this.wantConnected = true;
+    this.gen++;
     this.attempt = 0;
+    this.problem = null;
     this.setConn('connecting');
     try {
-      await this.link.connect();
-      await this.afterConnect();
+      await this.establish();
     } catch (e) {
       this.log(`Verbinden fehlgeschlagen: ${errText(e)}`);
-      if (!this.link.connected) {
-        this.wantConnected = false;
-        this.setConn('disconnected');
-      }
+      if (this.wantConnected) this.problem = `Verbinden fehlgeschlagen: ${errText(e)}`;
+      this.wantConnected = false;
+      this.setConn('disconnected');
       throw e;
     }
   }
 
   async disconnect(): Promise<void> {
     this.wantConnected = false;
+    this.gen++;
     if (this.reconnectTimer !== null) this.clock.clearTimeout(this.reconnectTimer);
     this.reconnectTimer = null;
-    if (this.link.connected) await this.link.disconnect();
     this.setConn('disconnected');
+    // Immer an die Verbindung weitergeben: auch eine halb aufgebaute (GATT verbunden,
+    // Dienste noch nicht gefunden) muss getrennt werden.
+    await this.link.disconnect().catch(() => {});
   }
 
   private setConn(s: ConnState): void {
     this.connState = s;
     this.changed();
+  }
+
+  /** Verbinden und afterConnect, danach "connected". Wirft, wenn etwas scheitert, und
+   *  laesst dann keine Verbindung offen. */
+  private async establish(): Promise<void> {
+    const gen = this.gen;
+    this.connecting = true;
+    try {
+      await this.link.connect();
+      this.ensureWanted(gen);
+      await this.afterConnect(gen);
+      this.ensureWanted(gen);
+    } catch (e) {
+      await this.link.disconnect().catch(() => {});
+      throw e;
+    } finally {
+      this.connecting = false;
+    }
+    this.problem = null;
+    this.setConn('connected');
+  }
+
+  private ensureWanted(gen: number): void {
+    if (!this.wantConnected || gen !== this.gen) throw new CommandError('Verbindungsaufbau abgebrochen, Trennen gewünscht');
   }
 
   private handleDisconnect(byUser: boolean): void {
@@ -122,13 +173,18 @@ export class SessionController {
       p.reject(new CommandError('Verbindung getrennt'));
       this.pending.delete(seq);
     }
-    if (byUser || !this.wantConnected) {
+    // Waehrend eines Verbindungsversuchs entscheidet der Versuch selbst, wie es weitergeht.
+    if (this.connecting) return;
+    if (!this.wantConnected) {
       this.setConn('disconnected');
       this.log('Getrennt');
       return;
     }
+    // Die App hat selbst getrennt, weil etwas gescheitert ist. Wer getrennt hat, plant neu.
+    if (byUser) return;
     this.stats.drops++;
     this.log('Verbindung verloren, verbinde neu');
+    if (this.current && !this.current.complete && !this.current.aborted) this.resumePending = true;
     this.setConn('reconnecting');
     this.attempt = 0;
     this.scheduleReconnect();
@@ -148,29 +204,39 @@ export class SessionController {
   private async tryReconnect(): Promise<void> {
     if (!this.wantConnected) return;
     try {
-      await this.link.connect();
+      await this.establish();
     } catch (e) {
       this.log(`Wiederverbinden: ${errText(e)}`);
+      if (!this.wantConnected) return;
+      // Verbindung ist getrennt (establish), also neu versuchen. Nie verbunden ohne Stream.
+      this.problem = `Wiederverbinden gescheitert: ${errText(e)}. Die Verbindung ist getrennt, neuer Versuch folgt.`;
+      this.changed();
       this.scheduleReconnect();
       return;
     }
-    try {
-      await this.afterConnect();
-      this.stats.reconnects++;
-      this.log('Wieder verbunden');
-    } catch (e) {
-      this.log(`Nach dem Wiederverbinden: ${errText(e)}`);
-      // Ist die Verbindung dabei wieder weg, versucht handleDisconnect es erneut.
-    }
+    this.stats.reconnects++;
+    this.log('Wieder verbunden');
+  }
+
+  /** Trennt nach einem Fehler und geht in die Schleife zum Wiederverbinden. */
+  private async dropAndReconnect(reason: string): Promise<void> {
+    this.problem = reason;
+    this.log(reason);
+    if (this.current && !this.current.complete && !this.current.aborted) this.resumePending = true;
+    if (!this.wantConnected) return;
+    this.setConn('reconnecting');
+    await this.link.disconnect().catch(() => {});
+    this.attempt = 0;
+    this.scheduleReconnect();
   }
 
   /** Kap. 5.2 und 6: nach jedem Verbinden Info, Status, Uhrzeit, Stream. */
-  private async afterConnect(): Promise<void> {
-    const info = P.decodeInfo(await this.link.readInfo());
+  private async afterConnect(gen: number): Promise<void> {
+    const info = P.decodeInfo(await this.gatt(() => this.link.readInfo()));
+    this.ensureWanted(gen);
     this.info = info;
     this.protoOk = info.proto_major === P.PROTO_MAJOR;
     if (!this.protoOk) {
-      this.setConn('connected');
       this.log(`Protokoll ${info.proto_major}.${info.proto_minor} unbekannt, die App kennt ${P.PROTO_MAJOR}.x. Keine Messung.`);
       return;
     }
@@ -183,28 +249,89 @@ export class SessionController {
         }
       }
       if (this.current?.aborted) this.current = null;
+      this.resumePending = false;
     }
     this.bootCount = info.boot_count;
-    const status = P.decodeStatus(await this.link.readStatus());
+    const status = P.decodeStatus(await this.gatt(() => this.link.readStatus()));
+    this.ensureWanted(gen);
     this.status = status;
-    this.setConn('connected');
 
     if (!(status.flags & P.ST_TIME_SET)) {
       const unix = Math.floor(this.opts.wallClock().getTime() / 1000) >>> 0;
       await this.command(P.OP_SET_TIME, { unix_s: unix });
+      this.ensureWanted(gen);
     }
 
-    const ab = this.resumeIndex(status);
-    const rsp = await this.command(P.OP_STREAM_START, { ab_index: ab });
-    if (rsp.status !== P.RSP_OK) this.log(`STREAM_START abgelehnt: ${rspName(rsp.status)}`);
-    else if (ab !== P.STREAM_LIVE_ONLY) this.log(`STREAM_START ab Index ${ab}`);
-    this.changed();
+    const rec = this.resumeRecord(status);
+    if (!rec || rec.complete) {
+      // Nichts nachzuliefern, nur live. Scheitert das, geht nichts verloren: der naechste
+      // Satz fordert seinen Stream selbst an (startSet).
+      this.resumePending = false;
+      const rsp = await this.command(P.OP_STREAM_START, { ab_index: P.STREAM_LIVE_ONLY });
+      if (rsp.status !== P.RSP_OK) this.log(`STREAM_START (nur live) abgelehnt: ${rspName(rsp.status)}`);
+      return;
+    }
+    // Ein unvollstaendiger Satz liegt auf dem Sensor. Bis sein Stream wieder laeuft, darf
+    // kein neuer Satz starten, START_SET wuerde den Rest verwerfen.
+    this.resumePending = true;
+    try {
+      await this.streamStartRetry(() => rec.nextIndex, gen);
+    } catch (e) {
+      throw new CommandError(`Nachfordern von Satz ${rec.setId} gescheitert (${errText(e)})`);
+    }
+    this.resumePending = false;
+    this.log(`STREAM_START ab Index ${rec.nextIndex}`);
   }
 
-  /** W2: nach Abbruch ab dem letzten erhaltenen Index plus 1 (Kap. 6.2). */
-  private resumeIndex(status: P.Status): number {
+  /** STREAM_START mit Wiederholung. Status 6 (MTU noch zu klein), Status 4 (beschaeftigt),
+   *  keine Antwort und GATT-Fehler werden alle streamRetryIntervalMs wiederholt, bis
+   *  streamRetryMs um sind. Jeder Versuch nimmt den dann aktuellen Index. */
+  private async streamStartRetry(index: () => number, gen: number): Promise<void> {
+    const deadline = this.clock.now() + this.opts.streamRetryMs;
+    let tries = 0;
+    for (;;) {
+      let why: string;
+      tries++;
+      try {
+        const rsp = await this.command(P.OP_STREAM_START, { ab_index: index() });
+        if (rsp.status === P.RSP_OK) {
+          if (tries > 1) this.log(`STREAM_START angenommen nach ${tries} Versuchen`);
+          return;
+        }
+        why = rspName(rsp.status);
+        if (rsp.status !== P.RSP_MTU_TOO_SMALL && rsp.status !== P.RSP_BUSY) throw new FatalStreamError(`STREAM_START: ${why}`);
+      } catch (e) {
+        if (e instanceof FatalStreamError) throw e;
+        why = errText(e);
+      }
+      this.ensureWanted(gen);
+      if (!this.link.connected) throw new CommandError(`STREAM_START: ${why}, Verbindung weg`);
+      if (this.clock.now() + this.opts.streamRetryIntervalMs > deadline) {
+        throw new CommandError(`STREAM_START nach ${tries} Versuchen nicht angenommen, zuletzt ${why}`);
+      }
+      if (tries === 1) this.log(`STREAM_START: ${why}, versuche es wieder`);
+      await this.sleep(this.opts.streamRetryIntervalMs);
+      this.ensureWanted(gen);
+    }
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => this.clock.setTimeout(resolve, ms));
+  }
+
+  /** Alle Lese- und Schreibzugriffe auf GATT nacheinander. Chrome lehnt einen zweiten
+   *  Zugriff ab, solange einer laeuft ("GATT operation already in progress"). */
+  private gatt<T>(op: () => Promise<T>): Promise<T> {
+    const run = this.gattQueue.then(op, op);
+    this.gattQueue = run.catch(() => {});
+    return run;
+  }
+
+  /** W2: Satz, der nach dem Verbinden nachzufordern ist, ab nextIndex (Kap. 6.2).
+   *  null in IDLE, da gibt es nichts nachzuliefern (V2). */
+  private resumeRecord(status: P.Status): SetRecord | null {
     const active = status.state === P.STATE_SET || status.state === P.STATE_PAUSE;
-    if (!active) return P.STREAM_LIVE_ONLY; // V2: in IDLE gibt es nichts nachzuliefern
+    if (!active) return null;
     const key = recordKey(this.bootCount!, status.set_id);
     let rec = this.records.find((r) => r.key === key && !r.aborted);
     if (!rec) {
@@ -213,8 +340,7 @@ export class SessionController {
       this.log(`Laufender Satz ${status.set_id} auf dem Sensor gefunden, hole ab Index 0`);
     }
     this.current = rec;
-    if (rec.complete) return P.STREAM_LIVE_ONLY;
-    return rec.nextIndex;
+    return rec;
   }
 
   private newRecord(setId: number): SetRecord {
@@ -239,7 +365,7 @@ export class SessionController {
       this.pending.set(seq, { opcode, resolve, reject, timer });
     });
     try {
-      await this.link.writeControl(P.encodeRequest(req));
+      await this.gatt(() => this.link.writeControl(P.encodeRequest(req)));
     } catch (e) {
       const p = this.pending.get(seq);
       if (p) {
@@ -352,14 +478,27 @@ export class SessionController {
 
   // ---------- Bedienung ----------
   private requireReady(): void {
-    if (!this.link.connected) throw new CommandError('nicht verbunden');
+    if (this.connState !== 'connected' || !this.link.connected) throw new CommandError('nicht verbunden');
     if (!this.protoOk) throw new CommandError('Protokollversion unbekannt, keine Messung');
   }
 
+  /** Der aktuelle Satz laeuft oder ist gestoppt, aber noch nicht vollstaendig angekommen. */
+  restMissing(): boolean {
+    const r = this.current, s = this.status;
+    if (!r || r.complete || r.aborted || !s || s.set_id !== r.setId) return false;
+    return s.state === P.STATE_SET || s.state === P.STATE_PAUSE;
+  }
+
   async startSet(): Promise<SetRecord> {
+    // START_SET verwirft den Puffer des gestoppten Satzes. Solange dessen Rest nicht wieder
+    // fliesst, schuetzt die Regel "beschaeftigt" (Status 4) des Sensors nicht: kein Stream.
+    if (this.resumePending) {
+      const id = this.current ? `Satz ${this.current.setId}` : 'Der letzte Satz';
+      throw new CommandError(`${id} ist noch nicht vollständig abgeholt. Ein neuer Satz würde den Rest auf dem Sensor verwerfen. Bitte warten, bis die Verbindung wieder steht und die Daten nachkommen.`);
+    }
     this.requireReady();
     // V6: Info vor jedem Satz neu lesen, att_mtu kann sich geaendert haben.
-    this.info = P.decodeInfo(await this.link.readInfo());
+    this.info = P.decodeInfo(await this.gatt(() => this.link.readInfo()));
     if (this.bootCount !== null && this.info.boot_count !== this.bootCount) {
       throw new CommandError('Sensor wurde neu gestartet, bitte neu verbinden');
     }
@@ -370,7 +509,8 @@ export class SessionController {
     try {
       const rsp = await this.command(P.OP_START_SET, { set_id: setId, last_dag: 0, exercise_id: 0 });
       // V19: Der Sensor liefert noch den Rest des letzten Satzes und wuerde ihn sonst verwerfen.
-      if (rsp.status === P.RSP_BUSY) throw new CommandError('Der Sensor liefert noch den letzten Satz. Gleich noch einmal starten.');
+      // Status 4 kommt auch, wenn die Warteschlange des Sensors voll ist.
+      if (rsp.status === P.RSP_BUSY) throw new CommandError('Der Sensor liefert noch den letzten Satz oder ist beschäftigt. Gleich noch einmal starten.');
       if (rsp.status !== P.RSP_OK) throw new CommandError(`${P.OPCODE_NAMES[P.OP_START_SET]}: ${rspName(rsp.status)}`);
     } catch (e) {
       this.records.splice(this.records.indexOf(rec), 1);
@@ -378,8 +518,19 @@ export class SessionController {
     }
     this.current = rec;
     this.log(`Satz ${setId} gestartet`);
-    // Ab Index 0 anfordern: was schon im Puffer liegt, kommt nach, danach live.
-    await this.commandOk(P.OP_STREAM_START, { ab_index: 0 });
+    // Ab Index 0 anfordern: was schon im Puffer liegt, kommt nach, danach live. Bis das steht,
+    // gilt der Satz als nicht abgeholt.
+    this.resumePending = true;
+    this.changed();
+    try {
+      await this.streamStartRetry(() => rec.nextIndex, this.gen);
+    } catch (e) {
+      if (!this.wantConnected) throw e;
+      const text = `Stream für Satz ${setId} nicht angenommen (${errText(e)}). Der Satz läuft auf dem Sensor weiter. Trenne und verbinde neu, dann werden die Daten nachgefordert.`;
+      await this.dropAndReconnect(text);
+      throw new CommandError(text);
+    }
+    this.resumePending = false;
     this.changed();
     return rec;
   }

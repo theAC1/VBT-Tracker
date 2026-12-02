@@ -53,11 +53,13 @@ export class App {
   private ctl: SessionController | null = null;
   private mock: MockSensor | null = null;
   private readonly records: SetRecord[] = [];
-  private readonly exported = new WeakSet<SetRecord>();
   private readonly accPlot = new LinePlot($<HTMLCanvasElement>('plot-acc'), { unit: 'g', minRange: 2 });
   private readonly gyroPlot = new LinePlot($<HTMLCanvasElement>('plot-gyro'), { unit: 'dps', minRange: 100 });
   private plotDirty = true;
-  private wakeLock: { release(): Promise<void> } | null = null;
+  private wakeLock: { released: boolean; release(): Promise<void> } | null = null;
+  private wakeLockBusy = false;
+  /** Anfrage abgelehnt: erst nach dem naechsten Satz oder Sichtbarwerden wieder fragen. */
+  private wakeLockDenied = false;
 
   start(): void {
     const sel = $<HTMLSelectElement>('mock-scenario');
@@ -78,15 +80,25 @@ export class App {
     $('btn-ble').addEventListener('click', () => void this.connectBle());
     $('btn-mock').addEventListener('click', () => void this.connectMock());
     $('btn-disconnect').addEventListener('click', () => void this.run(() => this.ctl!.disconnect()));
-    $('btn-start').addEventListener('click', () => void this.run(async () => { await this.ctl!.startSet(); void this.keepAwake(true); }));
-    $('btn-stop').addEventListener('click', () => void this.run(async () => { await this.ctl!.stopSet(); void this.keepAwake(false); }));
-    $('btn-end').addEventListener('click', () => void this.run(() => this.ctl!.endSession()));
+    $('btn-start').addEventListener('click', () => void this.run(() => this.ctl!.startSet()));
+    $('btn-stop').addEventListener('click', () => void this.run(() => this.ctl!.stopSet()));
+    $('btn-end').addEventListener('click', () => void this.run(() => this.endSession()));
     $('btn-identify').addEventListener('click', () => void this.run(() => this.ctl!.identify()));
     $('btn-mock-drop').addEventListener('click', () => this.mock?.forceDisconnect(3000));
     $('btn-mock-button').addEventListener('click', () => this.mock?.pressButton(P.BUTTON_SHORT));
 
     window.addEventListener('beforeunload', (e) => {
-      if (this.records.some((r) => r.count > 0 && !this.exported.has(r))) e.preventDefault();
+      // Warnen, solange ein Satz Samples hat, die in keinem Export stecken. Ein Export
+      // mitten im Satz zaehlt nur fuer die Samples, die damals da waren.
+      if (this.records.some((r) => r.hasUnexported)) e.preventDefault();
+    });
+    // Der Browser gibt den Wake Lock frei, sobald die Seite verdeckt ist. Beim Zurueckkehren
+    // wieder anfragen, wenn ein Satz laeuft.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.wakeLockDenied = false;
+        this.syncWakeLock();
+      }
     });
 
     setInterval(() => this.render(), 250);
@@ -96,6 +108,18 @@ export class App {
     };
     requestAnimationFrame(loop);
     this.render();
+  }
+
+  private async endSession(): Promise<void> {
+    const ctl = this.ctl!;
+    if (ctl.restMissing()) {
+      const id = ctl.current?.setId;
+      const ok = window.confirm(`Satz ${id} ist noch nicht vollständig angekommen. `
+        + 'Beim Beenden der Session gibt der Sensor seinen Puffer sofort frei, der Rest des Satzes geht verloren. '
+        + 'Trotzdem beenden?');
+      if (!ok) return;
+    }
+    await ctl.endSession();
   }
 
   private async run(fn: () => Promise<unknown>): Promise<void> {
@@ -148,17 +172,34 @@ export class App {
     await this.run(() => ctl.connect());
   }
 
+  /** Wake Lock an, solange der Sensor einen laufenden Satz meldet, egal wie er gestartet
+   *  wurde (Knopf, Taster am Sensor, Satz nach dem Neuladen gefunden). */
+  private syncWakeLock(): void {
+    void this.keepAwake(this.ctl?.status?.state === P.STATE_SET);
+  }
+
   private async keepAwake(on: boolean): Promise<void> {
     // Kann: Bildschirm waehrend eines Satzes anlassen. Fehlt die API, geht es ohne.
-    const nav = navigator as Navigator & { wakeLock?: { request(type: 'screen'): Promise<{ release(): Promise<void> }> } };
+    const nav = navigator as Navigator & {
+      wakeLock?: { request(type: 'screen'): Promise<{ released: boolean; release(): Promise<void> }> };
+    };
+    if (this.wakeLock?.released) this.wakeLock = null; // vom Browser freigegeben (Seite verdeckt)
+    if (!on) this.wakeLockDenied = false;
+    if (this.wakeLockBusy || (on && this.wakeLockDenied)) return;
+    this.wakeLockBusy = true;
     try {
-      if (on && nav.wakeLock && !this.wakeLock) this.wakeLock = await nav.wakeLock.request('screen');
+      if (on && nav.wakeLock && !this.wakeLock && document.visibilityState === 'visible') {
+        this.wakeLock = await nav.wakeLock.request('screen');
+      }
       if (!on && this.wakeLock) {
         await this.wakeLock.release();
         this.wakeLock = null;
       }
     } catch {
       this.wakeLock = null;
+      if (on) this.wakeLockDenied = true;
+    } finally {
+      this.wakeLockBusy = false;
     }
   }
 
@@ -178,16 +219,20 @@ export class App {
     for (const r of ctl?.records ?? []) if (!this.records.includes(r)) this.records.push(r);
     const sim = !!ctl?.simulation;
     $('sim-banner').hidden = !sim;
+    this.syncWakeLock();
 
     const cs = $('conn-state');
     cs.textContent = ctl ? `${CONN_TEXT[ctl.connState]}${ctl.connState !== 'disconnected' ? `: ${ctl.link.name}` : ''}` : 'Getrennt';
     cs.className = `state ${ctl?.connState === 'connected' ? (sim ? 'sim' : 'ok') : ctl?.connState === 'reconnecting' ? 'bad' : ''}`;
 
     const connected = ctl?.connState === 'connected';
+    const prob = $('conn-problem');
+    prob.hidden = !ctl?.problem;
+    prob.textContent = ctl?.problem ?? '';
     const ready = connected && ctl!.protoOk;
     const st = ctl?.status;
     $<HTMLButtonElement>('btn-disconnect').disabled = !ctl || ctl.connState === 'disconnected';
-    $<HTMLButtonElement>('btn-start').disabled = !ready || st?.state === P.STATE_SET;
+    $<HTMLButtonElement>('btn-start').disabled = !ready || st?.state === P.STATE_SET || ctl!.resumePending;
     $<HTMLButtonElement>('btn-stop').disabled = !ready || st?.state !== P.STATE_SET;
     $<HTMLButtonElement>('btn-end').disabled = !ready || st?.state === P.STATE_SET;
     $<HTMLButtonElement>('btn-identify').disabled = !connected;
@@ -196,9 +241,16 @@ export class App {
 
     const cur = ctl?.current;
     const ss = $('set-state');
-    if (!ctl || !connected) ss.textContent = ctl?.connState === 'reconnecting' && cur ? `Satz ${cur.setId} läuft auf dem Sensor weiter, Daten kommen nach dem Wiederverbinden nach.` : '';
+    if (!ctl || !connected) {
+      ss.textContent = ctl?.connState === 'reconnecting' && cur && ctl.resumePending
+        ? `Satz ${cur.setId} ist noch nicht vollständig abgeholt, die Daten kommen nach dem Wiederverbinden nach. Bis dahin startet kein neuer Satz.`
+        : '';
+    }
     else if (!ctl.protoOk) ss.textContent = 'Protokollversion unbekannt: keine Messung möglich.';
-    else if (cur) ss.textContent = `Satz ${cur.setId}: ${cur.count} Samples${cur.complete ? ', vollständig' : ''}${cur.aborted ? `, ${cur.aborted}` : ''}`;
+    else if (cur) {
+      ss.textContent = `Satz ${cur.setId}: ${cur.count} Samples${cur.complete ? ', vollständig' : ''}${cur.aborted ? `, ${cur.aborted}` : ''}`
+        + (ctl.resumePending ? ', Stream wird angefordert …' : '');
+    }
     else ss.textContent = 'Kein Satz';
 
     this.renderInfo();
@@ -280,7 +332,7 @@ export class App {
       return;
     }
     // Nur neu bauen, wenn sich etwas geaendert hat, damit der Knopf beim Antippen bleibt.
-    const sig = this.records.map((r) => `${r.key}/${r.count}/${r.complete}/${r.aborted}/${this.exported.has(r)}`).join('|');
+    const sig = this.records.map((r) => `${r.key}/${r.count}/${r.complete}/${r.aborted}/${r.exportedCount}`).join('|');
     if (ul.dataset.sig === sig) return;
     ul.dataset.sig = sig;
     ul.replaceChildren(...[...this.records].reverse().map((r) => {
@@ -295,7 +347,8 @@ export class App {
       else if (!r.aborted) tags.push(['läuft', '']);
       if (r.aborted) tags.push(['abgebrochen', 'bad']);
       if (r.gaps.length) tags.push([`${r.gaps.length} Lücken`, 'bad']);
-      if (this.exported.has(r)) tags.push(['exportiert', '']);
+      if (r.fullyExported) tags.push(['exportiert', '']);
+      else if (r.exportedCount > 0) tags.push(['teilweise exportiert', 'bad']);
       for (const [t, c] of tags) {
         const s = document.createElement('span');
         s.className = `tag ${c}`;
@@ -321,7 +374,7 @@ export class App {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    this.exported.add(r);
+    r.markExported(out.samples);
     this.log(`Exportiert: ${out.fileName} (${out.samples} Samples)`);
     this.render();
   }

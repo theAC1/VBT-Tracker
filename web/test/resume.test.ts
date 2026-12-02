@@ -2,30 +2,7 @@
 // Gepruft wird: kein Sample doppelt, keines still verloren, Werte gleich wie erzeugt.
 import { describe, expect, it } from 'vitest';
 import * as P from '../src/protocol';
-import type { SetRecord } from '../src/session/recorder';
-import { drive, setup, type Truth, until } from './helpers';
-
-/** Jeder erzeugte Index ist entweder genau einmal gespeichert oder liegt in einer
- *  gemeldeten Luecke. Gespeicherte Werte gleichen den erzeugten. */
-function checkComplete(rec: SetRecord, truth: Truth, lastIndex: number) {
-  const idx = rec.indices();
-  const data = rec.data();
-  const stored = new Set<number>();
-  for (let k = 0; k < idx.length; k++) {
-    expect(stored.has(idx[k])).toBe(false); // nicht doppelt
-    if (k > 0) expect(idx[k]).toBeGreaterThan(idx[k - 1]);
-    stored.add(idx[k]);
-    expect(Array.from(data.subarray(6 * k, 6 * k + 6))).toEqual(truth.data.get(idx[k]));
-  }
-  const inGap = new Set<number>();
-  for (const g of rec.gaps) for (let i = g.from; i < g.from + g.count; i++) inGap.add(i);
-  for (let i = 0; i <= lastIndex; i++) {
-    expect(stored.has(i) || inGap.has(i)).toBe(true);
-    expect(stored.has(i) && inGap.has(i)).toBe(false);
-  }
-  expect(rec.lostUnreported).toBe(0);
-  expect(rec.gaps.every((g) => g.reported)).toBe(true);
-}
+import { checkComplete, drive, setup, until } from './helpers';
 
 describe('Schein-Sensor ohne Abbruch', () => {
   it('liefert einen Satz lueckenlos mit LAST', async () => {
@@ -231,6 +208,27 @@ describe('Schein-Sensor Kommandos', () => {
     expect(ctl.status?.state).toBe(P.STATE_IDLE);
     expect(ctl.status?.idx_head).toBe(0);
     expect(ctl.stats.packets).toBe(0);
+    sensor.shutdown();
+  });
+
+  it('nicht unterstuetzte Opcodes antworten 5, auch mit zu kurzer Nutzlast (wie die Test-Firmware)', async () => {
+    const { clock, ctl, sensor } = setup({ scenario: 'ruhig' });
+    await drive(clock, ctl.connect());
+    for (const op of [P.OP_SET_LOAD, P.OP_IMU_CONFIG, P.OP_REP_REPLAY, P.OP_CAL_WRITE]) {
+      expect((await drive(clock, ctl.command(op, {}, new Uint8Array(0)))).status).toBe(P.RSP_NOT_SUPPORTED);
+      expect((await drive(clock, ctl.command(op, {}, new Uint8Array([1])))).status).toBe(P.RSP_NOT_SUPPORTED);
+    }
+    sensor.shutdown();
+  });
+
+  it('Option mtuDelayMs: nach dem Verbinden zuerst MTU 23 (Info, Status 6), danach die eingestellte', async () => {
+    const { clock, ctl, sensor } = setup({ scenario: 'ruhig', attMtu: 104, mtuDelayMs: 1000 });
+    await drive(clock, ctl.connect());
+    expect(ctl.info?.att_mtu).toBe(23);
+    expect((await drive(clock, ctl.command(P.OP_STREAM_START, { ab_index: 0 }))).status).toBe(P.RSP_MTU_TOO_SMALL);
+    await clock.advance(1000);
+    expect(P.decodeInfo(sensor.readInfo()).att_mtu).toBe(104);
+    expect((await drive(clock, ctl.command(P.OP_STREAM_START, { ab_index: 0 }))).status).toBe(P.RSP_OK);
     sensor.shutdown();
   });
 
