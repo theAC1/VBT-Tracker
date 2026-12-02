@@ -21,15 +21,16 @@ Gerechnet (Geschwindigkeit, Wiederholungen) wird weiterhin in Python unter `anal
 | `docs/02_software/usb-test.md` | Werkzeuge, Flashen, Logger-Textformat, bekannte Grenzen |
 | `analysis/vbt/logio.py` | Leser für das Logger-Textformat. Die App exportiert genau dieses Format |
 | `docs/02_software/messung-2026-12-02.md` | Was am echten Board gemessen ist (Abtastrate, Anschlag, Stösse) |
-| `docs/shared/schnittstellen.md` | **Kopie** aus dem Claude-Projekt (Stand 02.12.2026): HAL-Namen (H5), Rohdatenformat (H4), Achsen (H3). Nachtrag vom 02.12.2026 |
-| https://github.com/theAC1/VBT-Tracker-Hardware/blob/main/docs/01_hardware/firmware-hal.md | Plan der HAL vom Hardware-Agenten: Reihenfolge beim Start (Kap. 1), Bewertung P0.14 (Kap. 2), Zeitbasis (Kap. 3). Liegt im Hardware-Repository. Nachtrag vom 02.12.2026 |
+| `docs/shared/schnittstellen.md` | HAL-Namen (H5), Rohdatenformat (H4), Achsen (H3). Seit 02.12.2026 im Repository |
+| `docs/01_hardware/firmware-hal.md` | Plan der HAL vom Hardware-Agenten: Reihenfolge beim Start (Kap. 1), Bewertung P0.14 (Kap. 2), Zeitbasis (Kap. 3). Seit 02.12.2026 im Repository |
 
 Hinweis zu H3: Die Zuordnung der Chip-Achsen zu den Gehäuse-Achsen ist dort noch offen [O] und wird erst am Board ausgemessen. Bis dahin bleibt die Lesart W5 aus `status-bauagent.md` richtig: Chip-Achsen, `hw_rev` 0.
 
 ## 3. Regeln
 
 - **Branch und Pull Request.** Nie direkt auf `main`. Ein Branch pro Arbeitspaket (`bau/protokoll`, `bau/firmware-ble`, `bau/web`), Pull Request gegen `main`. Der Software-Agent prüft, Juan gibt frei.
-- **Arbeitsbereich.** Nur `protocol/`, `firmware/ble_logger_test/`, `web/` und `docs/02_software/status-bauagent.md`. Nicht anfassen: `analysis/vbt/` (Pipeline), `firmware/usb_logger_test/`, alle anderen Dateien unter `docs/`.
+- **Arbeitsbereich.** Nur `protocol/`, `firmware/ble_logger_test/`, `web/` und `docs/02_software/status-bauagent.md`. Nicht anfassen: `analysis/vbt/` (Pipeline), `firmware/usb_logger_test/`, alle anderen Dateien unter `docs/` (seit 02.12.2026 liegen dort auch die Dokumente von Hardware-Agent und beiden Agenten gemeinsam, nur lesen).
+- **Repository** seit 02.12.2026: https://github.com/theAC1/VBT-Tracker (vorher VBT-Tracker-Software, GitHub leitet um). Lokal: `git remote set-url origin https://github.com/theAC1/VBT-Tracker.git`.
 - **Das Protokoll wird nicht eigenmächtig geändert.** Lücken, Widersprüche und Dinge, die sich nicht umsetzen lassen, kommen als Liste in `docs/02_software/status-bauagent.md` unter "Fragen zum Protokoll". Bis zur Antwort die naheliegende Lesart umsetzen und als Annahme markieren.
 - **Keine Kosten, nichts Unumkehrbares** ohne Rückfrage bei Juan (Cloud, Abos, Konten, Einstellungen am Repository).
 - **Ehrlich berichten.** In jedem Pull Request steht getrennt: was automatisch getestet ist, was nur übersetzt, was nie auf Hardware lief. Keine erfundenen Messwerte. Der Bau-Agent hat kein Board, alles auf Hardware testet Juan.
@@ -74,7 +75,7 @@ Bekannte Tatsachen vom echten Board, die einzuhalten sind:
 - Der Kreisel klemmt bei Rohwert 32764. Als Anschlag (Flag SAT) gilt jeder Betrag ab 32700.
 - Abfrage per Polling ist für diese Test-Firmware zulässig. Wer den Sensor-FIFO nutzt, darf, muss aber nicht.
 
-Akkubetrieb: Der Hardware-Agent hat den Punkt P0.14 bewertet (`docs/01_hardware/firmware-hal.md` Kap. 2, im Claude-Projekt, Stand 02.12.2026): Risiko klein, keine eigene Variant-Datei, P0.14 bleibt die erste Anweisung in `setup()`. Die Reihenfolge beim Start soll der Tabelle in Kap. 1 jenes Dokuments folgen (P0.14 LOW, IMU-Speisung P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz, RTC2). Akkuspannung und Laden sind HAL-Sache: `batt_mv` im Status meldet 0. In `caps` sind nur die Bits gesetzt, die wirklich umgesetzt sind.
+Akkubetrieb: Der Hardware-Agent hat den Punkt P0.14 bewertet (`docs/01_hardware/firmware-hal.md` Kap. 2): Risiko klein, keine eigene Variant-Datei, P0.14 bleibt die erste Anweisung in `setup()`. Die Reihenfolge beim Start soll der Tabelle in Kap. 1 jenes Dokuments folgen (P0.14 LOW, IMU-Speisung P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz, RTC2). Akkuspannung und Laden sind HAL-Sache: `batt_mv` im Status meldet 0. In `caps` sind nur die Bits gesetzt, die wirklich umgesetzt sind.
 
 Abnahme durch den Bau-Agenten: übersetzt mit `arduino-cli` ohne Warnungen des eigenen Codes. Der Paketbau ist als reines C oder C++ ohne Arduino-Abhängigkeit geschrieben und läuft auf dem Rechner gegen die Vektoren aus AP1.
 Abnahme durch Juan am Board: verbinden, 60 s bei 416 Hz streamen, `sample_index` lückenlos oder Lücken gemeldet, Vergleich mit der USB-Aufzeichnung desselben Satzes ergibt dieselben Rohwerte.

@@ -1,0 +1,122 @@
+{
+ "version": "0.7",
+ "kollisionen": [
+  [
+   "unterteil",
+   "schrauben",
+   7.85
+  ]
+ ],
+ "volumen_mm3": {
+  "unterteil": 9286.9,
+  "deckel": 2038.5,
+  "tpu_band": 2043.8,
+  "hantel_adapter": 9883.6,
+  "akku": 3000.0,
+  "board": 804.6,
+  "imu": 6.4,
+  "schalter": 153.1,
+  "taster": 133.7,
+  "magnete_gehaeuse": 603.2,
+  "magnete_adapter": 603.2,
+  "magnete_flanke": 804.2,
+  "schrauben": 67.2,
+  "stange": 66052.0,
+  "kalibrierhalter": 8693.6
+ },
+ "masse": {
+  "gehaeuse_ohne_band": [
+   53.0,
+   30.0,
+   13.2
+  ],
+  "gehaeuse_mit_band": [
+   54.6,
+   31.6,
+   13.2
+  ],
+  "adapter": [
+   55.8,
+   32.8,
+   14.2
+  ],
+  "kalibrierhalter": [
+   58.9,
+   35.9,
+   15.8
+  ],
+  "magnete": {
+   "d": 8.0,
+   "h": 4.0,
+   "lage_xy": [
+    [
+     6.0,
+     5.5
+    ],
+    [
+     6.0,
+     24.5
+    ],
+    [
+     39.6,
+     23.8
+    ]
+   ],
+   "gehaeuse": 3,
+   "adapter": 3,
+   "flanke": 4,
+   "flanke_x": [
+    16.0,
+    30.0
+   ],
+   "kalibrierhalter": 0,
+   "pause_unterteil_z": 4.8,
+   "pause_adapter_z": 12.6,
+   "flanke_luft_zur_stange": {
+    "29": 0.137,
+    "28": 0.08
+   },
+   "flanke_haut": 0.5,
+   "flanke_aussenwand": 0.84,
+   "stange_in_flankenmagnet_mm3": 0.0,
+   "zu_spule_mitte": 6.07
+  },
+  "litzenschacht": [
+   1.4,
+   6.3
+  ],
+  "luft_taster_druckstueck": 0.1,
+  "zunge_laenge": 11.0,
+  "hoehe_ueber_stange_29": 18.75,
+  "luft_stange_flaeche_29": 0.35,
+  "luft_stange_flaeche_28": 0.14,
+  "v_flaeche_breite": 11.31,
+  "innenboden_z": 5.3999999999999995,
+  "deckel_unterkante_z": 12.0,
+  "board_oberkante_z": 11.5,
+  "akku_oberkante_z": 10.399999999999999,
+  "luft_board_deckel": 0.5,
+  "imu_mitte_xyz": [
+   37.67,
+   19.32,
+   8.63
+  ],
+  "imu_hoehe_ueber_stangenmitte_29": 28.68,
+  "antenne_mitte_xy": [
+   40.44,
+   8.32
+  ],
+  "antenne_zu_magnetrand": 10.68,
+  "antenne_zu_schraube": 9.18,
+  "antenne_zu_akkukante": 6.89
+ },
+ "stange_in_adapter_mm3": 0.0,
+ "kollisionen_kalibrierhalter": [],
+ "gewicht_voll_g": {
+  "unterteil": 11.8,
+  "deckel": 2.6,
+  "hantel_adapter": 12.6,
+  "tpu_band": 2.5,
+  "kalibrierhalter": 11.0
+ }
+}

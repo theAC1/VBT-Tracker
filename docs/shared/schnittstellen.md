@@ -1,5 +1,3 @@
-> **Kopie** aus dem Claude-Projekt "VBT Tracker", Stand 02.12.2026. Massgebend ist das Original im Projekt. Nicht hier bearbeiten, siehe `README.md` in diesem Ordner.
-
 # Schnittstellen Hardware <-> Software
 
 ## Teil Hardware (pflegt Hardware-Agent)

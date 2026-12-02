@@ -97,7 +97,7 @@ vbt-tracker/
   app/                   Phase 2
 ```
 
-Repo seit 30.11.2026: https://github.com/theAC1/VBT-Tracker-Software (öffentlich). Bisher liegen dort nur die Software-Dokumente, die Ordner entstehen mit dem ersten Code. Geteilte Dokumente (`docs/shared/`) und Hardware-Dokumente bleiben im Claude-Projekt als einzige Quelle.
+Repo seit 02.12.2026: https://github.com/theAC1/VBT-Tracker (öffentlich, vorher VBT-Tracker-Software). Hardware, Software und geteilte Dokumente liegen hier gemeinsam, Git ist massgebend, das Claude-Projekt ist Lesekopie (Entscheid Juan, `docs/shared/entscheidungen.md`).
 
 ## 8. Messgenauigkeit in der App
 - Jede Kennzahl bekommt eine Unsicherheit aus der Validierung (M3), vorher wird sie als "nicht validiert" angezeigt.

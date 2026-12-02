@@ -3,10 +3,18 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Node
 node_modules/
 dist/
+
+# Werkzeuge lokal (Bau-Agent, Hardware-Agent)
+.tools/
+.local/
+
+# CAD, Zwischenstand
+docs/01_hardware/cad/out/model.json
 
 # Editor und System
 .DS_Store
@@ -16,4 +24,3 @@ dist/
 # Geheimnisse
 .env
 .env.*
-.pytest_cache/

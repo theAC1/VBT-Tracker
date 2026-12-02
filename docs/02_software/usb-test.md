@@ -31,7 +31,7 @@ Stand 02.12.2026. Ziel: erste echte Rohdaten der eingebauten IMU, bevor Akku, Ge
 Alles läuft im Terminal, es braucht kein weiteres Programm.
 
 ```bash
-git clone https://github.com/theAC1/VBT-Tracker-Software.git && cd VBT-Tracker-Software
+git clone https://github.com/theAC1/VBT-Tracker.git && cd VBT-Tracker
 
 # einmalig: Werkzeuge (Arch, Omarchy)
 sudo pacman -S arduino-cli
