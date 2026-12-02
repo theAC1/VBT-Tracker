@@ -1,0 +1,2 @@
+# Das Beispiel wird byte-genau verglichen, Zeilenenden nie umwandeln.
+test/fixtures/*.log -text

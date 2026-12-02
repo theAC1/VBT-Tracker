@@ -75,9 +75,16 @@ Alle Befunde stammen aus dem Lesen von Quelltext und aus Modellrechnungen. Ob de
 | Dekodierer in TypeScript gegen die Vektoren aus AP1 | automatisch getestet (vitest) |
 | Wiederaufnahme nach Abbruch, Lücken, Nachliefern gegen den Schein-Sensor | automatisch getestet (vitest) |
 | Export wird von `analysis/vbt/logio.py` gelesen | automatisch getestet, wenn Python mit numpy da ist (`VBT_PYTHON`) |
-| `npm run build`, `npm test` | grün: 231 Tests (Windows) |
-| Bedienung gegen den Schein-Sensor | von Hand im Browser am Rechner durchgespielt |
+| Verbindungsaufbau: Abbruch in jeder Phase, Trennen während eines Versuchs, Reihenfolge der GATT-Zugriffe | automatisch getestet gegen eine nachgebildete Verbindung (`connection.test.ts`), nicht gegen einen Browser |
+| `npm run build`, `npm test` | grün: 243 Tests (Windows) |
+| Bedienung gegen den Schein-Sensor | von Hand im Browser am Rechner durchgespielt, Stand vor den Korrekturen aus der Prüfung. Wake Lock, Warnung beim Schliessen und Rückfrage vor "Session beenden" sind danach nicht mehr im Browser geöffnet worden |
 | Web Bluetooth gegen ein echtes Gerät, Chrome auf Android | **lief nie auf Hardware** |
+
+### Unabhängige Prüfung von AP3
+
+Vor dem Zusammenführen prüfte Claude Sonnet die App gegen Auftrag, Protokoll und Firmware. Umfang, Abhängigkeiten, Tests und Bau waren in Ordnung. Ein Hindernis: Wurde STREAM_START nach dem Wiederverbinden einmal abgelehnt (zum Beispiel, weil die MTU noch 23 war), versuchte die App es nie wieder, zeigte "Verbunden" und bekam keine Daten mehr. Ein neuer Satz hätte dann den Rest im Sensor verworfen. Die Tests fanden das nicht, weil der Schein-Sensor eine feste MTU hatte.
+
+Behoben von Claude Opus, Diff von mir gelesen, Tests und Bau von mir ausgeführt: STREAM_START wird rund 10 s lang wiederholt, danach trennt die App und verbindet neu. Solange ein Satz nicht wieder abgeholt wird, startet kein neuer. Dazu behoben: halb aufgebaute Verbindungen blieben offen, "Trennen" während eines Versuchs wirkte nicht, GATT-Zugriffe konnten sich überschneiden, die Warnung beim Schliessen galt nach einem Export mitten im Satz nicht mehr, "Session beenden" verwarf ohne Rückfrage den Rest, der Wake Lock kam nach dem Verdecken der Seite nicht wieder. Der Schein-Sensor kann jetzt mit MTU 23 beginnen. Seine bekannten Unterschiede zur Firmware stehen in `web/README.md`. Diese Korrekturen hat kein drittes Modell mehr gelesen.
 
 Der Schein-Sensor und die Firmware sind zwei getrennte Umsetzungen derselben Lesarten. Dass sie sich gleich verhalten, ist nur dort belegt, wo beide Seiten denselben Fall testen (Antworten nach Zustand, leeres LAST, Warten nach V19, Lücken, MTU). Gegeneinander liefen sie nie.
 
@@ -101,7 +108,7 @@ Der Auftrag auf `main` wurde während der Arbeit ergänzt (Commits `2730e3b`, `7
 
 ## Nächster Schritt
 
-1. Juan hat am 02.12.2026 den Bau-Agenten beauftragt, die drei Pull Requests zu prüfen und zusammenzuführen. Reihenfolge: AP1, dann AP2 und AP3. Die Fragen unten beantwortet der Software-Agent.
+1. Die drei Pull Requests sind auf Auftrag von Juan vom Bau-Agenten geprüft und am 02.12.2026 zusammengeführt. Die Fragen unten beantwortet der Software-Agent.
 2. Juan flasht die Test-Firmware und meldet, was am Board anders läuft als beschrieben. Ich rechne mit Fehlern im Bluetooth-Teil, der ist nur übersetzt.
 3. Mit `schnittstellen.md` passe ich `hal.h` an die echten Namen an.
 
