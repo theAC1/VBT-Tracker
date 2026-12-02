@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
-// base relativ, damit die gebaute Seite auch unter einem Unterpfad laeuft
-// (zum Beispiel spaeter GitHub Pages). Bereitgestellt wird hier nichts.
+// base relativ, damit die gebaute Seite auch unter einem Unterpfad laeuft: GitHub Pages
+// liefert sie unter /VBT-Tracker/ aus (.github/workflows/pages.yml).
 export default defineConfig({
   base: './',
   build: { target: 'es2022' },
