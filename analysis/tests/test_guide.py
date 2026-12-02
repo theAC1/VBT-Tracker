@@ -92,3 +92,44 @@ def test_calibration_recovers_bias_and_scale():
     assert np.max(np.abs(cal["scale"] - SCALE)) < 0.003
     assert cal["rms_nachher_mg"] < 1.0 < cal["rms_vorher_mg"]
     assert np.max(np.abs(np.linalg.norm(apply_accel(means, cal), axis=1) - 1.0)) < 0.002
+
+
+def test_hub_guide_counts_rests_and_prompts():
+    from vbt.guide import HubGuide
+    rng = np.random.default_rng(4)
+    segs = [moving(rng, 0.8), still(rng, SIX[0], 3.6)]                    # Start unten, 3 s
+    for _ in range(2):
+        segs += [moving(rng, 1.2), still(rng, SIX[0], 1.0),              # zu kurz, zaehlt nicht
+                 moving(rng, 0.4), still(rng, SIX[0], 2.6),              # oben
+                 moving(rng, 1.2), still(rng, SIX[0], 3.6)]              # unten
+    g = HubGuide(acc_g_per_lsb=ACC, gyro_dps_per_lsb=GYR, odr_hz=416.0, n_reps=2)
+    ev, k = [], 0
+    for seg in segs:
+        for row in seg:
+            ev += g.feed(int(k * 1e6 / FS), list(row))
+            k += 1
+    kinds = [e[0] for e in ev]
+    assert g.state == "fertig" and g.k == 5
+    assert [e[2] for e in ev if e[0] == "bereit"] == ["heben", "senken", "heben", "senken"]
+    assert "neu_zaehlen" in kinds
+
+
+def test_hub_evaluation_recovers_known_lift():
+    """Simulierter Hub 0.50 m mit Restfehlern nach Kalibrierung. Unkalibriert folgt der Fehler
+    direkt dem Skalenfehler der senkrechten Achse (in der Simulation bis 2 %)."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
+    from sim_eval import errors, make_set
+    from vbt import logio, sim
+    from vbt.hubtest import evaluate
+    rng = np.random.default_rng(7)
+    path, roll = make_set("move", 4, 0.5, 1.2, 1.2, 2.5, 2.5, rest=3.5)
+    r = sim.simulate(path, 428.0, rng, roll_segments=roll, errors=errors(rng, "kal"))
+    n = len(r.acc_raw)
+    s = logio.ImuStream(imu=0, odr_hz=416.0, acc_g_per_lsb=0.000488, gyro_dps_per_lsb=0.070,
+                        t_us=(np.arange(n) * 1e6 / 428.0).astype(np.int64),
+                        data=np.column_stack([r.acc_raw, r.gyro_raw]).astype(np.int64))
+    res = evaluate(s, hub_m=0.5)
+    assert len(res["up"]) == 4 and len(res["down"]) == 4
+    assert abs(res["fs"] - 428.0) < 0.05
+    assert abs(res["err_mean_pct"]) < 1.0
+    assert abs(res["closure_m"]) < 0.02

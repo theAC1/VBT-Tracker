@@ -138,3 +138,84 @@ class LagenGuide:
         for name, d in zip(names, dirs):
             out[name] = any(self._angle(l.acc_g, d) < 45.0 for l in self.lagen)
         return out
+
+
+@dataclass
+class HubGuide:
+    """Fuehrung fuer den Hub-Test: abwechselnd ruhig liegen (unten, oben, unten, ...) und
+    bewegen. Zaehlt eine Ruhephase erst, wenn hold_s am Stueck ruhig gelegen wurde.
+    Die Fuehrung weiss nicht, wo der Sensor liegt. Sie zaehlt nur Ruhe und Bewegung, die
+    Auswertung danach bestimmt Richtung und Weg."""
+    acc_g_per_lsb: float
+    gyro_dps_per_lsb: float
+    odr_hz: float
+    n_reps: int = 5
+    hold_s: float = 2.0
+    hold_ends_s: float = 3.0        # erste und letzte Ruhephase laenger
+    win_s: float = 0.5
+    gyro_std_dps: float = 0.6
+    acc_std_mg: float = 10.0
+    state: str = "bewegt"           # bewegt | ruhig | bereit | fertig
+    k: int = 0                      # Zahl der abgeschlossenen Ruhephasen
+    progress: float = 0.0
+
+    def __post_init__(self):
+        self._win = deque(maxlen=max(8, int(self.win_s * self.odr_hz)))
+        self._step = max(1, int(self.odr_hz // 40))
+        self._i = 0
+        self._still = False
+        self._t0 = None
+
+    @property
+    def n_rests(self):
+        return 2 * self.n_reps + 1
+
+    def need(self):
+        return self.hold_ends_s if self.k in (0, self.n_rests - 1) else self.hold_s
+
+    def _window_still(self):
+        if len(self._win) < self._win.maxlen:
+            return False
+        w = np.array(self._win, float)
+        acc_std = w[:, 0:3].std(axis=0) * self.acc_g_per_lsb * 1e3
+        gyro_std = w[:, 3:6].std(axis=0) * self.gyro_dps_per_lsb
+        return bool(np.all(acc_std < self.acc_std_mg) and np.all(gyro_std < self.gyro_std_dps))
+
+    def feed(self, t_us, row):
+        """Ereignisse: ("ruhig",), ("neu_zaehlen",), ("bereit", k, "heben"|"senken"), ("unterwegs",), ("fertig",)"""
+        ev = []
+        if self.state == "fertig":
+            return ev
+        self._win.append(row)
+        self._i += 1
+        if self._i % self._step == 0:
+            self._still = self._window_still()
+        still = self._still
+        if self.state == "bereit":
+            if not still:
+                self.state = "bewegt"
+                ev.append(("unterwegs",))
+            return ev
+        if self.state == "bewegt":
+            if still:
+                self.state = "ruhig"
+                self._t0 = t_us
+                self.progress = 0.0
+                ev.append(("ruhig",))
+            return ev
+        if not still:                                   # ruhig, aber zu frueh bewegt
+            self.state = "bewegt"
+            self.progress = 0.0
+            ev.append(("neu_zaehlen",))
+            return ev
+        self.progress = min(1.0, (t_us - self._t0) * 1e-6 / self.need())
+        if self.progress >= 1.0:
+            self.k += 1
+            self.progress = 0.0
+            if self.k >= self.n_rests:
+                self.state = "fertig"
+                ev.append(("fertig",))
+            else:
+                self.state = "bereit"
+                ev.append(("bereit", self.k, "heben" if self.k % 2 == 1 else "senken"))
+        return ev

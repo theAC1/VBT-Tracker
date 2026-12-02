@@ -20,6 +20,8 @@
 - **Erste Kalibrierung am echten Board** (geführte Aufnahme `20261202T133303Z_lagen.log`, 6 Lagen, ein Durchgang): Offset +4.4 / +4.8 / +17.6 mg, Skala 0.9885 / 0.9989 / 0.9948, Kreisel-Offset -0.98 / -2.22 / +0.25 dps. Betrag der Schwerkraft über die 6 Lagen vorher 0.987 bis 1.023 g (Fehler 13.6 mg RMS). Mit 6 Lagen ist das System gerade bestimmt, der Restfehler null ist keine Kontrolle.
 - **Unabhängige Gegenprobe:** Die Kalibrierung auf den Mittelwert der ersten Aufnahme angewendet (schräge Lage, nicht Teil der Anpassung): Betrag 1.0218 g wird 1.0010 g. Ein einzelner Prüfpunkt, aus gerundeten Werten gerechnet.
 - **Auswertung aller vier Aufnahmen:** `docs/02_software/messung-2026-12-02.md`. Kurz: Abtastrate 428.05 bis 428.08 Hz in allen Aufnahmen, Rauschen wie in der Simulation angenommen, Kalibrierung an 7 unabhängigen Ruhephasen geprüft (20.4 mg wird 0.99 mg RMS), erhöhtes Rauschen der X-Achse des Kreisels kam sehr wahrscheinlich vom steifen Kabel, Kreisel-Offset schwankt je nach Lage um bis zu 0.5 dps. Zweiter eigener Fehler behoben: Rauschen wurde auf interpolierten Daten gerechnet.
+- **Pipeline erstmals auf echten Daten:** strenge Prüfung der Ruhephasen war für längere Aufnahmen zu streng und ist jetzt örtlich (von Ruhephase zu Ruhephase). Simulation unverändert. Härtetest mit Umlegen um 90 bis 180 Grad: Scheinweg bei 2 bis 5 s ohne Kalibrierung 43 cm, mit 5 cm. Details im Messbericht.
+- **Geführter Hub-Test** `usb_hub.py` mit `vbt/hubtest.py` (senkrechter Weg zwischen Ruhephasen, mit und ohne Kalibrierung). 23 Tests grün, Ablauf gegen ein Schein-Board geprüft, noch nicht am echten Board.
 - Das geführte Skript lief am echten Board auf Anhieb durch, die Ruhe-Schwellen passen für dieses Board.
 - Geführte Lagen-Aufnahme `usb_lagen.py` mit Live-Rückmeldung, dazu Mehrlagen-Kalibrierung `vbt/calib.py` (Offset und Skala, 6 Parameter). 21 Tests grün, Ablauf gegen ein Schein-Board am Pseudo-Terminal geprüft, noch nicht am echten Board.
 - Fehler im eigenen Werkzeug gefunden und behoben: `usb_check.py` rechnete die Rate aus dem Median der Abstände und zeigte 420.17 Hz. Der Median springt wegen des 30.5-µs-Rasters in Stufen von gut 1 %. Neu: Samples durch Dauer. Test dazu ergänzt, 17 Tests grün.
@@ -29,13 +31,14 @@
 - ODR-Toleranz des LSM6DS3TR-C nicht am Datenblatt belegt. ST nennt für verwandte Chips Abweichungen im Prozentbereich (Forenantworten von ST zu LSM6DSO und IIS3DWB).
 - Messbereich des Kreisels: Bei ±2000 dps liegt das Rauschen bei 1 LSB. Ob ein kleinerer Bereich die Lage verbessert, mit Daten aus echten Sätzen prüfen.
 - LED-Verhalten am Board von Juan noch nicht bestätigt.
+- Die örtliche Prüfung der Ruhephasen ist an echten Hebebewegungen noch nicht geprüft (Sticking Point, langsame Wiederholungen). Der Hub-Test umgeht sie, weil die Führung die Ruhephasen sicherstellt.
 - Aufnahme 3 (bekannter Hub) fehlt. Kalibrierung mit 9 oder mehr Lagen wiederholen, damit der Restfehler etwas aussagt. Wiederholbarkeit und Temperaturgang der Kalibrierung unbekannt.
 
 ### Blockiert
 - Nichts.
 
 ### Nächster Schritt
-1. Aufnahme 3 (bekannter Hub), bei Bedarf mit Führung wie bei den Lagen.
+1. Aufnahme 3 (bekannter Hub) mit `usb_hub.py`, Juan misst die Höhe.
 2. Simulator-Parameter an die Messung anpassen (Rate, Rauschen, Kreisel-Offset mit Schwankung).
 3. Kalibrierung mit 9 bis 12 Lagen und am zweiten Board wiederholen.
 4. Befunde an den Hardware-Agenten melden (stabile Rate, Kabel-Schwingung, lageabhängiger Kreisel-Offset).

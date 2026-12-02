@@ -20,6 +20,7 @@ python scripts/sim_eval.py 20    # Vergleich der Verfahren, schreibt results/sim
 | `scripts/sim_eval.py` | Szenarien und Vergleich |
 | `scripts/usb_record.py` | Aufzeichnung vom Board über USB nach `data/raw/` |
 | `scripts/usb_check.py` | erste Auswertung einer Aufnahme |
+| `scripts/usb_hub.py` | geführter Hub-Test: bekannter Höhenunterschied gegen gemessenen Weg |
 | `scripts/usb_lagen.py` | geführte Lagen-Aufnahme mit Live-Rückmeldung und erster Kalibrierung |
 | `vbt/guide.py`, `vbt/calib.py` | Logik der Führung, Mehrlagen-Kalibrierung (Offset und Skala) |
 | `results/sim_eval.md` | erzeugte Tabellen |

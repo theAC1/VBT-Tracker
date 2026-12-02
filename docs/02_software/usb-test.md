@@ -70,7 +70,7 @@ Das Lebenszeichen ohne Aufzeichnungsskript ansehen: `cat /dev/ttyACM0`. Erwartet
 |---|---|---|---|
 | 1 | Ruhe, Board liegt 60 s flach auf dem Tisch | `--name ruhe --seconds 60` | echte Abtastrate, Lücken, Rauschen, Kreisel-Offset, Betrag der Schwerkraft |
 | 2 | Sechs Lagen, geführt: hinlegen, loslassen, auf "gespeichert" warten, umlegen | `python scripts/usb_lagen.py` | Offset und Skalenfehler pro Achse, erste Kalibrierung |
-| 3 | Bekannter Weg: 3 s ruhig, dann 5 mal von einer Fläche auf eine höhere heben und wieder zurück, an jedem Ende 2 s ruhig, am Schluss 3 s ruhig. Höhenunterschied mit dem Massstab messen und in `--note` schreiben | `--name hub --seconds 60 --note "Hub 0.40 m"`, dann `usb_check.py <datei> --reps` | erster Vergleich der Pipeline mit einer bekannten Grösse (Weg), Abweichung in Prozent |
+| 3 | Bekannter Hub, geführt: zwischen zwei Flächen heben und senken, an jedem Ende 2 s loslassen. Höhenunterschied mit dem Massband messen | `python scripts/usb_hub.py --hub 0.75` | erster Vergleich der Pipeline mit einer bekannten Grösse (Weg), Abweichung in Prozent |
 
 ### Geführte Lagen-Aufnahme
 
@@ -81,7 +81,18 @@ Das Lebenszeichen ohne Aufzeichnungsskript ansehen: `cat /dev/ttyACM0`. Erwartet
 - Die Schwellen für "ruhig" (10 mg, 0.6 dps im Fenster von 0.5 s) sind Startwerte aus der ersten Aufnahme, keine belegten Grenzen.
 - Geprüft mit simulierten Daten und einem Schein-Board am Pseudo-Terminal, nicht am echten Board.
 
-Aufnahme 3 ist ein Plausibilitätstest, keine Validierung. Die Geschwindigkeit bleibt ohne Referenz ungeprüft, das Kabel stört die Bewegung, und die Ruhe-Erkennung ist bisher nur an Simulation eingestellt.
+### Geführter Hub-Test
+
+`usb_hub.py --hub <Höhe>` führt durch den Test: unten hinlegen, nach dem Signalton heben, oben ablegen und loslassen, nach dem nächsten Signalton senken. Standard sind 5 Wiederholungen (`--wdh`). Am Schluss steht pro Bewegung der gemessene senkrechte Weg und die Abweichung vom Soll, einmal mit der neuesten Kalibrierung aus `usb_lagen.py` und einmal ohne.
+
+- Die Höhe ist frei wählbar, sie muss nur gemessen sein. Grösser ist besser: 0.5 cm Messfehler sind bei 0.75 m 0.7 %, bei 0.30 m 1.7 %.
+- Der Weg der Hand dazwischen ist egal, gemessen wird der senkrechte Weg zwischen zwei Ruhephasen.
+- Das Board an beiden Enden möglichst gleich hinlegen (gleiche Seite unten). Dreht es sich zwischen den Enden stark, wächst der Fehler, vor allem ohne Kalibrierung.
+- Zügig bewegen, 1 bis 2 s pro Hub. Lange Bewegung ohne Ruhe lässt die Drift wachsen.
+- Eine vorhandene Aufnahme neu auswerten: `--datei data/raw/<datei>.log --hub 0.75`.
+- Geprüft mit simulierten Daten und einem Schein-Board, nicht am echten Board.
+
+Aufnahme 3 ist ein Plausibilitätstest, keine Validierung. Sie prüft den Weg, nicht die Geschwindigkeit, und das Kabel stört die Bewegung.
 
 Die Dateien unter `analysis/data/raw/` bitte committen. Sie sind die ersten echten Messdaten des Projekts.
 

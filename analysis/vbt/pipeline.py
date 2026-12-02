@@ -24,7 +24,8 @@ class Config:
     hp_fc: float = 0.2           # Grenzfrequenz des Hochpasses in Hz
     strict_rest: bool = True     # Ruhephasen im Satz streng pruefen (siehe find_rests)
     g_tol: float = 0.08          # m/s^2, erlaubte Abweichung vom Ruhebetrag des Satzes
-    v_gate: float = 0.03         # m/s, hoechste Geschwindigkeit im ersten Durchgang
+    v_gate: float = 0.03         # m/s, hoechste Restgeschwindigkeit eines Ruhe-Kandidaten
+    a_tol: float = 0.0           # m/s^2, Zuschlag pro Sekunde Abstand zur vorherigen Ruhephase (0 = aus)
     height: bool = False         # Weg-Bedingung an den Enden der konzentrischen Phasen
     starts_at_top: bool = True   # Satz beginnt in der Endlage (Kniebeuge, Bankdruecken)
     mode: str = "vertical"       # "vertical" oder "path" (Hauptrichtung der Bewegung)
@@ -32,14 +33,39 @@ class Config:
     peak_lp_hz: float = 0.0      # Tiefpass nur fuer die Spitzengeschwindigkeit, 0 = aus
 
 
-def find_rests(acc, gyro, fs, v_first_pass, cfg: Config):
+def _rest_bias(v_raw, c, fs):
+    """Scheinbare Beschleunigung in einer Ruhephase = Steigung der rohen Geschwindigkeit.
+    In echter Ruhe ist das der momentane Fehler der Beschleunigung (Offset, Lagefehler)."""
+    n = c[1] - c[0]
+    return (v_raw[c[1] - 1] - v_raw[c[0]]) * fs / max(n - 1, 1)
+
+
+def rest_residual(v_raw, prev, c, fs, vertical=True):
+    """Geschwindigkeit, die ein Kandidat c gegenueber der letzten angenommenen Ruhephase
+    prev haette, wenn der Fehler der Beschleunigung dazwischen gleichmaessig vom Wert in
+    prev zum Wert in c uebergeht. In echter Ruhe bleibt nur der Modellfehler uebrig, bei
+    langsamer gleichfoermiger Bewegung die wahre Geschwindigkeit."""
+    dt = (c[0] - (prev[1] - 1)) / fs
+    pred = 0.5 * (_rest_bias(v_raw, prev, fs) + _rest_bias(v_raw, c, fs)) * dt
+    r = (v_raw[c[0]] - v_raw[prev[1] - 1]) - pred
+    return (abs(float(r[2])) if vertical else float(np.linalg.norm(r))), dt
+
+
+def find_rests(acc, gyro, fs, v_raw, cfg: Config):
     """Ruhephasen in zwei Stufen.
 
     1. Grob: erste und letzte Ruhephase der Aufnahme (Satzgrenzen).
-    2. Streng: Kandidaten im Satz muessen den Ruhebetrag der ersten Ruhephase
-       treffen und im ersten Durchgang (nur Satzgrenzen) fast keine Geschwindigkeit
-       haben. Das verwirft langsame Bewegung und den Sticking Point, solange
-       dieser schneller als v_gate ist. Langsamer ist er von Ruhe nicht trennbar.
+    2. Streng: Kandidaten im Satz muessen den Ruhebetrag der ersten Ruhephase treffen
+       und duerfen gegenueber der vorherigen Ruhephase keine Geschwindigkeit haben
+       (rest_residual). Das verwirft langsame Bewegung und den Sticking Point, solange
+       dieser schneller als die Schwelle ist. Langsamer ist er von Ruhe nicht trennbar.
+
+    Die Pruefung ist oertlich (von Ruhephase zu Ruhephase), nicht ueber die ganze
+    Aufnahme. Grund (erste echte Aufnahmen, 02.12.2026): Ueber 20 s und mehr bleibt
+    mit nur den Satzgrenzen als Stuetzstellen so viel Drift uebrig, dass echte
+    Ruhephasen verworfen wurden. Die Schwelle waechst mit dem Abstand zur vorherigen
+    Ruhephase (v_gate + a_tol * dt), weil der Modellfehler mit der Zeit waechst.
+    Im Modus "vertical" zaehlt nur die senkrechte Geschwindigkeit.
     """
     coarse = detect_rest(acc, gyro, fs)
     if len(coarse) < 2:
@@ -50,13 +76,20 @@ def find_rests(acc, gyro, fs, v_first_pass, cfg: Config):
     g_ref = float(np.linalg.norm(acc[first[0]:first[1]], axis=1).mean())
     cand = detect_rest(acc, gyro, fs, acc_std_thr=0.06, g_ref=g_ref, g_tol=cfg.g_tol,
                        min_dur_s=0.4)
-    speed = np.linalg.norm(v_first_pass, axis=1)
-    inner = [c for c in cand
-             if c[0] >= first[1] and c[1] <= last[0] and speed[c[0]:c[1]].mean() < cfg.v_gate]
-    return [first] + inner + [last], [first, last]
+    accepted = [first]
+    for c in cand:
+        if c[0] < first[1] or c[1] > last[0]:
+            continue
+        r, dt = rest_residual(v_raw, accepted[-1], c, fs, cfg.mode == "vertical")
+        if r < cfg.v_gate + cfg.a_tol * dt:
+            accepted.append(c)
+    accepted.append(last)
+    return accepted, [first, last]
 
 
-def run(acc_raw, gyro_raw, acc_lsb, gyro_lsb, fs, cfg: Config):
+def run(acc_raw, gyro_raw, acc_lsb, gyro_lsb, fs, cfg: Config, rests=None):
+    """rests: optional vorgegebene Ruhephasen (Indexpaare), z. B. aus einer gefuehrten Aufnahme.
+    Dann entfaellt die eigene Pruefung der Ruhephasen im Satz."""
     dt = 1.0 / fs
     acc = np.asarray(acc_raw, float) * acc_lsb
     gyro = np.asarray(gyro_raw, float) * gyro_lsb
@@ -78,8 +111,11 @@ def run(acc_raw, gyro_raw, acc_lsb, gyro_lsb, fs, cfg: Config):
         v_raw = v_raw - np.einsum("nij,nj->ni", R,
                                   np.cross(gyro, np.asarray(cfg.lever, float)))
     bounds = [coarse[0], coarse[-1]]
-    v_first = vel.dedrift_linear(v_raw, bounds)
-    rests, _ = find_rests(acc, gyro, fs, v_first, cfg)
+    if rests is None:
+        rests, _ = find_rests(acc, gyro, fs, v_raw, cfg)
+    else:
+        rests = sorted(rests)
+        bounds = [rests[0], rests[-1]]
     used = rests if cfg.dedrift == "rests" else bounds
     v = vel.dedrift_linear(v_raw, used)
     if cfg.dedrift == "highpass":
