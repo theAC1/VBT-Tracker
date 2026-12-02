@@ -69,7 +69,7 @@ Bekannte Tatsachen vom echten Board, die einzuhalten sind:
 - Der Kreisel klemmt bei Rohwert 32764. Als Anschlag (Flag SAT) gilt jeder Betrag ab 32700.
 - Abfrage per Polling ist für diese Test-Firmware zulässig. Wer den Sensor-FIFO nutzt, darf, muss aber nicht.
 
-Kein Akkubetrieb, bis der Hardware-Agent den Punkt P0.14 aus `docs/shared/uebergaben.md` (02.12.2026) bewertet hat. Akkuspannung und Laden sind HAL-Sache: `batt_mv` im Status meldet 0. In `caps` sind nur die Bits gesetzt, die wirklich umgesetzt sind.
+Akkubetrieb: Der Hardware-Agent hat den Punkt P0.14 bewertet (`docs/01_hardware/firmware-hal.md` Kap. 2, im Claude-Projekt, Stand 02.12.2026): Risiko klein, keine eigene Variant-Datei, P0.14 bleibt die erste Anweisung in `setup()`. Die Reihenfolge beim Start soll der Tabelle in Kap. 1 jenes Dokuments folgen (P0.14 LOW, IMU-Speisung P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz, RTC2). Akkuspannung und Laden sind HAL-Sache: `batt_mv` im Status meldet 0. In `caps` sind nur die Bits gesetzt, die wirklich umgesetzt sind.
 
 Abnahme durch den Bau-Agenten: übersetzt mit `arduino-cli` ohne Warnungen des eigenen Codes. Der Paketbau ist als reines C oder C++ ohne Arduino-Abhängigkeit geschrieben und läuft auf dem Rechner gegen die Vektoren aus AP1.
 Abnahme durch Juan am Board: verbinden, 60 s bei 416 Hz streamen, `sample_index` lückenlos oder Lücken gemeldet, Vergleich mit der USB-Aufzeichnung desselben Satzes ergibt dieselben Rohwerte.

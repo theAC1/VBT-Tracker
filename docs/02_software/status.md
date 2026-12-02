@@ -33,6 +33,7 @@
 - Fehler im eigenen Werkzeug gefunden und behoben: `usb_check.py` rechnete die Rate aus dem Median der Abstände und zeigte 420.17 Hz. Der Median springt wegen des 30.5-µs-Rasters in Stufen von gut 1 %. Neu: Samples durch Dauer. Test dazu ergänzt, 17 Tests grün.
 
 ### Offen
+- Hardware-Agent hat reagiert: neu `docs/01_hardware/firmware-hal.md` (gelesen: P0.14 bewertet, Akkubetrieb zulässig, HAL ist noch Plan ohne Code, Filter und Einschwingzeit weiter offen, Schockfestigkeit der IMU 10 000 g für 0,2 ms laut Datenblatt) und `docs/01_hardware/testplan.md` (noch nicht gelesen). Nächste Sitzung: Testplan gegen meine Bitte zum Stossversuch prüfen, Übergaben auf neue Einträge lesen.
 - Das Board lag nicht flach (Neigung rund 34 Grad) und wurde bewegt (5 Ruhephasen, längste 34.9 s). Die Ruhewerte stammen aus der längsten Phase.
 - ODR-Toleranz des LSM6DS3TR-C nicht am Datenblatt belegt. ST nennt für verwandte Chips Abweichungen im Prozentbereich (Forenantworten von ST zu LSM6DSO und IIS3DWB).
 - Messbereich des Kreisels: Bei ±2000 dps liegt das Rauschen bei 1 LSB. Ob ein kleinerer Bereich die Lage verbessert, mit Daten aus echten Sätzen prüfen.
