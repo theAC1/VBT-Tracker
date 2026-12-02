@@ -229,3 +229,42 @@ Magnet Ø 8 x 4 mm mit 1,5 g pro Stück gerechnet [A, Dichte 7,5 g/cm³]. Mit 20
 2. Probedruck Unterteil und Deckel in PETG: Passung, Federzunge, Rastnasen.
 3. `testplan.md`: Klopftest, Haltekraft an Stange und Gewichtsstapel, Ablegen der Hantel, Funkreichweite, 6-Lagen-Kalibrierung im Halter.
 4. Achszuordnung der IMU aus Pad-Lage und Datenblatt ableiten und in M1 durch Messung bestätigen.
+
+## 14. Schläge und Stösse (Anforderung Juan, 02.12.2026)
+
+Anforderung: Der Sensor muss Ablegen und Fallenlassen der Hantel überleben, ein Sturz darf ihn nicht zerstören. Die Messung beim Stoss ist Sache der Software (Stoss-Modell, `docs/02_software/messung-2026-12-02.md`), die Mechanik Sache der Hardware.
+
+| Teil | Stand | Beleg |
+|---|---|---|
+| IMU | übersteht 10 000 g für 0,2 ms | [B] Datenblatt DocID030071 |
+| Board | liegt auf einem Rahmen, Niederhalter mit 0,1 mm Luft. Für Schläge besser kleben als nur Klebeband | [A] |
+| Akku | im Fach, oben 1,6 mm für Schaumstoff. Rundum polstern, keine scharfen Kanten am Fach | [A] |
+| Magnete | liegen hinter 0,5 bis 0,6 mm Kunststoff, schlagen also nicht direkt auf Stahl. Neodym ist spröde | [A] |
+| Kanten | TPU-Band rundum (v0.7 in einer Nut gefangen) | [R] |
+
+**Halt beim Schlag:** Ein Teil löst sich, wenn die Beschleunigung grösser ist als Haltekraft durch Masse. Obergrenze mit den Händlerwerten auf flachem Stahl [R]:
+- Gehäuse (ca. 33 g) am Adapter: 3 x 1,49 kg / 0,033 kg, rund 135 g.
+- Adapter mit Gehäuse (ca. 56 g) an der Stange: 4 x 1,49 kg / 0,056 kg, rund 106 g.
+
+Die echte Haltekraft ist mit 1 mm Abstand und an der runden Stange deutlich kleiner [A], die Schwellen liegen also tiefer. Wie stark der Stoss an der Hantel ist, weiss niemand: Der ±16-g-Sensor stösst laut Software an. Ein Lösen beim Fallenlassen ist deshalb möglich.
+
+Folgerungen:
+- Lage: Oben auf der Stange drückt die Trägheit den Sensor beim Aufprall auf die Stange. Unten zieht sie ihn weg [A]. In der Anleitung: oben oder vorne montieren.
+- Für Übungen mit Ablegen auf dem Boden: Klettband um Stange, Adapter und Gehäuse (Führung ist vorhanden).
+- Keine Änderung am CAD vor den Versuchen V2, V3 und V5 im `testplan.md`. Hebt das Gehäuse ab, folgt eine Rastung zwischen Gehäuse und Adapter.
+- Dämpfung zwischen Stange und Sensor: keine Änderung. Sie würde den Stoss verlängern und unter den Messbereich drücken, macht die Kopplung aber weicher (Konflikt mit der Forderung des Software-Agenten nach starrer Kopplung). Entscheid gemeinsam nach V2.
+
+## 15. Hebelarm von der Stangenachse zur IMU
+
+Für die Korrektur ω x r der Software. Gehäuse-Achsen nach H3 (X entlang der Stange, Z weg von der Stange). Gültig ab Gehäuse v0.4 bis v0.7 (Prototyp, `hw_rev` noch nicht vergeben). Mitte der IMU bei X 37,7 / Y 19,3 / Z 8,6 mm im Gehäuse [R].
+
+| Montage | r_y | r_z | Beleg |
+|---|---|---|---|
+| Adapter auf Stange Ø 29 | +4,3 mm | +28,7 mm | [R] |
+| Adapter auf Stange Ø 28 | +4,3 mm | +28,0 mm | [R] |
+| Gehäuse direkt auf Stange Ø 29, ohne Adapter | +4,3 mm | +23,1 mm | [R], nicht vorgesehen, Lage in Y kippelt [A] |
+| Gewichtsstapel | entfällt | entfällt | keine Drehachse |
+
+- r_x ist null bezogen auf die Stangenachse. Wo der Sensor entlang der Stange sitzt, hängt von der Montage ab und muss notiert werden (`testplan.md` V7).
+- +Y zeigt zur Seite mit USB-C. Die IMU sitzt also 4,3 mm aus der Mitte in Richtung USB-C.
+- Unsicher ist vor allem Z: Die Dicke der Leiterplatte ist angenommen (1,2 mm [A]). Nach der Messung am echten Board nachführen, Fehler vermutlich unter 0,5 mm [A].

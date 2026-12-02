@@ -105,7 +105,7 @@ Belegte Daten (ST-Datenblatt DocID030071 Rev 3, Tabellen 3 und 4):
 - Rauschdichte Beschleunigung 90 µg/√Hz (±2/4/8 g) bzw. 130 µg/√Hz (±16 g), Gyro 5 mdps/√Hz
 - Zero-g-Offset ±40 mg, Drift ±0,5 mg/°C. Gyro-Nullrate ±3 °/s, Drift ±0,05 °/s/°C
 - Strom 0,90 mA (Accel + Gyro, High-Performance), 0,45 mA (Normal, 208 Hz), 9 µA (nur Accel, Low-Power 12,5 Hz)
-- FIFO 4 kByte (4096 Werte à 16 Bit), Zeitstempel im FIFO möglich. Die beiden Angaben passen nicht zusammen, siehe L5 in `abstimmung.md`. [O]
+- FIFO bis 4 kByte laut ST, Zeitstempel im FIFO möglich. Plan konservativ mit 4096 Byte, also rund 341 Samples (0,8 s bei 428 Hz). Höchster Füllstand wird in M1 gemessen (`firmware-hal.md` Kap. 4, L5).
 - Schockfestigkeit 10'000 g für 0,2 ms
 
 Bewertung:

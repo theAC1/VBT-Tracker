@@ -1,6 +1,6 @@
 # Status Hardware
 
-Letzte Aktualisierung: 02.12.2026 (Sitzung 15, Gehäuse v0.7, TPU-Band in einer Nut)
+Letzte Aktualisierung: 02.12.2026 (Sitzung 16, Übergaben SW vom 02.12.2026, Testplan, HAL, Schläge)
 
 ## Erledigt
 - Sitzung 1 (M0): `bom.md`, Hardware-Teil von `schnittstellen.md` (H1 bis H8), Übergaben und Entscheide.
@@ -52,6 +52,12 @@ Letzte Aktualisierung: 02.12.2026 (Sitzung 15, Gehäuse v0.7, TPU-Band in einer 
 - Sitzung 15 (Rückmeldung Juan: das TPU-Band wird nicht gehalten und rutscht nach unten):
   - **Gehäuse v0.7:** Band liegt in einer Nut 0,4 mm tief in Unterteil und Deckel. Unten hält der Fuss, oben die Deckelkante. Gegenprobe gerechnet, Kollisionen keine. Aussenmass mit Band neu 54,6 x 31,6 mm.
 
+- Sitzung 16 (Auftrag: drei Übergaben des Software-Agenten vom 02.12.2026 und Messbericht `docs/02_software/messung-2026-12-02.md` bearbeiten):
+  - **Neu `firmware-hal.md`:** Start-Reihenfolge, Bewertung P0.14 beim Start (keine eigene Variant-Datei), Zeitbasis RTC2 (30,52 µs), IMU-Einstellung, FIFO-Tiefe konservativ (L5), Sättigung bei Vorzeichenumkehr, Vorschlag `hal_device_id()` und `hal_reboot()` (L2, L3).
+  - **Neu `testplan.md`:** Inbetriebnahme M1, Prüfstand mit Busbudget, Versuche Klopftest, Stoss mit LSM6DSV320X, Halt beim Schlag, Fallversuch, Haltekraft, Verdrehen, Montagelagen, Kalibrierung, Funk.
+  - **`gehaeuse.md` Kap. 14 und 15:** Schläge (Schockfestigkeit IMU, Halt der Magnete beim Schlag, Lage oben statt unten, Klettband beim Ablegen) und Hebelarm-Tabelle für die Software.
+  - Die Datenblätter von ST (LSM6DS3TR-C, AN5130) konnte ich nicht lesen, das Abrufen der PDF brauchte eine Freigabe. Filter und Einschwingzeit bleiben deshalb offen.
+
 ## Ablage
 - Massgebend für geteilte Dateien (`docs/shared/`, `docs/02_software/`) bleibt das Claude-Projekt. Sie liegen nicht im Hardware-Repository.
 - `docs/01_hardware/` wird in beiden Ablagen geführt. Nach jeder Sitzung beide nachführen.
@@ -61,26 +67,26 @@ Letzte Aktualisierung: 02.12.2026 (Sitzung 15, Gehäuse v0.7, TPU-Band in einer 
 - Juan: Lötausrüstung und Löterfahrung vorhanden? Davon hängt ab, wie Prüfstand und Einbau verdrahtet werden.
 - Juan: Rückmeldung zur Magnetlage v0.6 (Parameter `MAG_POS`, `FLANK_X`, `FLANK_S` im Skript).
 - Zu testen: Halt an der Stange und dünne Haut über den Flankenmagneten beim Ablegen, Magnet am Board-Ende gegen Spule, Sitz im Kalibrierhalter, Litzenschacht am echten Akku. DIL24-Adapter: Pin-Nummern mit Multimeter bestätigen.
-- Erster Test XIAO: Sense-Variante bestätigen (I2C-Scan an `Wire1`).
+- Erster Test XIAO: an einem Board erledigt (WHO_AM_I 0x6A, 428 Hz, Messung SW 02.12.2026). Welches Board, ist nicht notiert. Boards beschriften und das zweite messen (`testplan.md` T1, T2).
 - Noch zu bestellen: Taster 6 x 6 x 4,3 mm, Qwiic-Kabel (Empfehlung: Adafruit 4209 mit Steckern, DigiKey 1528-4209-ND, dazu 4397 mit Buchsen), Schalter SS-12D00-G3, Steckbrett und Stiftleisten falls nicht vorhanden.
 - Juan: PPK2 ja/nein, TPU jetzt oder später. Lizenz fürs Repository wählen.
-- Vergleichs-IMUs: Arduino-Treiber LSM6DSV320X suchen, Pull-ups am MKI251A klären, Prüfstand-Halter konstruieren.
+- Vergleichs-IMUs: Arduino-Treiber LSM6DSV320X suchen, Pull-ups am MKI251A klären, Prüfstand-Halter konstruieren (Anforderungen in `testplan.md` Kap. 2). Prüfstand-Logger im Format des SW-Loggers.
 - Die neuen Board-Fakten in `schnittstellen.md` (H7, H8) nachführen.
-- Aus `abstimmung.md` Kap. 4, noch nicht bearbeitet: L2 `hal_device_id()`, L3 `hal_reboot()`, L5 FIFO-Tiefe, L4 Einschwingzeit der IMU.
+- Aus `abstimmung.md` Kap. 4: L2 und L3 als Vorschlag in `firmware-hal.md`, Quellen noch prüfen. L5 konservativ geplant, Messung in M1. L4 Einschwingzeit offen (Datenblatt, Messung T3).
+- Filtereinstellung und Laufzeit Kreisel gegen Beschleunigung (Punkt 7 und SW 30.11.2026 Punkt 2): Datenblatt DocID030071 und AN5130 lesen.
+- Eintrag von `firmware-hal.md` Kap. 3 und 5 und der Hebelarm-Tabelle in `schnittstellen.md`.
 - Gehäuse: Boarddicke und USB-C-Überstand am echten Board messen. Bezugsquelle für Schalter SS-12D00-G3.
 - Achszuordnung der IMU: Ableitung aus dem Datenblatt und Messung in M1 stehen aus.
-- Software-Agent: Bestätigung zu Achsdrehung, Block-Callback, Akku-Eckwert 3,50 V, Funktion des Tasters (L8), Aufzeichnung der Vergleichs-IMUs.
 - Nicht verifiziert: PCM beim Galaxus-Akku, Zertifizierung des XIAO-Moduls, Haltekraft der Magnete Ø 8 x 4 mm mit Abstand (Haltetest nach dem ersten Druck, bei Bedarf Bodenhaut dünner oder mehr Magnete).
 - Nicht geprüft: Breakout für ICM-45686, Rauschwerte ISM330DHCX, Sensoren oberhalb der Consumer-Klasse, Versandkosten der Shops ausser DigiKey, ob DigiKey das PPK2 führt.
-- Noch zu dokumentieren: Filtereinstellung der IMU (Punkt 7 des Software-Agenten).
 
 ## Blockiert
 - Probedruck mit Passungsprüfung, bis Akkus und Magnete da sind.
 - Prüfstand, bis Stiftleisten gelötet sind oder Qwiic-Kabel da sind.
 
 ## Nächster Schritt
-1. Inbetriebnahme XIAO ohne Löten, nur über USB: Bootloader, Blinken, I2C-Scan an `Wire1`, Akkuspannung.
-2. Restbestellung durch Juan (Taster, Kabel, Schalter). Prüfstand-Halter konstruieren.
-3. `schnittstellen.md` nachführen (Board-Fakten, L2, L3, L5, L4).
-4. `firmware-hal.md`, `strombudget.md`, `testplan.md` (mit IMU-Vergleich).
-5. Nach Lieferung: Bauteile messen, CAD-Parameter anpassen, Probedruck.
+1. Juan: Boards beschriften, zweites Board mit dem Test-Logger messen (T1, T2).
+2. Prüfstand-Halter konstruieren, Prüfstand-Logger schreiben, dann V2 (Stoss mit LSM6DSV320X).
+3. Datenblatt und AN5130 lesen: Filter, Einschwingzeit. Danach `schnittstellen.md` nachführen.
+4. `strombudget.md`.
+5. Nach Lieferung der Akkus: Bauteile messen, CAD anpassen, Probedruck, dann V3 bis V5.
