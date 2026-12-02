@@ -50,11 +50,11 @@ Zweck: In M2 an derselben Stange parallel zur Onboard-IMU aufzeichnen und mit Me
 | # | Teil | Menge | Bezugsquelle | Preis/Stk CHF | Beleg |
 |---|---|---|---|---|---|
 | 10 | ST STEVAL-MKI251A, Adapterplatine DIL24 mit LSM6DSV320X (±16 g und ±320 g) | 1 | DigiKey Schweiz, 497-STEVAL-MKI251A-ND | 13.39 ohne MwSt., 14.47 mit | [B] |
-| 11 | Adafruit 4502, Breakout ISM330DHCX mit STEMMA QT / Qwiic | 1 | **DigiKey Schweiz, 1528-4502-ND**, bestellt | 16.52 | [B] |
-| 11b | Adafruit 4554, Breakout ICM-20948 (versehentlich bestellt). Rauscht stärker als die Onboard-IMU, kein Upgrade-Kandidat. Allenfalls vierter Datenpunkt im Vergleich | 1 | DigiKey Schweiz, 1528-4554-ND, bestellt | 16.52 | [B] |
+| 11 | Adafruit 4502, Breakout ISM330DHCX mit STEMMA QT / Qwiic | 1 | **DigiKey Schweiz, 1528-4502-ND**, geliefert 02.12.2026 | 16.52 | [B] |
+| 11b | Adafruit 4554, Breakout ICM-20948 (versehentlich bestellt). Rauscht stärker als die Onboard-IMU, kein Upgrade-Kandidat. Allenfalls vierter Datenpunkt im Vergleich | 1 | DigiKey Schweiz, 1528-4554-ND, geliefert 02.12.2026 | 16.52 | [B] |
 | 11a | Wie 11, andere Quelle | (1) | BerryBase Schweiz, ADA4502. **Am 29.11.2026 nicht lieferbar** (Screenshot von Juan). Weitere Adafruit-Händler: Mouser, Pimoroni (nicht geprüft) | 18.10 mit MwSt. | [B] |
 | 12 | Kabel STEMMA QT / Qwiic (JST-SH 4-polig) auf Dupont-Enden, ca. 15 cm, z. B. Adafruit 4397 (Buchsen) | 1 bis 2 | DigiKey: 1528-4209-ND (Stecker), Buchsen-Variante 4397. Schweiz: BerryBase führt SparkFun-Adapterkabel Qwiic auf Dupont Male und Female, 150 mm (Lagerbestand auf der Seite prüfen). Galaxus hat nur JST-SH auf JST-SH (HutoPi, CHF 5.15), das hilft am XIAO nicht | [O] | [B] Artikel, [O] Preis und Bestand CH |
-| 13 | Für Pos. 10: Dupont-Buchsenkabel direkt auf die Stifte des DIL24-Adapters. Sockel nur, falls der Adapter auf Lochraster soll | 1 Satz | vorhanden? | | [A], Pinbelegung noch nicht geprüft |
+| 13 | Für Pos. 10: Dupont-Buchsenkabel direkt auf die Stifte des DIL24-Adapters. Sockel nur, falls der Adapter auf Lochraster soll | 1 Satz | vorhanden? | | [A], Pinbelegung in `verdrahtung.md` Kap. 5 |
 
 Hinweis zu Pos. 12: Das Kabel ist nicht zwingend. Dem Adafruit-Board liegt eine Stiftleiste bei. Wird sie angelötet, steckt das Board direkt im Steckbrett. [B, DigiKey: Header liegen bei, nicht montiert]
 
@@ -66,8 +66,8 @@ Empfohlener Bestellweg: **ein Warenkorb bei DigiKey** mit Pos. 10, 11, 12 und na
 
 Technische Hinweise:
 - Die Onboard-IMU hängt am internen I2C-Bus (`Wire1`, P0.07 / P0.27). Externe Sensoren kommen an den äusseren Bus `Wire` auf D4 (SDA, P0.04) und D5 (SCL, P0.05). Es gibt also keinen Adresskonflikt mit der Onboard-IMU. [B, Seeed-Wiki und Seeed-Forum]
-- Das Adafruit-Board hat ab Werk die Adresse 0x6A, mit einer Brücke von DO nach 3,3 V wird es 0x6B. [B] Die Adresse des LSM6DSV320X hängt vom Pin SA0 ab (0x6A oder 0x6B). [A, bei ST-IMUs dieser Familie üblich, am Datenblatt prüfen] Eine der beiden externen IMUs muss also auf 0x6B.
-- Pinbelegung des DIL24-Adapters und Versorgung (3,3 V vom XIAO) vor dem Verdrahten am Datenblatt des Adapters prüfen. [O]
+- Das Adafruit-Board hat ab Werk die Adresse 0x6A, mit einer Brücke von DO nach 3,3 V wird es 0x6B. [B] Die Adresse des LSM6DSV320X hängt vom Pin SA0 ab: an GND 0x6A, an 3,3 V 0x6B. [B, ST-Forum zur LSM6DSV-Familie] Festgelegt: LSM6DSV320X auf 0x6B (`verdrahtung.md` Kap. 5).
+- Pinbelegung des DIL24-Adapters vom gelieferten Board abgelesen, siehe `verdrahtung.md` Kap. 5. Versorgung 3,3 V vom XIAO.
 - Treiber: Für den ISM330DHCX gibt es die Arduino-Bibliothek "Adafruit LSM6DS". [B] Für den LSM6DSV320X ist ein Arduino-Treiber noch nicht gesucht. [O]
 - Für den Vergleich müssen alle drei IMUs starr auf demselben Träger sitzen. Ein Prüfstand-Halter (Druckteil) ist noch zu konstruieren.
 
@@ -170,7 +170,7 @@ Keines der drei nutzt den nRF52840. Die Hardware-Schicht für das XIAO Sense ent
 3. Schalter SS-12D00-G3: Bezugsquelle. Taster und Kabel: konkrete DigiKey-Artikel, falls alles in einen Warenkorb soll.
 4. Erledigt über die KiCad-Datei: 32-kHz-Quarz und Spule bestückt, Teilerverhältnis. Offen: Achszuordnung der IMU.
 5. Haftung der Magnete an runder Stange und an Edelstahl: nur durch Test klärbar (Testplan M2).
-6. Vergleichs-IMUs: Lagerbestand Adafruit 4502 bei DigiKey, Pinbelegung DIL24-Adapter, Adresse und Arduino-Treiber LSM6DSV320X, Prüfstand-Halter.
+6. Vergleichs-IMUs: Arduino-Treiber LSM6DSV320X, Pull-ups am DIL24-Adapter, Prüfstand-Halter.
 
 ## Quellen
 

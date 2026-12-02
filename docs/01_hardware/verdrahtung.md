@@ -1,6 +1,6 @@
 # Verdrahtung
 
-Stand 30.11.2026, Hardware-Agent. Status: Plan. Nichts gelötet, keine Hardware vorhanden.
+Stand 02.12.2026, Hardware-Agent. Status: Plan. Board und Vergleichs-IMUs sind geliefert, nichts gelötet.
 
 Legende: [B] belegt, [A] Annahme, [O] offen.
 
