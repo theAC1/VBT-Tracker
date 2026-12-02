@@ -51,7 +51,7 @@ export class WebBluetoothLink implements SensorLink {
   }
 
   async connect(): Promise<void> {
-    if (!this.device.gatt) throw new Error('Geraet hat keinen GATT-Server');
+    if (!this.device.gatt) throw new Error('Gerät hat keinen GATT-Server');
     // Wiederverbinden mit demselben Geraet geht ohne neue Auswahl und ohne Klick.
     const server = await this.device.gatt.connect();
     const service = await server.getPrimaryService(UUID_SERVICE);

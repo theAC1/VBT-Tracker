@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>VBT Rohdaten</title>
+    <link rel="stylesheet" href="./src/ui/style.css" />
+  </head>
+  <body>
+    <div id="sim-banner" class="sim-banner" hidden>SIMULATION: Schein-Sensor, keine Messung</div>
+    <main>
+      <header>
+        <h1>VBT Rohdaten</h1>
+        <p class="sub">Test-App für den Funk-Logger. Zeigt und speichert Rohdaten, wertet nichts aus.</p>
+      </header>
+
+      <section class="card">
+        <h2>Verbindung</h2>
+        <p id="conn-state" class="state">Getrennt</p>
+        <p id="ble-hint" class="hint" hidden></p>
+        <div class="buttons">
+          <button id="btn-ble" class="primary">Sensor suchen</button>
+          <button id="btn-disconnect">Trennen</button>
+        </div>
+        <details id="mock-box">
+          <summary>Schein-Sensor (Simulation)</summary>
+          <label>Szenario <select id="mock-scenario"></select></label>
+          <p id="mock-text" class="hint"></p>
+          <label>MTU <select id="mock-mtu">
+            <option value="247">247 (19 Samples pro Paket)</option>
+            <option value="185">185 (13)</option>
+            <option value="104">104 (7)</option>
+            <option value="31">31 (1)</option>
+            <option value="23">23 (zu klein)</option>
+          </select></label>
+          <label>Startwert <input id="mock-seed" type="number" value="1" min="0" step="1" inputmode="numeric" /></label>
+          <div class="buttons">
+            <button id="btn-mock">Schein-Sensor verbinden</button>
+            <button id="btn-mock-drop">Abbruch 3 s</button>
+            <button id="btn-mock-button">Taster kurz</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Satz</h2>
+        <div class="buttons">
+          <button id="btn-start" class="primary">Satz starten</button>
+          <button id="btn-stop">Satz stoppen</button>
+          <button id="btn-end">Session beenden</button>
+          <button id="btn-identify">IDENTIFY</button>
+        </div>
+        <p id="set-state" class="state"></p>
+      </section>
+
+      <section class="card">
+        <h2>Live</h2>
+        <div class="legend"><span class="c-x">ax</span> <span class="c-y">ay</span> <span class="c-z">az</span> <span class="c-n">|a|</span></div>
+        <canvas id="plot-acc" class="plot"></canvas>
+        <div class="legend"><span class="c-x">gx</span> <span class="c-y">gy</span> <span class="c-z">gz</span></div>
+        <canvas id="plot-gyro" class="plot"></canvas>
+        <p class="hint">Die Anzeige dünnt aus. Gespeichert wird jedes Sample.</p>
+      </section>
+
+      <section class="card">
+        <h2>Verbindungsgüte</h2>
+        <table id="quality" class="kv"></table>
+      </section>
+
+      <section class="card">
+        <h2>Sensor</h2>
+        <table id="info" class="kv"></table>
+        <h3>Status</h3>
+        <table id="status" class="kv"></table>
+      </section>
+
+      <section class="card">
+        <h2>Aufnahmen</h2>
+        <label>Name <input id="rec-name" type="text" placeholder="z. B. hub_kniebeuge" autocomplete="off" /></label>
+        <label>Notiz <textarea id="rec-note" rows="2" placeholder="Last, Ablauf, Auffälliges"></textarea></label>
+        <ul id="records" class="records"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Protokoll</h2>
+        <ol id="log" class="log"></ol>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

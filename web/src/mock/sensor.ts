@@ -153,7 +153,7 @@ export class MockSensor {
     this.peer = null;
     this.streamActive = false; // V4
     if (p) {
-      if (ms > 0) this.onEvent(`Simulierter Abbruch fuer ${(ms / 1000).toFixed(1)} s`);
+      if (ms > 0) this.onEvent(`Simulierter Abbruch für ${(ms / 1000).toFixed(1)} s`);
       p.lost();
     }
   }

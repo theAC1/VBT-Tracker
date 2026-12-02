@@ -178,7 +178,7 @@ export class SessionController {
       // Kap. 5.2: Satz gilt als abgebrochen, behalten wird, was angekommen ist.
       for (const r of this.records) {
         if (r.bootCount === this.bootCount && !r.complete && !r.aborted) {
-          r.aborted = 'Sensor neu gestartet (boot_count geaendert)';
+          r.aborted = 'Sensor neu gestartet (boot_count geändert)';
           this.log(`Satz ${r.setId}: ${r.aborted}, ${r.count} Samples behalten`);
         }
       }
@@ -227,7 +227,7 @@ export class SessionController {
   async command(opcode: number, params: P.Params = {}, payload?: Uint8Array): Promise<P.Response> {
     if (!this.link.connected) throw new CommandError('nicht verbunden');
     // F3: Die App sendet nie Opcodes ab 0x80.
-    if (opcode >= P.EVENT_OPCODE_MIN) throw new CommandError('Opcode ab 0x80 ist fuer Ereignisse reserviert');
+    if (opcode >= P.EVENT_OPCODE_MIN) throw new CommandError('Opcode ab 0x80 ist für Ereignisse reserviert');
     const seq = this.seq;
     this.seq = (this.seq + 1) & 0xff;
     const req = payload ? { opcode, seq, payload } : P.makeRequest(opcode, seq, params);
@@ -329,7 +329,7 @@ export class SessionController {
     this.arrivals.push([now, fresh]);
     for (const fn of this.sampleListeners) fn(rec, fresh);
     if (p.flags & P.RAW_LAST) {
-      this.log(`Satz ${rec.setId} vollstaendig: ${rec.count} Samples`);
+      this.log(`Satz ${rec.setId} vollständig: ${rec.count} Samples`);
       this.changed();
     }
   }

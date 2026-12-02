@@ -9,8 +9,8 @@ export type ScenarioName = 'ruhig' | 'bewegt' | 'luecke' | 'abbruch';
 export const SCENARIOS: { name: ScenarioName; label: string; text: string }[] = [
   { name: 'ruhig', label: 'ruhig', text: 'liegt still, nur Rauschen und Schwerkraft' },
   { name: 'bewegt', label: 'bewegt', text: 'heben und senken, alle 12 s ein kurzer Schlag bis an den Anschlag' },
-  { name: 'luecke', label: 'mit Luecke', text: 'bewegt, dazu verliert der Sensor alle 2000 Samples 37 Stueck (GAP)' },
-  { name: 'abbruch', label: 'mit Abbruch', text: 'bewegt, Verbindung faellt nach 5 s fuer 3 s und nach 20 s fuer 15 s aus (der zweite Ausfall ist laenger als der Puffer)' },
+  { name: 'luecke', label: 'mit Lücke', text: 'bewegt, dazu verliert der Sensor alle 2000 Samples 37 Stück (GAP)' },
+  { name: 'abbruch', label: 'mit Abbruch', text: 'bewegt, Verbindung fällt nach 5 s für 3 s und nach 20 s für 15 s aus (der zweite Ausfall ist länger als der Puffer)' },
 ];
 
 export const ACC_LSB_PER_G = 1 / 0.000488;
