@@ -51,8 +51,10 @@ def evaluate(stream, hub_m=None, cal=None, cfg=None, min_move_m=0.05, rest_s=1.0
         s = np.sign(dz)
         raw = stream.data[a1:b0] if tm["lost"] == 0 else np.zeros((0, 6))
         sat = bool(np.any(np.abs(raw) >= SAT)) if len(raw) else False
-        rot = float(np.degrees(np.sum(np.linalg.norm(gyro[a1:b0], axis=1)) / fs))
-        moves.append({"sat": sat, "rot_deg": rot, "tilt_err_deg": float(te[k + 1]) if len(te) > k + 1 else float("nan"),
+        Rr = res["R"]
+        rot = float(np.degrees(np.arccos(np.clip((np.trace(Rr[a1].T @ Rr[b0]) - 1) / 2, -1, 1))))
+        kinds = res.get("seg_kinds", [])
+        moves.append({"kind": kinds[k] if len(kinds) > k else "", "sat": sat, "rot_deg": rot, "tilt_err_deg": float(te[k + 1]) if len(te) > k + 1 else float("nan"),
                       "dz": dz, "dur": len(seg) / fs, "v_mean": float(seg.mean()), "v_peak": float((s * seg).max() * s),
                       "t0": a1 / fs})
     good = [m for m in moves if not m["sat"]]

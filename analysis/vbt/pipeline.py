@@ -25,6 +25,8 @@ class Config:
     strict_rest: bool = True     # Ruhephasen im Satz streng pruefen (siehe find_rests)
     g_tol: float = 0.08          # m/s^2, erlaubte Abweichung vom Ruhebetrag des Satzes
     v_gate: float = 0.03         # m/s, hoechste Restgeschwindigkeit eines Ruhe-Kandidaten
+    impact_g: float = 2.5        # g, Stoss-Schwelle (Betrag). 0 = Stoesse nicht behandeln
+    impact_jerk: float = 300.0   # g/s, Ruck-Schwelle fuer einen Stoss
     realign: bool = True         # Neigung an jeder Ruhephase neu an der Schwerkraft ausrichten (nur orient="gyro")
     a_tol: float = 0.0           # m/s^2, Zuschlag pro Sekunde Abstand zur vorherigen Ruhephase (0 = aus)
     height: bool = False         # Weg-Bedingung an den Enden der konzentrischen Phasen
@@ -125,7 +127,12 @@ def run(acc_raw, gyro_raw, acc_lsb, gyro_lsb, fs, cfg: Config, rests=None):
             v_raw = v_raw - np.einsum("nij,nj->ni", R,
                                       np.cross(gyro, np.asarray(cfg.lever, float)))
     used = rests if cfg.dedrift == "rests" else bounds
-    v = vel.dedrift_linear(v_raw, used)
+    seg_kinds = []
+    if cfg.impact_g > 0 and cfg.dedrift == "rests" and len(used) >= 2:
+        impact = vel.find_impacts(acc, fs, cfg.impact_g, cfg.impact_jerk)
+        v, seg_kinds = vel.dedrift_impact(v_raw, used, impact, fs)
+    else:
+        v = vel.dedrift_linear(v_raw, used)
     if cfg.dedrift == "highpass":
         from scipy.signal import butter, filtfilt
         b, a = butter(2, cfg.hp_fc / (fs / 2), "high")
@@ -149,6 +156,6 @@ def run(acc_raw, gyro_raw, acc_lsb, gyro_lsb, fs, cfg: Config, rests=None):
         b, a = butter(2, cfg.peak_lp_hz / (fs / 2))
         v_peak = filtfilt(b, a, v_ax)
     return {
-        "v_ax": v_ax, "axis": axis, "rests": rests, "used_rests": used, "R": R, "tilt_err_deg": tilt_err,
+        "v_ax": v_ax, "axis": axis, "rests": rests, "used_rests": used, "R": R, "tilt_err_deg": tilt_err, "seg_kinds": seg_kinds,
         "reps": [rp.metrics(v_ax, fs, p, v_peak) for p in phases],
     }

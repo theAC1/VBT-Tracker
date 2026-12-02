@@ -70,3 +70,58 @@ def principal_axis(v, v_min=0.1):
     w, vec = np.linalg.eigh(moving.T @ moving)
     u = vec[:, -1]
     return u if u[2] >= 0 else -u
+
+
+def find_impacts(acc, fs, impact_g=2.5, jerk_g_per_s=300.0, near_s=0.012):
+    """Stoss = Betrag der Beschleunigung ueber impact_g UND in unmittelbarer Naehe ein Ruck
+    ueber jerk_g_per_s. Der Ruck trennt den Stoss (Aufsetzen, Ablage) von einer kraeftigen,
+    aber vom Menschen erzeugten Beschleunigung. Rueckgabe: boolesche Maske pro Sample.
+    Schwellen aus zwei Hub-Aufnahmen vom 02.12.2026 abgeleitet, noch nicht unabhaengig bestaetigt."""
+    from . import G
+    amag = np.linalg.norm(acc, axis=1) / G
+    jerk = np.r_[0.0, np.linalg.norm(np.diff(acc, axis=0), axis=1)] / G * fs
+    k = max(1, int(round(near_s * fs)))
+    hot = jerk > jerk_g_per_s
+    near = np.convolve(hot.astype(float), np.ones(2 * k + 1), "same") > 0
+    return (amag > impact_g) & near
+
+
+def dedrift_impact(v, rests, impact, fs):
+    """Driftmodell mit Stoss.
+
+    Zwischen zwei Ruhephasen wird der Fehler der Beschleunigung linear vom Wert in der
+    ersten zum Wert in der zweiten Ruhephase angenommen (Steigung der rohen Geschwindigkeit
+    in Ruhe). Was danach am Ende als Geschwindigkeit uebrig bleibt, wird
+    - ohne Stoss gleichmaessig verteilt (wie dedrift_linear),
+    - mit Stoss als Sprung am letzten Stoss-Sample angesetzt.
+
+    Grund (Hub-Tests am echten Board, 02.12.2026): Beim Aufsetzen ging regelmaessig
+    Geschwindigkeit verloren (bis 0.8 m/s), vermutlich weil der Stoss den Messbereich im
+    Sensor kurz ueberschreitet. Der Verlust entsteht im Stoss, nicht verteilt ueber den Weg.
+    """
+    out = v.copy()
+    if not rests:
+        return out, []
+    out[:rests[0][0]] -= v[rests[0][0]]
+    out[rests[-1][1]:] -= v[rests[-1][1] - 1]
+    kinds = []
+    for (a0, a1), (b0, b1) in zip(rests[:-1], rests[1:]):
+        n = b0 - a1
+        if n <= 0:
+            continue
+        ba = (v[a1 - 1] - v[a0]) * fs / max(a1 - a0 - 1, 1)
+        bb = (v[b1 - 1] - v[b0]) * fs / max(b1 - b0 - 1, 1)
+        t = (np.arange(n) + 1) / fs
+        T = n / fs
+        seg = v[a1:b0] - v[a1 - 1] - (np.outer(t, ba) + np.outer(t * t / (2 * T), bb - ba))
+        hit = np.where(impact[a1:b0])[0]
+        if len(hit):
+            seg[hit[-1]:] -= seg[-1]
+            kinds.append("stoss")
+        else:
+            seg -= np.outer(np.arange(1, n + 1) / n, seg[-1])
+            kinds.append("rampe")
+        out[a1:b0] = seg
+    for i0, i1 in rests:
+        out[i0:i1] = 0.0
+    return out, kinds

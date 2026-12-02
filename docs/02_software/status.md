@@ -20,6 +20,7 @@
 - **Erste Kalibrierung am echten Board** (geführte Aufnahme `20261202T133303Z_lagen.log`, 6 Lagen, ein Durchgang): Offset +4.4 / +4.8 / +17.6 mg, Skala 0.9885 / 0.9989 / 0.9948, Kreisel-Offset -0.98 / -2.22 / +0.25 dps. Betrag der Schwerkraft über die 6 Lagen vorher 0.987 bis 1.023 g (Fehler 13.6 mg RMS). Mit 6 Lagen ist das System gerade bestimmt, der Restfehler null ist keine Kontrolle.
 - **Unabhängige Gegenprobe:** Die Kalibrierung auf den Mittelwert der ersten Aufnahme angewendet (schräge Lage, nicht Teil der Anpassung): Betrag 1.0218 g wird 1.0010 g. Ein einzelner Prüfpunkt, aus gerundeten Werten gerechnet.
 - **Auswertung aller vier Aufnahmen:** `docs/02_software/messung-2026-12-02.md`. Kurz: Abtastrate 428.05 bis 428.08 Hz in allen Aufnahmen, Rauschen wie in der Simulation angenommen, Kalibrierung an 7 unabhängigen Ruhephasen geprüft (20.4 mg wird 0.99 mg RMS), erhöhtes Rauschen der X-Achse des Kreisels kam sehr wahrscheinlich vom steifen Kabel, Kreisel-Offset schwankt je nach Lage um bis zu 0.5 dps. Zweiter eigener Fehler behoben: Rauschen wurde auf interpolierten Daten gerechnet.
+- **Zweiter Hub-Test (0.455 m, Sitzbank) und Stoss-Modell:** Beim Aufsetzen geht regelmässig Geschwindigkeit verloren (bis 0.82 m/s, immer nach unten), vermutlich weil der Stoss den Messbereich im Sensor überschreitet. Neu: Stoss-Erkennung und Driftmodell mit Sprung am Stoss. Sitzbank danach Mittel -0.7 %, Median 0.9 %, grösste Abweichung 6.1 %. Schwellen an denselben zwei Aufnahmen entwickelt, also noch keine unabhängige Bestätigung.
 - **Erster Hub-Test (1.23 m, Boden auf Stehtisch):** zuerst unbrauchbar. Ursachen: Board drehte pro Bewegung um 180 bis 540 Grad, einmal Kreisel am Anschlag, und die Pipeline richtete die Lage nur am Anfang aus. Neu: Neuausrichtung der Neigung an jeder Ruhephase (`ori.realign_tilt`), Anschlag wird markiert. Danach 7 von 9 Bewegungen +2.5 bis +8.6 %, zwei Ausreisser. Keine Bestätigung der Genauigkeit, Details im Messbericht.
 - **Pipeline erstmals auf echten Daten:** strenge Prüfung der Ruhephasen war für längere Aufnahmen zu streng und ist jetzt örtlich (von Ruhephase zu Ruhephase). Simulation unverändert. Härtetest mit Umlegen um 90 bis 180 Grad: Scheinweg bei 2 bis 5 s ohne Kalibrierung 43 cm, mit 5 cm. Details im Messbericht.
 - **Geführter Hub-Test** `usb_hub.py` mit `vbt/hubtest.py` (senkrechter Weg zwischen Ruhephasen, mit und ohne Kalibrierung). 23 Tests grün, Ablauf gegen ein Schein-Board geprüft, noch nicht am echten Board.
@@ -39,10 +40,10 @@
 - Nichts.
 
 ### Nächster Schritt
-1. Hub-Test mit ruhiger Führung wiederholen (Sitzbank, Board waagrecht halten, 1 bis 2 s pro Hub, weich ablegen).
+1. Unabhängige Hub-Aufnahme zur Bestätigung des Stoss-Modells.
 2. Simulator-Parameter an die Messung anpassen (Rate, Rauschen, Kreisel-Offset mit Schwankung).
 3. Kalibrierung mit 9 bis 12 Lagen und am zweiten Board wiederholen.
-4. Befunde an den Hardware-Agenten melden (stabile Rate, Kabel-Schwingung, lageabhängiger Kreisel-Offset).
+4. Befunde an den Hardware-Agenten melden (stabile Rate, Kabel-Schwingung, lageabhängiger Kreisel-Offset, **Stossverlust bei ±16 g als Frage an den Prüfstand mit dem ±320-g-Sensor**).
 
 ## Sitzung 02.12.2026 (erster Test über USB-C vorbereitet)
 

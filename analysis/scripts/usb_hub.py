@@ -140,14 +140,14 @@ def record(a, hub, path):
 
 
 def table(r, hub):
-    out = ["  Nr  Richtung  Weg [m]  Abweichung  Dauer [s]  Drehweg  Lagefehler  v Spitze [m/s]"]
+    out = ["  Nr  Richtung  Weg [m]  Abweichung  Dauer [s]  Drehung  Lagefehler  v Spitze [m/s]  Ende"]
     for k, m in enumerate(r["moves"], 1):
         d = "hoch  " if m["dz"] > 0 else "runter"
         if m["sat"]:
-            out.append(f"  {k:2d}  {d}    ---      Sensor am Anschlag, nicht auswertbar ({m['dur']:.1f} s, Drehweg {m['rot_deg']:.0f} Grad)")
+            out.append(f"  {k:2d}  {d}    ---      Sensor am Anschlag, nicht auswertbar ({m['dur']:.1f} s)")
             continue
         err = (abs(m["dz"]) / hub - 1) * 100
-        out.append(f"  {k:2d}  {d}    {abs(m['dz']):.3f}   {err:+6.1f} %     {m['dur']:4.1f}     {m['rot_deg']:4.0f} Grad  {m['tilt_err_deg']:4.1f} Grad     {abs(m['v_peak']):.2f}")
+        out.append(f"  {k:2d}  {d}    {abs(m['dz']):.3f}   {err:+6.1f} %     {m['dur']:4.1f}     {m['rot_deg']:4.0f} Grad  {m['tilt_err_deg']:4.1f} Grad     {abs(m['v_peak']):.2f}        {'Stoss' if m['kind'] == 'stoss' else 'weich'}")
     return "\n".join(out)
 
 
@@ -206,7 +206,7 @@ def main():
         if k == 0:
             print(table(r, hub))
         print(summary(r, hub))
-    print("\nDrehweg = wie stark das Board in der Bewegung gedreht wurde (an der Hantel wenige Grad).")
+    print("\nDrehung = Unterschied der Lage zwischen Anfang und Ende. Ende = ob beim Ablegen ein Stoss erkannt wurde.")
     print("Lagefehler = Fehler der Kreisel-Lage am Ende der Bewegung, wird an jeder Ruhephase korrigiert.")
     print("Einordnung: Das prueft den Weg, nicht die Geschwindigkeit. Die Soll-Hoehe ist so genau wie dein Massband.")
     print(f"Datei: {path}")
