@@ -21,6 +21,10 @@ Gerechnet (Geschwindigkeit, Wiederholungen) wird weiterhin in Python unter `anal
 | `docs/02_software/usb-test.md` | Werkzeuge, Flashen, Logger-Textformat, bekannte Grenzen |
 | `analysis/vbt/logio.py` | Leser für das Logger-Textformat. Die App exportiert genau dieses Format |
 | `docs/02_software/messung-2026-12-02.md` | Was am echten Board gemessen ist (Abtastrate, Anschlag, Stösse) |
+| `docs/shared/schnittstellen.md` | **Kopie** aus dem Claude-Projekt (Stand 02.12.2026): HAL-Namen (H5), Rohdatenformat (H4), Achsen (H3). Nachtrag vom 02.12.2026 |
+| https://github.com/theAC1/VBT-Tracker-Hardware/blob/main/docs/01_hardware/firmware-hal.md | Plan der HAL vom Hardware-Agenten: Reihenfolge beim Start (Kap. 1), Bewertung P0.14 (Kap. 2), Zeitbasis (Kap. 3). Liegt im Hardware-Repository. Nachtrag vom 02.12.2026 |
+
+Hinweis zu H3: Die Zuordnung der Chip-Achsen zu den Gehäuse-Achsen ist dort noch offen [O] und wird erst am Board ausgemessen. Bis dahin bleibt die Lesart W5 aus `status-bauagent.md` richtig: Chip-Achsen, `hw_rev` 0.
 
 ## 3. Regeln
 
