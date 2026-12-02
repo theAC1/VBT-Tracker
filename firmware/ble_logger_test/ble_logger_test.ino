@@ -174,7 +174,8 @@ static uint32_t conn_count_seen = 0;
 static uint64_t conn_since_us = 0;
 static bool conn_params_asked = false;
 static bool mtu_asked = false;
-static uint64_t notify_invalid_since_us = 0;   // seit dann lehnt der SoftDevice Notifications ab
+static uint64_t rsp_invalid_since_us = 0;      // seit dann lehnt der SoftDevice die Antwort ab
+static uint64_t status_invalid_since_us = 0;   // dasselbe fuer den Status
 
 static vbt_reqq_item_t req_item;        // die Anfrage, die gerade bearbeitet wird
 static uint8_t rsp[VBT_NOTIFY_MAX];     // Antwort, die noch nicht gesendet werden konnte
@@ -183,6 +184,7 @@ static uint8_t raw_pkt[VBT_NOTIFY_MAX];
 
 static bool imu_on = false;
 static uint8_t who = 0;
+static uint32_t device_id = 0;          // Kennung des Chips, steht im Info-Paket und in #H
 static uint8_t last_state = VBT_STATE_IDLE;
 static uint64_t identify_until_us = 0;
 static uint64_t reboot_at_us = 0;
@@ -240,8 +242,10 @@ static const char *u64_text(uint64_t v, char buf[21]) {   // printf kann hier ke
 }
 
 static void usb_hello(void) {
-  usb_printf("#H," FW_NAME ",%d.%d.%d,who_am_i=0x%02X,%s\n", FW_MAJOR, FW_MINOR, FW_PATCH, who,
-             who == IMU_WHO_AM_I ? "IMU ok (LSM6DS3TR-C)" : "IMU NICHT gefunden");
+  // device_id in derselben Schreibweise wie im Export der Web-App (#M,device_id,0x...)
+  usb_printf("#H," FW_NAME ",%d.%d.%d,who_am_i=0x%02X,%s,device_id=0x%08lx\n", FW_MAJOR, FW_MINOR, FW_PATCH,
+             who, who == IMU_WHO_AM_I ? "IMU ok (LSM6DS3TR-C)" : "IMU NICHT gefunden",
+             (unsigned long)device_id);
 }
 
 // Ein Kommando der App ohne Funk ausfuehren. Ergebnis: Status der Antwort.
@@ -419,7 +423,8 @@ static void handle_connection(uint64_t now) {
     conn_since_us = now;
     conn_params_asked = false;
     mtu_asked = false;
-    notify_invalid_since_us = 0;
+    rsp_invalid_since_us = 0;
+    status_invalid_since_us = 0;
     core.on_connect(VBT_MTU_DEFAULT);
     update_info();
     write_status_value();               // die App liest den Status gleich nach dem Verbinden
@@ -469,22 +474,21 @@ static void handle_connection(uint64_t now) {
 // lehnt ab. Das tut er, solange eine MTU-Aushandlung offen ist: die eigene bis zur Antwort
 // der Gegenseite, die der Gegenseite fuer rund 1 ms, bis Bluefruit geantwortet hat. Er tut
 // es auch, wenn die Gegenseite die Notification nicht eingeschaltet hat. Das laesst sich am
-// Fehler nicht unterscheiden, darum wird nur kurz wiederholt.
-static bool notify_later(uint32_t err, uint64_t now) {
-  if (conn == BLE_CONN_HANDLE_INVALID) return false;
-  if (err == NRF_ERROR_RESOURCES) return true;
-  if (err != NRF_ERROR_INVALID_STATE) {
-    notify_invalid_since_us = 0;
-    return false;
+// Fehler nicht unterscheiden, darum wird nur kurz wiederholt. since: Beginn der Frist fuer
+// diese eine Nachricht, je Characteristic eine eigene, damit jede ihre volle Frist bekommt.
+static bool notify_later(uint32_t err, uint64_t now, uint64_t *since) {
+  if (conn != BLE_CONN_HANDLE_INVALID && err == NRF_ERROR_INVALID_STATE) {
+    if (cb_mtu_pending) return true;
+    if (*since == 0) *since = now;
+    if (now - *since < NOTIFY_GRACE_US) return true;
   }
-  if (cb_mtu_pending) return true;
-  if (notify_invalid_since_us == 0) notify_invalid_since_us = now;
-  return now - notify_invalid_since_us < NOTIFY_GRACE_US;
+  *since = 0;                           // gesendet, verworfen oder Warteschlange voll: Frist beginnt neu
+  return conn != BLE_CONN_HANDLE_INVALID && err == NRF_ERROR_RESOURCES;
 }
 
 static void send_response(uint64_t now) {
   if (rsp_len == 0) return;
-  if (!notify_later(notify_try(chr_control, rsp, rsp_len), now)) rsp_len = 0;
+  if (!notify_later(notify_try(chr_control, rsp, rsp_len), now, &rsp_invalid_since_us)) rsp_len = 0;
 }
 
 static void handle_requests(uint64_t now) {
@@ -537,7 +541,7 @@ static void send_status(uint64_t now) {
   uint8_t b[VBT_STATUS_LEN];
   core.build_status(b);
   chr_status.write(b, VBT_STATUS_LEN);  // fuer Read
-  if (notify_later(notify_try(chr_status, b, VBT_STATUS_LEN), now)) return;
+  if (notify_later(notify_try(chr_status, b, VBT_STATUS_LEN), now, &status_invalid_since_us)) return;
   core.status_sent(now);
 }
 
@@ -591,7 +595,8 @@ void setup() {
   cfg.odr_hz = ODR_HZ;
   cfg.acc_g_per_lsb = ACC_G_PER_LSB;
   cfg.gyro_dps_per_lsb = GYRO_DPS_PER_LSB;
-  cfg.device_id = hal_device_id();
+  device_id = hal_device_id();
+  cfg.device_id = device_id;
   cfg.boot_count = boots;
   cfg.settle_us = VBT_SETTLE_US;
   cfg.pause_timeout_us = VBT_PAUSE_TIMEOUT_US;
@@ -666,12 +671,12 @@ void loop() {
 
   const uint8_t state = core.reported_state();
   if (state != last_state) {
-    if (last_state == VBT_STATE_SET) {
-      usb_set_end();
-      usb_owns_set = false;
-    }
+    if (last_state == VBT_STATE_SET) usb_owns_set = false;
     last_state = state;
   }
+  // Nicht nur beim Wechsel: Ein Satz kann in einem einzigen Durchlauf beginnen und enden,
+  // dann sieht last_state ihn nie. usb_set_end schreibt die Zeile nur einmal.
+  if (state != VBT_STATE_SET) usb_set_end();
   if (usb_owns_set && !core.imu_wanted()) usb_owns_set = false;
 
   // Gruen: Satz laeuft. Blau: verbunden, blinkt bei IDENTIFY. Rot: Fehler.

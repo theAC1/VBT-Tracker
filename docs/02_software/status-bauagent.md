@@ -20,7 +20,7 @@ Stand 02.12.2026, nach Sitzung 2. Grundlage: `docs/02_software/auftrag-bauagent.
 | Vektoren stimmen mit den Offset-Tabellen des Protokolls | automatisch getestet mit einer zweiten Lesart ohne den Codec (`test_layout.py`), dazu 13 von Hand hergeleitete Pakete |
 | Regeln der Raw-Vektoren und Rechnungen in den Beschreibungen | automatisch getestet |
 | Gegenrechnung durch andere Modelle | zwei Wegwerf-Dekodierer, nur nach dem Protokoll geschrieben, über alle Vektoren gelaufen. Nicht im Repo, nicht Teil der Tests |
-| Firmware in C, Web-App in TypeScript | gibt es noch nicht |
+| Firmware in C++, Web-App in TypeScript | bauen auf denselben Vektoren auf, siehe AP2 und AP3 unten |
 | Hardware | **nichts lief auf Hardware.** Alle Daten sind synthetisch |
 
 Nur unter Windows gelaufen. Linux und ältere Python-Versionen sind nicht ausprobiert, der Code verwendet nichts, was Python 3.10 nicht kennt.
@@ -49,7 +49,7 @@ Die Fragenliste unten enthält, was die drei zusätzlich gefunden haben.
 | Zustände, jedes Kommando in jedem Zustand, Nachliefern, Lücken, MTU, Überlauf der Zeit, 60 s bei 428 Hz | automatisch getestet (`test_core.py`), dekodiert mit dem Codec aus AP1 |
 | Warteschlange der Anfragen: Reihenfolge, Grenze für "beschäftigt", Zuordnung zur Verbindung | automatisch getestet (`test_reqq.py`). Dass sich die Tasks auf dem Board dabei nicht stören, sichern kritische Abschnitte im Sketch, das ist nicht testbar |
 | Erkennung verlorener Samples beim Polling | automatisch getestet gegen ein simuliertes Board (`test_cadence.py`). Die Laufzeiten im Modell sind Annahmen |
-| Sketch mit Bluetooth, USB und HAL | nur übersetzt: `arduino-cli` 1.6.0, Seeeduino:nrf52 1.1.13, `--warnings all`, keine Warnung im eigenen Code. 129172 Byte Flash (15 %), 87312 Byte RAM (36 %) |
+| Sketch mit Bluetooth, USB und HAL | nur übersetzt: `arduino-cli` 1.6.0, Seeeduino:nrf52 1.1.13, `--warnings all`, keine Warnung im eigenen Code. 129332 Byte Flash (15 %), 87328 Byte RAM (36 %) |
 | Funk, MTU, Verbindungsparameter, USB-Ausgabe, LEDs, Zähler im Flash, Zeitverhalten von `loop()` | **lief nie auf Hardware** |
 
 ### Unabhängige Prüfung von AP2
@@ -59,7 +59,9 @@ Drei Modelle haben die Firmware gelesen, jedes mit einem eigenen Schwerpunkt. Ke
 - Gemini 4 Neon las den Sketch gegen den Quelltext von Bluefruit und die Kopfdateien des SoftDevice. Gefunden und behoben: Das USB-Kommando `S` schlug immer fehl (Nutzdaten ein Byte zu kurz). Die MTU kam aus einem Objekt, das Bluefruit beim Abbruch in einem anderen Task löscht. Der Sensor wartete nur auf die MTU-Anfrage der Gegenseite, jetzt fragt er nach 1 s selbst. Anfragen von Control wurden ohne Schutz zwischen zwei Tasks geteilt. Der Status kam nach dem letzten Raw-Paket statt davor. REBOOT trennte die Verbindung nicht sauber. Nur beschrieben, nicht geändert: Kopplung über das Betriebssystem (README).
 - Claude Opus prüfte Kern und Zustandsmaschine gegen das Protokoll. Gefunden und behoben: START_SET aus PAUSE verwarf den noch nicht gesendeten Rest des gestoppten Satzes ohne Meldung (jetzt V19). Ein STREAM_START hinter dem Satzende bekam kein LAST (V13). Bei mehreren Samples auf einmal trug ein Paket eine gerechnete statt einer gemessenen Zeit (V10). Die Warteschlange der Anfragen konnte eine Anfrage der nächsten Verbindung verwerfen (V18).
 - Claude Sonnet prüfte USB-Ausgabe, Erkennung verlorener Samples und die Tests. Gefunden und behoben: `X` beendete die Session und nahm der App den Rest des Satzes. Zähler in `#D,stop` liefen über mehrere Sätze. Ein Stempel nach einer Unterbrechung der Abfrage erfand Verluste. Das Vergleichswerkzeug verschwieg Samples ausserhalb des gemeinsamen Bereichs. Bewusst gelassen und im README beschrieben: USB-Ausgabe ohne `#T` und mit LF, ein zurückgehaltenes Sample am Satzende fällt weg, Grenzen bei langen Unterbrechungen.
-- Gemini 4 Neon las den korrigierten Bluetooth-Teil ein zweites Mal und fand acht weitere Punkte, alle in den neuen Stellen. Behoben: Die eigene MTU-Anfrage konnte die Antwort an eine Gegenseite mit kleinerer MTU verhindern, die Verbindung wäre 30 s gehangen. Eine Absage auf die eigene Anfrage wurde als MTU gelesen. Anfragen einer Verbindung, die `loop()` nie gesehen hat, blieben liegen. Das Warten auf die MTU-Antwort lief nach der Uhr statt nach dem Ereignis. Eine Meldung zur Paketlänge nach einem Wechsel des PHY galt als ausgehandelt. Ein Zeitablauf der Gegenseite liess die Verbindung tot stehen. Nach dem Start der IMU (50 ms) wurde mit einem alten Stand der Verbindung gesendet. `#D,stop` konnte fehlen oder alte Zahlen tragen. Als richtig bestätigt: Ereignis-Callback und Feldnamen, kritische Abschnitte, Reihenfolge der Callbacks, REBOOT, USB-Kommandos, UUIDs. Diese letzten Korrekturen hat kein zweites Modell mehr gelesen.
+- Gemini 4 Neon las den korrigierten Bluetooth-Teil ein zweites Mal und fand acht weitere Punkte, alle in den neuen Stellen. Behoben: Die eigene MTU-Anfrage konnte die Antwort an eine Gegenseite mit kleinerer MTU verhindern, die Verbindung wäre 30 s gehangen. Eine Absage auf die eigene Anfrage wurde als MTU gelesen. Anfragen einer Verbindung, die `loop()` nie gesehen hat, blieben liegen. Das Warten auf die MTU-Antwort lief nach der Uhr statt nach dem Ereignis. Eine Meldung zur Paketlänge nach einem Wechsel des PHY galt als ausgehandelt. Ein Zeitablauf der Gegenseite liess die Verbindung tot stehen. Nach dem Start der IMU (50 ms) wurde mit einem alten Stand der Verbindung gesendet. `#D,stop` konnte fehlen oder alte Zahlen tragen. Als richtig bestätigt: Ereignis-Callback und Feldnamen, kritische Abschnitte, Reihenfolge der Callbacks, REBOOT, USB-Kommandos, UUIDs.
+- Gemini 4 Neon las auch diese Korrekturen gegen (dritter Durchgang): alle acht bestätigt, kein Hindernis für die Abnahme gefunden, zwei kleinere Punkte behoben (die Wiederholfrist für abgelehnte Notifications galt für Antwort und Status gemeinsam, `#D,stop` fehlte, wenn ein Satz im selben Durchlauf von `loop()` begann und endete). Diese zwei letzten Änderungen und der Nachtrag zum Auftrag (`device_id` in `#H`, Reihenfolge beim Start) sind nur übersetzt.
+- Vor dem Zusammenführen prüfte Claude Opus AP1 und AP2 gegen den Auftrag: Umfang, jede Muss-Zeile, Tests selbst ausgeführt (385 und 497), Sketch selbst übersetzt, Aussagen in README und Statusbericht gegen den Code. Kein Hindernis. Sieben ungenaue Stellen in README und Statusbericht, behoben.
 
 Alle Befunde stammen aus dem Lesen von Quelltext und aus Modellrechnungen. Ob der Bluetooth-Teil am Board so läuft, zeigt erst die Abnahme.
 
@@ -79,6 +81,13 @@ Alle Befunde stammen aus dem Lesen von Quelltext und aus Modellrechnungen. Ob de
 
 Der Schein-Sensor und die Firmware sind zwei getrennte Umsetzungen derselben Lesarten. Dass sie sich gleich verhalten, ist nur dort belegt, wo beide Seiten denselben Fall testen (Antworten nach Zustand, leeres LAST, Warten nach V19, Lücken, MTU). Gegeneinander liefen sie nie.
 
+### Nachtrag zum Auftrag vom 02.12.2026
+
+Der Auftrag auf `main` wurde während der Arbeit ergänzt (Commits `2730e3b`, `71edebf`). Umgesetzt:
+
+- `device_id` im Info-Paket kommt aus FICR DEVICEID (untere 32 Bit), dieselbe Kennung steht jetzt in der Zeile `#H` der USB-Ausgabe. Der Export der App schreibt sie als `#M,device_id,0x...`, ein Test prüft das.
+- Reihenfolge beim Start: P0.14 LOW, IMU-Speisung P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz, RTC2. Ich habe nur die Reihenfolge aus dem Auftrag umgesetzt. `docs/01_hardware/firmware-hal.md` liegt nicht im Repo, die Tabelle selbst habe ich nicht gelesen.
+
 ## Offen
 
 - Abnahme am Board durch Juan: AP2 nach `firmware/ble_logger_test/README.md`, AP3 nach `web/README.md`.
@@ -92,13 +101,13 @@ Der Schein-Sensor und die Firmware sind zwei getrennte Umsetzungen derselben Les
 
 ## Nächster Schritt
 
-1. Software-Agent prüft die drei Pull Requests und beantwortet die Fragen unten. Juan gibt frei. Reihenfolge beim Zusammenführen: AP1, dann AP2 und AP3.
+1. Juan hat am 02.12.2026 den Bau-Agenten beauftragt, die drei Pull Requests zu prüfen und zusammenzuführen. Reihenfolge: AP1, dann AP2 und AP3. Die Fragen unten beantwortet der Software-Agent.
 2. Juan flasht die Test-Firmware und meldet, was am Board anders läuft als beschrieben. Ich rechne mit Fehlern im Bluetooth-Teil, der ist nur übersetzt.
 3. Mit `schnittstellen.md` passe ich `hal.h` an die echten Namen an.
 
 ## Offen bei Juan
 
-- Android oder iPhone als Testgerät? Gebaut ist für Chrome auf Android und am Rechner.
+- Testgeräte, entschieden am 02.12.2026: vorerst Android und Windows-Laptop, kein iPhone. Dafür ist gebaut (Chrome auf Android, Chrome oder Edge auf Windows).
 - GitHub Pages für die Web-App einschalten, ja oder nein?
 - Lizenz für das Repository.
 
@@ -165,10 +174,10 @@ Jede Zeile ist eine Lücke oder Mehrdeutigkeit in `ble-protokoll.md` v0.2. Bis z
 
 | Nr. | Thema | Festlegung |
 |---|---|---|
-| A1 | Export, Feld `flags` in `#B` | Bit 1 nachgeliefert, Bit 2 davor fehlen Samples, Bit 8 Paket hatte SAT. `usb_check.py` wertet das Feld nicht aus |
+| A1 | Export, Feld `flags` in `#B` | Bit 1 nachgeliefert, Bit 2 davor fehlen Samples, Bit 8 dieses Sample liegt am Anschlag. `usb_check.py` wertet das Feld nicht aus |
 | A2 | Export, Zeilen `#D,luecke,...` | eine Zeile je Lücke mit Beginn, Anzahl und ob der Sensor sie gemeldet hat |
 | A3 | Zeit je Sample | Die Pakete tragen eine Zeit je Paket. Die App interpoliert dazwischen linear nach dem Index |
-| A4 | Anschlag | SAT gilt je Paket, die App markiert alle Samples des Pakets. Zahlen zum Anschlag sind darum nicht mit `usb_check.py` vergleichbar, das je Sample zählt |
+| A4 | Anschlag | Das Flag SAT gilt je Paket. Die App prüft darum jedes Sample selbst (Betrag ab 32700 auf einer Achse, wie F9) und markiert nur die betroffenen. Die Zahl der Pakete mit SAT zeigt sie getrennt |
 | A5 | `set_id` | grösste bekannte Nummer plus 1, nie 0. Die 0 trägt ein über USB gestarteter Satz der Test-Firmware |
 | A6 | Uhrzeit | SET_TIME nur, wenn das Flag "Uhrzeit gesetzt" fehlt |
 

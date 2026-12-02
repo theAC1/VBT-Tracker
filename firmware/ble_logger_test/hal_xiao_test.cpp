@@ -82,12 +82,9 @@ static bool wr(uint8_t reg, uint8_t val) {
   return Wire1.endTransmission() == 0;
 }
 
+// Reihenfolge nach dem Auftrag (Hardware-Agent): IMU-Speisung, Wire1 mit 400 kHz, RTC2.
+// P0.14 setzt der Sketch davor als erste Anweisung in setup().
 void hal_init(void) {
-  NRF_RTC2->TASKS_STOP = 1;
-  NRF_RTC2->PRESCALER = 0;
-  NRF_RTC2->TASKS_CLEAR = 1;
-  NRF_RTC2->TASKS_START = 1;
-
   // P1.08 speist die IMU. Hohe Treiberstaerke wie in der Seeed-Bibliothek.
   pinMode(PIN_LSM6DS3TR_C_POWER, OUTPUT);
   NRF_P1->PIN_CNF[8] = ((uint32_t)NRF_GPIO_PIN_DIR_OUTPUT << GPIO_PIN_CNF_DIR_Pos)
@@ -100,6 +97,11 @@ void hal_init(void) {
 
   Wire1.begin();
   Wire1.setClock(400000);
+
+  NRF_RTC2->TASKS_STOP = 1;
+  NRF_RTC2->PRESCALER = 0;
+  NRF_RTC2->TASKS_CLEAR = 1;
+  NRF_RTC2->TASKS_START = 1;
 }
 
 uint32_t hal_device_id(void) {

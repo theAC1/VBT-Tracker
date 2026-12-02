@@ -9,7 +9,7 @@ Wegwerf-Sketch für das Seeed XIAO nRF52840 Sense nach `docs/02_software/auftrag
 | Paketbau, Zustände, Kommandos, Ringpuffer, Nachliefern, Lücken, Warteschlange der Anfragen | **automatisch getestet** auf dem Rechner: dieselben C++-Dateien wie auf dem Board, gegen die Vektoren und den Codec aus AP1 (`tests/`, zusammen 497 Tests) |
 | Erkennung verlorener Samples beim Polling | **automatisch getestet** gegen ein simuliertes Board. Die Laufzeiten im Modell sind Annahmen, siehe unten |
 | Vergleichswerkzeug `tools/compare_logs.py` | **automatisch getestet** mit erzeugten Dateien |
-| Sketch, Bluetooth-Teil, USB-Kommandos, HAL für das Board | **nur übersetzt** mit `arduino-cli` 1.6.0 und dem Paket Seeeduino:nrf52 1.1.13, ohne Warnungen im eigenen Code (`--warnings all`). 129172 Byte Flash (15 %), 87312 Byte RAM (36 %). Der Bluetooth-Teil wurde zweimal gegen den Quelltext von Bluefruit und SoftDevice gegengelesen, das ersetzt keinen Lauf am Board |
+| Sketch, Bluetooth-Teil, USB-Kommandos, HAL für das Board | **nur übersetzt** mit `arduino-cli` 1.6.0 und dem Paket Seeeduino:nrf52 1.1.13, ohne Warnungen im eigenen Code (`--warnings all`). 129332 Byte Flash (15 %), 87328 Byte RAM (36 %). Der Bluetooth-Teil wurde dreimal gegen den Quelltext von Bluefruit und SoftDevice gegengelesen, das ersetzt keinen Lauf am Board |
 | Alles am Board: Funk, MTU, Verbindungsparameter, LEDs, USB-Ausgabe, Flash-Zähler, Zeitverhalten | **lief nie auf Hardware.** Der Bau-Agent hat kein Board |
 | Abfolge der Befehle unten | nicht ausgeführt, ausser Übersetzen und Tests unter Windows |
 
@@ -53,10 +53,10 @@ Braucht einen C++-Compiler. Gesucht wird in dieser Reihenfolge: Umgebungsvariabl
 
 - Dienst mit Info, Control, Status und Raw nach Protokoll Kap. 4. Name `VBT-XXXX` (letzte vier Hex-Stellen der Gerätenummer), ohne Pairing.
 - Kommandos PING, SET_TIME, START_SET, STOP_SET, END_SESSION, STREAM_START, STREAM_STOP, IDENTIFY, REBOOT. Die übrigen Kommandos der Tabelle antworten mit Status 5, unbekannte Opcodes mit Status 1.
-- Zustände IDLE, SET, PAUSE und ERROR. Nach START_SET werden 200 ms verworfen, dann beginnt `sample_index` bei 0.
+- Zustände IDLE, SET, PAUSE und ERROR. Nach START_SET aus IDLE werden 200 ms verworfen, dann beginnt `sample_index` bei 0. Aus PAUSE läuft die IMU schon, der neue Satz beginnt sofort bei 0.
 - Raw-Pakete mit so vielen Samples, wie die ausgehandelte MTU trägt (19 bei MTU 247). Unter MTU 31 passt kein Sample, STREAM_START antwortet dann mit Status 6.
 - Die MTU handelt in der Regel das Telefon oder der Rechner aus. Bleibt sie 1 s nach dem Verbinden bei 23, fragt der Sensor selbst nach 247 und nach längeren Paketen der Funkschicht. Antwortet die Gegenseite darauf 30 s lang nicht, trennt der Sensor die Verbindung.
-- START_SET aus PAUSE antwortet mit Status 4 (beschäftigt), solange der Rest des gestoppten Satzes noch zur App unterwegs ist. Sonst ginge er ohne Meldung verloren. Die App versucht es gleich noch einmal.
+- START_SET aus PAUSE antwortet mit Status 4 (beschäftigt), solange ein Stream läuft und das Paket mit LAST des gestoppten Satzes noch nicht gesendet ist. Sonst ginge der Rest ohne Meldung verloren. Ohne Zuhörer (kein Stream, STREAM_STOP, Abbruch) wartet der Sensor nicht. Die App meldet den Status, man startet noch einmal.
 - Bis vier Anfragen warten in der Reihenfolge ihres Eingangs. Die nächsten vier werden mit Status 4 beantwortet, weitere bleiben ohne Antwort.
 - Ringpuffer für 4096 Samples, rund 9,6 s. Nachliefern ab `ab_index`. Was nicht mehr im Puffer liegt oder beim Auslesen der IMU verloren ging, meldet das nächste Paket mit GAP. `sample_index` zählt über die Lücke weiter.
 - `batt_mv` ist 0 (nicht gemessen), `caps` nennt nur Rohdaten-Stream und Nachliefern.
@@ -78,7 +78,7 @@ Die Polarität (low-aktiv) stammt aus dem Board-Paket und ist nicht am Board gep
 
 | Zeile | Inhalt |
 |---|---|
-| `#H,vbt-ble-test,0.1.0,who_am_i=0x6A,IMU ok (LSM6DS3TR-C)` | Lebenszeichen alle 2 s, auch während eines Satzes |
+| `#H,vbt-ble-test,0.1.0,who_am_i=0x6A,IMU ok (LSM6DS3TR-C),device_id=0x1a2b3c4d` | Lebenszeichen alle 2 s, auch während eines Satzes. `device_id` ist die Kennung des Chips (FICR DEVICEID, untere 32 Bit), dieselbe wie im Info-Paket und im Export der App. Der Wert hier ist ein Beispiel |
 | `#I,0,LSM6DS3TR-C onboard Chip-Achsen,416,0.000488,0.070000` | Kopf, beim Start der IMU und nach dem Kommando `S` |
 | `#B,0,<sample_index>,<t_us>,1,0` und `ax,ay,az,gx,gy,gz` | ein Block je Sample des Satzes. `t_us` ist die Zeit seit dem Start des Boards |
 | `#D,connect`, `#D,disconnect`, `#D,mtu,<n>` | Verbindung und ausgehandelte MTU |
@@ -88,7 +88,7 @@ Die Polarität (low-aktiv) stammt aus dem Board-Paket und ist nicht am Board gep
 
 Kommandos, damit `analysis/scripts/usb_record.py` unverändert läuft:
 
-- `S416` startet einen eigenen Satz mit `set_id` 0, wenn gerade keiner läuft (IDLE oder PAUSE). Aus PAUSE verwirft das den Puffer des gestoppten Satzes, wie jedes START_SET. Läuft schon ein Satz, kommt nur die Zeile `#I` und die Aufnahme hängt sich an.
+- `S416` startet einen eigenen Satz mit `set_id` 0, wenn gerade keiner läuft (IDLE oder PAUSE). Aus PAUSE verwirft das den Puffer des gestoppten Satzes, wie jedes START_SET. Holt eine App gerade noch den Rest des gestoppten Satzes, kommt stattdessen `#E,busy` und kein Satz beginnt. Läuft schon ein Satz, kommt nur die Zeile `#I` und die Aufnahme hängt sich an.
 - `X` stoppt einen über USB gestarteten Satz. Der Sensor bleibt in PAUSE, damit eine verbundene App den Rest samt LAST noch bekommt. Einen Satz der App lässt `X` laufen. In beiden Fällen schweigen die `#B`-Zeilen danach bis zum nächsten `S` oder Satzbeginn. An dieser Ruhe erkennt `usb_record.py` das Ende.
 - Steuert die App einen Satz (START_SET, STOP_SET oder END_SESSION angenommen), gehört er nicht mehr der USB-Aufnahme. Ein späteres `X` stoppt ihn nicht.
 - Solange ein über USB gestarteter Satz läuft, bekommt die App auf START_SET Status 3. Sie kann mit STREAM_START mithören.
@@ -134,5 +134,7 @@ Weitere Proben: Verbindung während des Satzes trennen (Handy weglegen, Bluetoot
 - **Sendewarteschlange für drei Notifications.** Mehr richtet das Board-Paket mit `BANDWIDTH_MAX` nicht ein. Bei MTU 247 reicht das rechnerisch gut. Bei kleiner MTU (unter rund 70) ist offen, ob die Funkstrecke 428 Samples pro Sekunde schafft. Der Ringpuffer fängt Rückstand auf, was überläuft, wird mit GAP gemeldet.
 - **Antworten ohne eingeschaltete Notification.** Schreibt die Gegenseite ein Kommando, ohne die Notification von Control einzuschalten, versucht der Sensor die Antwort 20 ms lang und verwirft sie dann. Dasselbe gilt für den Status.
 - **Der Status für Read** wird bei jeder Änderung und im Satz einmal pro Sekunde erneuert, dazu bei jedem Verbinden. `idx_head` kann beim Lesen also bis 1 s alt sein.
+- **Zähler am Satzende.** Zwischen STOP_SET und der Zeile `#D,stop` fragt die Schleife die IMU noch ein- bis zweimal ab. Was dabei verloren geht oder zurückgehalten wird, zählt noch zum beendeten Satz. Das sind höchstens einzelne Zähler.
+- **Ende der PAUSE nach 10 min.** Geht der Sensor nach 10 min von PAUSE nach IDLE (Protokoll Kap. 5), verfällt ein LAST, das noch nicht gesendet ist. Die App erfährt das Satzende dann nur über den Status.
 - **Kein Speichern über einen Neustart.** Die Uhrzeit aus SET_TIME und der Satz gehen beim Neustart verloren. Nur der Zähler der Neustarts liegt im Flash.
 - Lesarten des Protokolls, wo es Lücken hat: `docs/02_software/status-bauagent.md`.
