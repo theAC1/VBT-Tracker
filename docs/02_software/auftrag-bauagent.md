@@ -62,6 +62,7 @@ Muss:
 - Ringpuffer mit Nachliefern ab `ab_index` (STREAM_START) nach Protokoll. Verlorene Samples werden mit GAP gemeldet, nie verschwiegen.
 - Zeitbasis über RTC2 wie im USB-Logger. `micros()` hat in diesem Paket rund 1 ms Raster und ist ungeeignet.
 - Erste Aktion in `setup()`: `VBAT_ENABLE` als Ausgang auf LOW (Regel des Hardware-Agenten).
+- `device_id` im Info-Paket aus der eindeutigen Kennung des Chips (FICR DEVICEID), dieselbe Kennung in der Zeile `#H` der USB-Ausgabe.
 - Solange USB angeschlossen ist, läuft die Ausgabe im Logger-Textformat parallel weiter. So lässt sich derselbe Satz über Funk und über Kabel vergleichen.
 
 Bekannte Tatsachen vom echten Board, die einzuhalten sind:
@@ -84,7 +85,7 @@ Muss:
 - Live-Anzeige der Rohdaten: Beschleunigung und Drehrate je drei Achsen, dazu Betrag der Beschleunigung. Anzeige darf ausdünnen, gespeichert wird jedes Sample.
 - Verbindungsgüte sichtbar: Samples pro Sekunde, gemeldete Lücken, nachgelieferte Pakete, Anschlag.
 - Nach Verbindungsabbruch wieder verbinden und ab dem letzten erhaltenen `sample_index` nachfordern, wie im Protokoll beschrieben.
-- Export als Datei im Logger-Textformat (`#M`, `#I`, `#B`, Datenzeilen), damit `analysis/scripts/usb_check.py` und `usb_hub.py --datei` unverändert laufen. Zeitstempel aus den Paketen, nicht aus der Uhr des Handys. Felder für Name und Notiz der Aufnahme.
+- Export als Datei im Logger-Textformat (`#M`, `#I`, `#B`, Datenzeilen), damit `analysis/scripts/usb_check.py` und `usb_hub.py --datei` unverändert laufen. Zeitstempel aus den Paketen, nicht aus der Uhr des Handys. Felder für Name und Notiz der Aufnahme. Die `device_id` aus dem Info-Paket steht als `#M,device_id,<wert>` in jeder Datei: Kalibrierung und Abtastrate gelten pro Board, die Auswertung muss Aufnahmen dem richtigen Board zuordnen können.
 - Schein-Sensor: ein in der App eingebautes Gerät, das dasselbe Protokoll spricht und Daten erzeugt (ruhig, bewegt, mit Lücke, mit Abbruch). Damit ist alles ohne Hardware testbar. Klar als Simulation gekennzeichnet.
 - Tests mit `vitest`: Dekodierer gegen die Vektoren aus AP1, Wiederaufnahme nach Abbruch gegen den Schein-Sensor, Export gegen ein Beispiel, das `logio.py` liest.
 
