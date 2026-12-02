@@ -47,12 +47,14 @@
 #define HW_REV 0                        // der Hardware-Agent hat noch keine Nummer vergeben
 
 #define ODR_HZ 416                      // Nennrate. Gemessen am Board: rund 428 Hz.
-#define ACC_G_PER_LSB 0.000488f         // +-16 g
-#define GYRO_DPS_PER_LSB 0.070f         // +-2000 dps
+#define ACC_RANGE_G 16
+#define GYRO_RANGE_DPS 2000
+// Empfindlichkeit fuer diese Bereiche (schnittstellen.md H2). Ins Info-Paket geht der Wert
+// aus hal_imu_get_scale, diese Zeile muss dazu passen.
 #define USB_INFO_LINE "#I,0,LSM6DS3TR-C onboard Chip-Achsen,416,0.000488,0.070000\n"
 #define IMU_WHO_AM_I 0x6A
 
-#define KV_BOOT "boot"
+#define KV_BOOT_COUNT 0x0001            // Schluessel fuer hal_kv, Annahme: H5 legt keine fest
 #define USB_SET_ID 0                    // set_id eines ueber USB gestarteten Satzes
 
 // Verbindungsparameter, die der Sensor anfragt (Protokoll Kap. 3)
@@ -316,18 +318,22 @@ static void usb_set_end(void) {
   if (!usb_set_open) return;            // der Satz hatte noch kein Sample
   usb_set_open = false;
   usb_printf("#D,stop,samples=%lu,lost=%lu,held=%lu,i2c_errors=%lu,usb_dropped=%lu\n",
-             (unsigned long)samples_in_set, (unsigned long)(hal_imu_lost() - set_lost0),
+             (unsigned long)samples_in_set, (unsigned long)(hal_imu_dropped() - set_lost0),
              (unsigned long)(hal_imu_held() - set_held0),
              (unsigned long)(hal_imu_bus_errors() - set_bus_errors0),
              (unsigned long)(usb_dropped - set_usb_dropped0));
 }
 
 // ---------- IMU ----------
-static void on_imu_block(const hal_imu_sample_t *samples, uint16_t count, uint32_t seq_first,
-                         uint64_t t_us_last) {
-  for (uint16_t i = 0; i < count; i++) {
-    const int16_t v[6] = {samples[i].ax, samples[i].ay, samples[i].az,
-                          samples[i].gx, samples[i].gy, samples[i].gz};
+// Block-Callback der HAL (schnittstellen.md H4). Den Sprung von seq nach einem Verlust
+// wertet vbt_core aus, den Anschlag prueft es selbst: Die Bits in block->flags braucht es nicht.
+static void on_imu_block(const hal_imu_block_t *block) {
+  const uint8_t count = block->count;
+  const uint32_t seq_first = block->seq;
+  const uint64_t t_us_last = block->t_us;
+  for (uint8_t i = 0; i < count; i++) {
+    const int16_t v[6] = {block->s[i].ax, block->s[i].ay, block->s[i].az,
+                          block->s[i].gx, block->s[i].gy, block->s[i].gz};
     // Nur das letzte Sample eines Blocks hat eine gemessene Zeit. Die davor bekommen fuer
     // die USB-Ausgabe eine gerechnete im Nennabstand, in ein Raw-Paket kommt sie nicht.
     const bool measured = (i == count - 1);
@@ -338,7 +344,7 @@ static void on_imu_block(const hal_imu_sample_t *samples, uint16_t count, uint32
       usb_set_end();                    // STOP_SET und START_SET im selben Durchlauf von loop()
       usb_set_open = true;
       samples_in_set = 0;
-      set_lost0 = hal_imu_lost();
+      set_lost0 = hal_imu_dropped();
       set_held0 = hal_imu_held();
       set_bus_errors0 = hal_imu_bus_errors();
       set_usb_dropped0 = usb_dropped;
@@ -359,7 +365,7 @@ static void on_imu_block(const hal_imu_sample_t *samples, uint16_t count, uint32
 static void manage_imu(void) {
   const bool want = core.imu_wanted();
   if (want && !imu_on) {
-    if (hal_imu_start(ODR_HZ, on_imu_block)) {
+    if (hal_imu_start(ODR_HZ, ACC_RANGE_G, GYRO_RANGE_DPS, on_imu_block) == 0) {
       imu_on = true;
       core.on_imu_started(hal_time_us());
       usb_info_pending = true;
@@ -572,7 +578,7 @@ void setup() {
   led(LED_BLUE, false);
 
   Serial.begin(115200);
-  hal_init();
+  const bool imu_found = (hal_init() == 0);   // -1: WHO_AM_I ist nicht 0x6A
   who = hal_imu_who_am_i();
 
   // MTU bis 247 und eine laengere Sendewarteschlange. Muss vor begin() stehen,
@@ -583,9 +589,9 @@ void setup() {
 
   // Neustarts zaehlen (Protokoll Kap. 5.2). Der Flash ist erst nach Bluefruit.begin() bereit.
   uint16_t boots = 0;
-  hal_kv_get_u16(KV_BOOT, &boots);
+  if (hal_kv_read(KV_BOOT_COUNT, &boots, sizeof(boots)) != 0) boots = 0;
   boots++;
-  hal_kv_set_u16(KV_BOOT, boots);
+  hal_kv_write(KV_BOOT_COUNT, &boots, sizeof(boots));
 
   VbtCoreConfig cfg;
   cfg.fw_major = FW_MAJOR;
@@ -593,15 +599,14 @@ void setup() {
   cfg.fw_patch = FW_PATCH;
   cfg.hw_rev = HW_REV;
   cfg.odr_hz = ODR_HZ;
-  cfg.acc_g_per_lsb = ACC_G_PER_LSB;
-  cfg.gyro_dps_per_lsb = GYRO_DPS_PER_LSB;
-  device_id = hal_device_id();
+  hal_imu_get_scale(&cfg.acc_g_per_lsb, &cfg.gyro_dps_per_lsb);
+  device_id = (uint32_t)hal_device_id();   // Info-Paket und #H tragen die unteren 32 Bit
   cfg.device_id = device_id;
   cfg.boot_count = boots;
   cfg.settle_us = VBT_SETTLE_US;
   cfg.pause_timeout_us = VBT_PAUSE_TIMEOUT_US;
   core.begin(cfg);
-  if (who != IMU_WHO_AM_I) core.set_error(VBT_ERR_IMU_MISSING);
+  if (!imu_found) core.set_error(VBT_ERR_IMU_MISSING);
 
   char name[12];
   snprintf(name, sizeof(name), "VBT-%04X", (unsigned)(cfg.device_id & 0xFFFF));   // V11

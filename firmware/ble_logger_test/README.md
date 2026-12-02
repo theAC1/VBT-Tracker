@@ -9,7 +9,7 @@ Wegwerf-Sketch für das Seeed XIAO nRF52840 Sense nach `docs/02_software/auftrag
 | Paketbau, Zustände, Kommandos, Ringpuffer, Nachliefern, Lücken, Warteschlange der Anfragen | **automatisch getestet** auf dem Rechner: dieselben C++-Dateien wie auf dem Board, gegen die Vektoren und den Codec aus AP1 (`tests/`, zusammen 497 Tests) |
 | Erkennung verlorener Samples beim Polling | **automatisch getestet** gegen ein simuliertes Board. Die Laufzeiten im Modell sind Annahmen, siehe unten |
 | Vergleichswerkzeug `tools/compare_logs.py` | **automatisch getestet** mit erzeugten Dateien |
-| Sketch, Bluetooth-Teil, USB-Kommandos, HAL für das Board | **nur übersetzt** mit `arduino-cli` 1.6.0 und dem Paket Seeeduino:nrf52 1.1.13, ohne Warnungen im eigenen Code (`--warnings all`). 129332 Byte Flash (15 %), 87328 Byte RAM (36 %). Der Bluetooth-Teil wurde dreimal gegen den Quelltext von Bluefruit und SoftDevice gegengelesen, das ersetzt keinen Lauf am Board |
+| Sketch, Bluetooth-Teil, USB-Kommandos, HAL für das Board | **nur übersetzt** mit `arduino-cli` 1.6.0 und dem Paket Seeeduino:nrf52 1.1.13, ohne Warnungen im eigenen Code (`--warnings all`). 129716 Byte Flash (15 %), 87736 Byte RAM (36 %). Der Bluetooth-Teil wurde dreimal gegen den Quelltext von Bluefruit und SoftDevice gegengelesen, das ersetzt keinen Lauf am Board |
 | Alles am Board: Funk, MTU, Verbindungsparameter, LEDs, USB-Ausgabe, Flash-Zähler, Zeitverhalten | **lief nie auf Hardware.** Der Bau-Agent hat kein Board |
 | Abfolge der Befehle unten | nicht ausgeführt, ausser Übersetzen und Tests unter Windows |
 
@@ -21,13 +21,28 @@ Wegwerf-Sketch für das Seeed XIAO nRF52840 Sense nach `docs/02_software/auftrag
 | `vbt_core.h/.cpp` | Zustände, Kommandos, Ringpuffer, Raw-Pakete aus dem Puffer, Fälligkeit des Status | nein |
 | `vbt_cadence.h/.cpp` | erkennt beim Polling verlorene Samples an der Zeit | nein |
 | `vbt_reqq.h/.cpp` | Warteschlange der Anfragen zwischen Bluetooth und `loop()` | nein |
-| `hal.h` | Naht zur Hardware: `hal_imu_start`, `hal_imu_poll`, `hal_time_us` usw. | nein |
+| `hal.h` | Naht zur Hardware mit den Namen aus `docs/shared/schnittstellen.md` (H4, H5): `hal_init`, `hal_imu_start`, `hal_time_us` usw. | nein |
 | `hal_xiao_test.cpp` | Test-Umsetzung der Naht: IMU über I2C wie im USB-Logger, Zeit über RTC2 | ja |
 | `ble_logger_test.ino` | Bluetooth (Bluefruit), USB-Ausgabe, LEDs, Ablauf in `loop()` | ja |
 | `tests/` | Prüfprogramm `vbt_host.cpp` und pytest | nein |
 | `tools/compare_logs.py` | vergleicht eine USB-Aufnahme mit dem Export der Web-App | nein |
 
-Die Namen in `hal.h` sind **geraten**. Der Auftrag verweist auf `docs/shared/schnittstellen.md`, die Datei liegt nicht im Repository. Bekannt waren nur `hal_imu_start` und `hal_time_us`. Sobald die Datei da ist, wird `hal.h` angepasst.
+### Die Naht zur HAL
+
+`hal.h` folgt `docs/shared/schnittstellen.md`, Teil Hardware v0.1: Sample und Block wie in H4, Funktionen wie in H5. Die echte HAL des Hardware-Agenten soll `hal_xiao_test.cpp` ersetzen können, ohne dass der Sketch sich ändert. Ganz geht das noch nicht:
+
+| Punkt | Stand in der Test-Firmware |
+|---|---|
+| `hal_init`, `hal_imu_start`, `hal_imu_stop`, `hal_imu_get_scale`, `hal_imu_dropped`, `hal_time_us`, `hal_usb_present`, `hal_kv_read`, `hal_kv_write` | Namen und Signaturen aus H5 |
+| Block-Callback | H5 nennt den Typ `hal_imu_block_cb_t`, aber nicht seine Signatur. Annahme: `void (*)(const hal_imu_block_t *)` |
+| Bits in `flags` des Blocks | H4 nennt die Bits, keine Namen. Annahme: `HAL_IMU_FLAG_LOST` (Bit 0), `HAL_IMU_FLAG_SAT` (Bit 1). Die Test-HAL setzt Bit 1 nie, den Anschlag prüft `vbt_core` selbst an jedem Sample |
+| Schlüssel für `hal_kv` | H5 legt keine fest. Annahme: 0x0001 für `boot_count`, als uint16 |
+| `hal_device_id` | steht noch nicht in H5, nur als Vorschlag in `docs/01_hardware/firmware-hal.md` Kap. 5 (64 Bit aus FICR DEVICEID). So umgesetzt, ins Info-Paket gehen die unteren 32 Bit |
+| `hal_reboot` | ebenfalls nur Vorschlag, der Typ von `mode` ist nicht festgelegt. Nicht umgesetzt, REBOOT ruft im Sketch den Systemreset direkt |
+| `hal_imu_poll`, `hal_imu_who_am_i`, `hal_imu_held`, `hal_imu_bus_errors` | gibt es nur in der Test-HAL. Mit der echten HAL (Sensor-FIFO, eigener Task) fallen sie weg, der Sketch muss dann an diesen Stellen angepasst werden |
+| `hal_batt_mv`, `hal_batt_charging`, `hal_temp_c`, `hal_led_set`, `hal_button_set_cb`, `hal_may_sleep`, `hal_wake_reason` | aus H5, hier nicht umgesetzt. Akku und Laden überlässt der Auftrag der HAL, die LEDs schaltet der Sketch direkt, einen Taster hat das blosse Board nicht |
+| Achsen | H4 verlangt Gehäuse-Achsen. Die Zuordnung in H3 ist noch offen, die Test-HAL liefert Chip-Achsen |
+| Reihenfolge beim Start | `hal_init` folgt `firmware-hal.md` Kap. 1, Schritte 1 bis 4: P0.14 LOW, P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz und WHO_AM_I, RTC2. Der Sketch setzt P0.14 zusätzlich als erste Anweisung in `setup()` |
 
 Die Logik läuft ganz in `loop()`. Die Bluetooth-Callbacks legen nur Bytes und Zahlen ab, jeweils in einem kurzen kritischen Abschnitt, weil sie `loop()` an jeder Stelle unterbrechen können. Notifications gehen direkt über den SoftDevice-Aufruf `sd_ble_gatts_hvx`, weil `BLECharacteristic::notify` bei voller Warteschlange bis 100 ms wartet und in dieser Zeit Samples verloren gingen. Die MTU liest der Sketch aus den Ereignissen des SoftDevice mit und nicht aus dem Verbindungsobjekt von Bluefruit, das beim Abbruch ohne Vorwarnung gelöscht wird.
 
@@ -127,7 +142,7 @@ Weitere Proben: Verbindung während des Satzes trennen (Handy weglegen, Bluetoot
   - Im simulierten Board: keine erfundene Lücke bei Abfragen alle 0,1 bis 0,6 ms und einer echten Rate bis 10 % neben der Nennrate. Nach Aussetzern von 1 ms bis 1 s waren in 60 Läufen mit rund 23000 Lücken 6 um genau 1 falsch gezählt, der Index lief nie mehr als 1 neben dem wahren Zähler.
   - Wird die Abfrage zwischen dem Lesen des Sensors und dem Zeitstempel länger als rund 1,2 ms unterbrochen, entstehen einzelne erfundene Verluste (im Modell bis 5 in 60 s).
   - Fragt die Schleife seltener ab, als die IMU liefert, ist die Zählung unbrauchbar. Erkennbar an `held` in der Zeile `#D,stop`: die Zahl der Samples, die nach einer Pause gelesen wurden. Normal ist ein kleiner Bruchteil von `samples`. Ist es ein grosser Teil, stimmen `lost` und die Lücken nicht.
-- **Chip-Achsen statt Gehäuse-Achsen.** Das Protokoll (Kap. 4.4) verlangt Gehäuse-Achsen nach der Tabelle der HAL. Diese Tabelle fehlt, `hw_rev` ist 0. Die Rohwerte sind dieselben wie beim USB-Logger.
+- **Chip-Achsen statt Gehäuse-Achsen.** Das Protokoll (Kap. 4.4) verlangt Gehäuse-Achsen nach der Tabelle der HAL. Die Zuordnung ist in `schnittstellen.md` H3 noch offen und wird erst am Board ausgemessen, darum bleibt `hw_rev` 0 (H1 nennt für den Prototyp sonst 1). Die Rohwerte sind dieselben wie beim USB-Logger.
 - **Zeitstempel beim Auslesen**, nicht beim Messen, im Raster von 30,5 us (RTC2). Die Nennrate im Info-Paket ist 416 Hz, die Zeitstempel folgen der echten Rate.
 - **Kein Akkubetrieb.** P0.14 wird als erste Aktion in `setup()` auf LOW gesetzt. Kein Battery Service, kein Laden, kein Schlafen.
 - **Nicht koppeln.** Das Protokoll kennt in Phase 1 kein Pairing. Bluefruit nimmt eine Kopplung trotzdem an, wenn man sie in den Bluetooth-Einstellungen des Betriebssystems auslöst, und schreibt dann Schlüssel in den Flash. Das hält den Prozessor rund 85 ms an (Angabe aus dem Quelltext, nicht gemessen), in einem Satz gingen dabei Samples verloren. Die Web-App löst keine Kopplung aus.
