@@ -1,6 +1,6 @@
 # Status Bau-Agent
 
-Stand 02.12.2026, nach Sitzung 2. Grundlage: `docs/02_software/auftrag-bauagent.md`.
+Stand 02.12.2026, nach Sitzung 3. Grundlage: `docs/02_software/auftrag-bauagent.md`. Repository seit 02.12.2026: https://github.com/theAC1/VBT-Tracker.
 
 ## Erledigt
 
@@ -95,10 +95,24 @@ Der Auftrag auf `main` wurde während der Arbeit ergänzt (Commits `2730e3b`, `7
 - `device_id` im Info-Paket kommt aus FICR DEVICEID (untere 32 Bit), dieselbe Kennung steht jetzt in der Zeile `#H` der USB-Ausgabe. Der Export der App schreibt sie als `#M,device_id,0x...`, ein Test prüft das.
 - Reihenfolge beim Start: P0.14 LOW, IMU-Speisung P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz, RTC2. Ich habe nur die Reihenfolge aus dem Auftrag umgesetzt. `docs/01_hardware/firmware-hal.md` liegt nicht im Repo, die Tabelle selbst habe ich nicht gelesen.
 
+### GitHub Pages für die Web-App (Sitzung 3)
+
+Juan hat am 02.12.2026 zugestimmt. Die App liegt unter https://theac1.github.io/VBT-Tracker/ und wird aus `main` gebaut.
+
+- `.github/workflows/pages.yml`: `npm ci`, `npm test`, `npm run build`, dann Auslieferung von `web/dist`. Läuft bei Änderungen unter `web/`, an `protocol/testvectors/` und von Hand. In einem Pull Request laufen nur Tests und Bau.
+- Die Datei liegt ausserhalb des Arbeitsbereichs aus dem Auftrag (Kap. 3). GitHub liest Workflows nur aus `.github/workflows/`, anders geht es nicht. Sonst ist nichts ausserhalb des Arbeitsbereichs angefasst.
+- Einstellung am Repository: Pages eingeschaltet, Quelle "GitHub Actions". Keine Kosten, das Repository ist öffentlich. Rückgängig: Settings, Pages, "Unpublish site", und die Workflow-Datei löschen.
+- Der Test des Exports gegen `logio.py` läuft im Workflow nicht mit (kein Python mit numpy eingerichtet).
+
+| Aussage | Stand |
+|---|---|
+| Tests und Bau im Workflow | im Pull Request gelaufen, Ergebnis steht dort |
+| Auslieferung, Adresse antwortet, die Seite lädt ihre Dateien | beim Schreiben offen: Ausgeliefert wird erst von `main` aus. Das Ergebnis steht im Pull Request und im nächsten Stand dieser Datei |
+| Web Bluetooth von dieser Adresse aus, Chrome auf Android und Windows | **lief nie auf Hardware** |
+
 ## Offen
 
-- Abnahme am Board durch Juan: AP2 nach `firmware/ble_logger_test/README.md`, AP3 nach `web/README.md`.
-- GitHub Pages ist nicht eingeschaltet. Die Web-App läuft lokal (`npm run dev`, `localhost` gilt für Web Bluetooth als sicher).
+- Abnahme am Board durch Juan: AP2 nach `firmware/ble_logger_test/README.md`, AP3 nach `web/README.md`. Juan hat am 02.12.2026 gemeldet, dass er damit beginnt.
 - Die Kann-Punkte aus AP3 (geführte Abläufe) sind nicht gebaut.
 
 ## Blockiert
@@ -115,8 +129,8 @@ Der Auftrag auf `main` wurde während der Arbeit ergänzt (Commits `2730e3b`, `7
 ## Offen bei Juan
 
 - Testgeräte, entschieden am 02.12.2026: vorerst Android und Windows-Laptop, kein iPhone. Dafür ist gebaut (Chrome auf Android, Chrome oder Edge auf Windows).
-- GitHub Pages für die Web-App einschalten, ja oder nein?
-- Lizenz für das Repository.
+- GitHub Pages, entschieden am 02.12.2026: ja. Eingeschaltet, siehe oben.
+- Lizenz, entschieden am 02.12.2026: vorerst keine offene Lizenz. Das Repository ist öffentlich lesbar, ohne Lizenz darf es niemand weiterverwenden. Eine Lizenzdatei gibt es darum nicht.
 
 ## Widersprüche zwischen Auftrag und Protokoll
 
@@ -202,10 +216,11 @@ Im Repository liegt kein fremder Code, auch nichts vom Original (gpath). Verwend
 | Board-Paket "Seeed nRF52 Boards" 1.1.13 mit Bluefruit, TinyUSB, LittleFS, FreeRTOS | wird beim Übersetzen des Sketches eingebunden | Kern LGPL-2.1, Bluefruit, TinyUSB und FreeRTOS MIT, LittleFS BSD-3-Clause |
 | SoftDevice S140 von Nordic | Bluetooth-Stack, liegt als Binärdatei im Board-Paket | Lizenz von Nordic, nur für Nordic-Chips |
 | vite 8.4.1, vitest 4.1.12, @types/web-bluetooth 0.0.22 | Bau und Test der Web-App, nur zur Entwicklung | MIT |
+| GitHub Actions: `actions/checkout`, `actions/setup-node`, `actions/upload-pages-artifact`, `actions/deploy-pages` | bauen und liefern die Web-App auf GitHub Pages aus, laufen bei GitHub | MIT |
 | typescript 7.0.2 | Bau der Web-App, nur zur Entwicklung | Apache-2.0 |
 
 Die gebaute Web-App enthält nur eigenen Code. Die Lizenzen des Board-Pakets habe ich aus den Dateien im Paket gelesen, nicht rechtlich geprüft. Wer die fertige Firmware weitergibt, gibt Teile des Board-Pakets und den SoftDevice mit weiter.
 
 ## Werkzeuge auf dem Rechner des Bau-Agenten
 
-Nur lokal unter `.tools/` und `.venv/`, nicht im Repository: arduino-cli 1.6.0, das Board-Paket, zig 0.13.0 als C++-Compiler für die Tests, Python 3.14 mit pytest und numpy (für `logio.py` im Test des Exports), Node mit den Paketen der Web-App. Keine Kosten, keine Konten, keine Einstellung am Repository geändert.
+Nur lokal unter `.tools/` und `.venv/`, nicht im Repository: arduino-cli 1.6.0, das Board-Paket, zig 0.13.0 als C++-Compiler für die Tests, Python 3.14 mit pytest und numpy (für `logio.py` im Test des Exports), Node mit den Paketen der Web-App. Keine Kosten, keine Konten. Einstellung am Repository: nur GitHub Pages, mit Zustimmung von Juan (Sitzung 3).

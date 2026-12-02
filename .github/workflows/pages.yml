@@ -1,0 +1,66 @@
+# Baut die Web-App (web/) und stellt sie auf GitHub Pages bereit.
+# Einschalten von Pages: Entscheid Juan, 02.12.2026. Web Bluetooth verlangt HTTPS,
+# darum braucht das Telefon eine solche Adresse.
+#
+# Laeuft bei jeder Aenderung an der App oder an den Testvektoren auf main und von Hand
+# (Actions, "Web-App auf GitHub Pages", "Run workflow"). Schlagen die Tests oder der Bau
+# fehl, bleibt die bisherige Fassung online. In einem Pull Request laufen nur Tests und
+# Bau, ausgeliefert wird nichts.
+name: Web-App auf GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'protocol/testvectors/**'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'protocol/testvectors/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # Der Test des Exports gegen analysis/vbt/logio.py wird hier uebersprungen (kein VBT_PYTHON).
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: web/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
