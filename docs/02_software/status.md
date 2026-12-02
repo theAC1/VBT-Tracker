@@ -1,5 +1,40 @@
 # Status Software-Agent
 
+## Sitzung 02.12.2026 (erste echte Aufnahme über USB)
+
+### Erledigt
+- Test-Logger läuft auf dem Board (Juan, Omarchy). Übersetzen, Flashen, Aufzeichnen und Auswerten funktionieren. Anleitung auf Arch angepasst (pacman, uucp, venv).
+- **Sense-Variante bestätigt:** WHO_AM_I = 0x6A an `Wire1`.
+- Erste Aufnahme `20261202T132027Z_ruhe.log`, 59.7 s, 25564 Samples, Nennrate 416 Hz. Messwerte dieser einen Aufnahme, ein Board, rund 25 Grad:
+
+| Grösse | Messung | Einordnung |
+|---|---|---|
+| Echte Abtastrate | rund 428 Hz, also etwa +2.9 % (25563 Abstände in 59.7 s, Dauer auf 0.1 s gerundet) | Board-Uhr und Laptop-Uhr stimmen auf etwa 0.2 % überein, die Abweichung liegt also am Sensor. Ohne Zeitstempel wäre die Geschwindigkeit um denselben Betrag falsch. |
+| Lücken | 0, grösster Abstand 2.4 ms | Polling über USB reicht bei 416 Hz für diesen Test |
+| Streuung der Abstände | 67 µs | Polling plus 30.5 µs Raster |
+| Betrag der Schwerkraft | 1.0218 g | unkalibriert, +2.2 %. Passt zur Offset-Angabe ±40 mg aus H2, Ursache (Offset oder Skala) erst mit der Lagen-Aufnahme trennbar |
+| Rauschen Beschleunigung | 1.32, 1.39, 1.58 mg | Simulation rechnet mit rund 1.9 mg (130 µg/√Hz, Bandbreite ODR/2 angenommen). Gleiche Grössenordnung, Simulation eher pessimistisch |
+| Kreisel-Offset | -0.77, -2.25, +0.13 dps | innerhalb ±3 dps aus H2. Offset aus der Ruhe vor jedem Satz ist nötig, die Pipeline macht das |
+| Rauschen Kreisel | 0.137, 0.052, 0.058 dps | Y und Z wie Simulation (rund 0.07). X 2.4 mal höher, Ursache offen (Bewegung am Kabel oder Achse). 1 LSB = 0.07 dps, das Rauschen liegt also bei 1 LSB |
+
+- Fehler im eigenen Werkzeug gefunden und behoben: `usb_check.py` rechnete die Rate aus dem Median der Abstände und zeigte 420.17 Hz. Der Median springt wegen des 30.5-µs-Rasters in Stufen von gut 1 %. Neu: Samples durch Dauer. Test dazu ergänzt, 17 Tests grün.
+
+### Offen
+- Das Board lag nicht flach (Neigung rund 34 Grad) und wurde bewegt (5 Ruhephasen, längste 34.9 s). Die Ruhewerte stammen aus der längsten Phase.
+- Die Rohdatei liegt nur auf Juans Laptop. Für Spektrum, Allan-Auswertung und die X-Achse des Kreisels brauche ich sie im Repo.
+- ODR-Toleranz des LSM6DS3TR-C nicht am Datenblatt belegt. ST nennt für verwandte Chips Abweichungen im Prozentbereich (Forenantworten von ST zu LSM6DSO und IIS3DWB).
+- Messbereich des Kreisels: Bei ±2000 dps liegt das Rauschen bei 1 LSB. Ob ein kleinerer Bereich die Lage verbessert, mit Daten aus echten Sätzen prüfen.
+- LED-Verhalten am Board von Juan noch nicht bestätigt.
+- Aufnahmen 2 (sechs Lagen) und 3 (bekannter Hub) fehlen.
+
+### Blockiert
+- Nichts.
+
+### Nächster Schritt
+1. Aufnahme wiederholen: Board flach und unberührt, 60 s. Dann Aufnahme 2 und 3.
+2. Rohdateien ins Repo, Simulator-Parameter an die Messung anpassen (Rate, Rauschen, Offsets).
+3. Mehrlagen-Kalibrierung aus Aufnahme 2 bauen.
+
 ## Sitzung 02.12.2026 (erster Test über USB-C vorbereitet)
 
 ### Erledigt

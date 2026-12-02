@@ -159,8 +159,10 @@ def read(path) -> Log:
 def timing(t_us, odr_hz):
     """Echte Abtastrate und Luecken aus den Zeitstempeln.
 
-    Rate aus dem Median der Abstaende (robust gegen Luecken). Eine Luecke ist ein
-    Abstand ueber 1.5 Nenn-Abstaenden, verlorene Samples werden daraus geschaetzt.
+    Rate = Anzahl Abstaende (plus geschaetzt verlorene) durch die Dauer. Der Median der
+    Abstaende taugt dafuer nicht: Die Zeitstempel liegen auf einem Raster (30.5 us beim
+    Test-Logger), der Median springt deshalb in Stufen von gut 1 %. Er dient nur dazu,
+    Luecken zu erkennen (Abstand ueber 1.5 Median-Abstaenden).
     """
     t = np.asarray(t_us, float) * 1e-6
     if len(t) < 3:
@@ -169,16 +171,17 @@ def timing(t_us, odr_hz):
     med = float(np.median(d))
     gap = d > 1.5 * med
     lost = int(np.sum(np.round(d[gap] / med) - 1))
+    fs = (len(t) - 1 + lost) / float(t[-1] - t[0])
     return {
         "n": len(t),
         "dur": float(t[-1] - t[0]),
-        "fs": 1.0 / med,
-        "fs_mean": (len(t) - 1 + lost) / float(t[-1] - t[0]),
+        "fs": fs,
+        "fs_median": 1.0 / med,
         "gaps": int(gap.sum()),
         "lost": lost,
         "max_gap_ms": float(d.max() * 1e3),
         "jitter_us": float(np.std(d[~gap]) * 1e6),
-        "odr_dev_pct": (1.0 / med / odr_hz - 1.0) * 100.0 if odr_hz else float("nan"),
+        "odr_dev_pct": (fs / odr_hz - 1.0) * 100.0 if odr_hz else float("nan"),
     }
 
 

@@ -14,22 +14,28 @@ from sim_eval import make_set                   # noqa: E402
 FS = 416.0
 
 
-def synth_log(acc_raw, gyro_raw, fs=FS, drop=(), block=1, t0=1_000_000, odr_err=0.0):
+def synth_log(acc_raw, gyro_raw, fs=FS, drop=(), block=1, t0=1_000_000, odr_err=0.0, tick_us=0.0):
     """Baut Logger-Text aus Rohwerten. drop: Indizes, die fehlen (wie beim Polling)."""
     lines = ["#M,name,simuliert", "#H,vbt-usb-test,1,who_am_i=0x6A,IMU ok (LSM6DS3TR-C)",
              f"#I,0,SIM,{fs:g},0.000488,0.070000"]
     dt_us = 1e6 / (fs * (1.0 + odr_err))
+
+    def stamp(k):
+        t = t0 + k * dt_us
+        if tick_us:
+            t = np.floor(t / tick_us) * tick_us            # Zeitraster wie RTC2 am Board
+        return int(t)
     keep = [k for k in range(len(acc_raw)) if k not in set(drop)]
     seq = 0
     for b in range(0, len(keep), block):
         idx = keep[b:b + block]
-        lines.append(f"#B,0,{seq},{int(round(t0 + idx[-1] * dt_us))},{len(idx)},0")
+        lines.append(f"#B,0,{seq},{stamp(idx[-1])},{len(idx)},0")
         for k in idx:
             a, g = acc_raw[k], gyro_raw[k]
             lines.append(f"{a[0]},{a[1]},{a[2]},{g[0]},{g[1]},{g[2]}")
         seq += 1
         if b % 400 == 0:
-            lines.append(f"#T,0,{int(round(t0 + idx[-1] * dt_us))},512")
+            lines.append(f"#T,0,{stamp(idx[-1])},512")
     lines.append("#D,stop,seq=0,i2c_errors=0")
     return lines
 
@@ -69,6 +75,17 @@ def test_timing_finds_rate_and_gaps():
     tm = logio.timing(s.t_us, s.odr_hz)
     assert abs(tm["odr_dev_pct"] - 2.0) < 0.05
     assert tm["gaps"] == 2 and tm["lost"] == 4
+
+
+def test_rate_is_not_fooled_by_timestamp_raster():
+    """Fall aus der ersten echten Aufnahme (02.12.2026): Sensor laeuft rund 2.9 % schneller
+    als die Nennrate, Zeitstempel im 30.5-us-Raster. Der Median der Abstaende lag daneben."""
+    r = sim_set()
+    s = logio.parse(synth_log(r.acc_raw, r.gyro_raw, odr_err=0.0293, tick_us=1e6 / 32768)).streams[0]
+    tm = logio.timing(s.t_us, s.odr_hz)
+    assert abs(tm["odr_dev_pct"] - 2.93) < 0.05
+    assert abs(tm["fs_median"] / tm["fs"] - 1.0) > 0.005          # der Median waere falsch
+    assert tm["gaps"] == 0
 
 
 def test_broken_lines_are_skipped():

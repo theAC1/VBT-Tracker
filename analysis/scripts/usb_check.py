@@ -35,7 +35,7 @@ def report(path, want_reps=False, mode="vertical"):
             continue
         tm = logio.timing(s.t_us, s.odr_hz)
         out.append(f"  Dauer {tm['dur']:.1f} s")
-        out.append(f"  Abtastrate (Median) {tm['fs']:.2f} Hz, Abweichung von der Nennrate {tm['odr_dev_pct']:+.2f} %")
+        out.append(f"  Abtastrate {tm['fs']:.2f} Hz (Samples durch Dauer), Abweichung von der Nennrate {tm['odr_dev_pct']:+.2f} %")
         out.append(f"  Luecken {tm['gaps']}, geschaetzt verlorene Samples {tm['lost']}, groesster Abstand {tm['max_gap_ms']:.1f} ms")
         out.append(f"  Streuung der Abstaende ohne Luecken {tm['jitter_us']:.0f} us (Polling plus 30.5 us Zeitraster)")
         sat = int(np.sum(np.abs(s.data) >= 32767))
@@ -57,6 +57,8 @@ def report(path, want_reps=False, mode="vertical"):
             am = ar.mean(axis=0)
             out.append(f"  Ruhephasen: {len(rests)}, laengste {(b - a) / fs:.1f} s")
             out.append(f"    |a| = {np.linalg.norm(am) / G:.4f} g (Soll 1, Abweichung = Offset und Skalenfehler, unkalibriert)")
+            tilt = np.degrees(np.arccos(min(1.0, abs(am[2]) / np.linalg.norm(am))))
+            out.append(f"    Neigung der Chip-Z-Achse gegen die Senkrechte: {tilt:.1f} Grad")
             out.append("    a  Mittel [g]:        " + ", ".join(f"{v / G:+.4f}" for v in am))
             out.append("    a  Rauschen [mg]:     " + ", ".join(f"{v / G * 1e3:.2f}" for v in ar.std(axis=0)))
             out.append("    Kreisel Offset [dps]: " + ", ".join(f"{v:+.3f}" for v in gr.mean(axis=0)))
