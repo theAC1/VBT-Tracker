@@ -50,7 +50,9 @@
 #define ACC_RANGE_G 16
 #define GYRO_RANGE_DPS 2000
 // Empfindlichkeit fuer diese Bereiche (schnittstellen.md H2). Ins Info-Paket geht der Wert
-// aus hal_imu_get_scale, diese Zeile muss dazu passen.
+// aus hal_imu_get_scale, die Zeile #I muss dazu passen.
+#define ACC_G_PER_LSB 0.000488f
+#define GYRO_DPS_PER_LSB 0.070f
 #define USB_INFO_LINE "#I,0,LSM6DS3TR-C onboard Chip-Achsen,416,0.000488,0.070000\n"
 #define IMU_WHO_AM_I 0x6A
 
@@ -328,7 +330,9 @@ static void usb_set_end(void) {
 // Block-Callback der HAL (schnittstellen.md H4). Den Sprung von seq nach einem Verlust
 // wertet vbt_core aus, den Anschlag prueft es selbst: Die Bits in block->flags braucht es nicht.
 static void on_imu_block(const hal_imu_block_t *block) {
-  const uint8_t count = block->count;
+  // Mehr als HAL_IMU_BLOCK_MAX Samples hat ein Block nicht. Meldet eine HAL mehr, wird
+  // nicht ueber das Feld hinaus gelesen.
+  const uint8_t count = block->count <= HAL_IMU_BLOCK_MAX ? block->count : HAL_IMU_BLOCK_MAX;
   const uint32_t seq_first = block->seq;
   const uint64_t t_us_last = block->t_us;
   for (uint8_t i = 0; i < count; i++) {
@@ -579,7 +583,7 @@ void setup() {
 
   Serial.begin(115200);
   const bool imu_found = (hal_init() == 0);   // -1: WHO_AM_I ist nicht 0x6A
-  who = hal_imu_who_am_i();
+  who = hal_imu_who_am_i();                   // derselbe Lesevorgang wie in hal_init
 
   // MTU bis 247 und eine laengere Sendewarteschlange. Muss vor begin() stehen,
   // sonst bleibt die MTU bei 23 und kein Raw-Paket passt (Protokoll Kap. 4.4).
@@ -599,7 +603,12 @@ void setup() {
   cfg.fw_patch = FW_PATCH;
   cfg.hw_rev = HW_REV;
   cfg.odr_hz = ODR_HZ;
-  hal_imu_get_scale(&cfg.acc_g_per_lsb, &cfg.gyro_dps_per_lsb);
+  // Annahme: hal_imu_get_scale gilt schon vor hal_imu_start. Lehnt eine HAL das ab,
+  // gelten die Werte aus H2 fuer die Bereiche, mit denen diese Firmware die IMU startet.
+  if (hal_imu_get_scale(&cfg.acc_g_per_lsb, &cfg.gyro_dps_per_lsb) != 0) {
+    cfg.acc_g_per_lsb = ACC_G_PER_LSB;
+    cfg.gyro_dps_per_lsb = GYRO_DPS_PER_LSB;
+  }
   device_id = (uint32_t)hal_device_id();   // Info-Paket und #H tragen die unteren 32 Bit
   cfg.device_id = device_id;
   cfg.boot_count = boots;

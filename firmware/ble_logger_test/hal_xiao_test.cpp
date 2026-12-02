@@ -58,6 +58,7 @@ static hal_imu_sample_t held;            // nach einer Pause gelesen, wartet auf
 static uint64_t held_t = 0;
 static bool have_held = false;
 static hal_imu_block_t block;            // der eine Block, den der Callback sieht
+static uint8_t who_am_i = 0;             // in hal_init gelesen
 
 // ---------- Zeitbasis: RTC2 am 32,768-kHz-Quarz, Aufloesung 30,5 us ----------
 // micros() hat in diesem Board-Paket nur rund 1 ms Aufloesung (FreeRTOS-Tick).
@@ -109,14 +110,15 @@ int hal_init(void) {
 
   Wire1.begin();
   Wire1.setClock(400000);
-  const uint8_t who = hal_imu_who_am_i();
+  who_am_i = 0;
+  rd(REG_WHO_AM_I, &who_am_i, 1);
 
   NRF_RTC2->TASKS_STOP = 1;
   NRF_RTC2->PRESCALER = 0;
   NRF_RTC2->TASKS_CLEAR = 1;
   NRF_RTC2->TASKS_START = 1;
 
-  return who == WHO_AM_I_VALUE ? 0 : -1;
+  return who_am_i == WHO_AM_I_VALUE ? 0 : -1;
 }
 
 uint64_t hal_device_id(void) {
@@ -124,10 +126,10 @@ uint64_t hal_device_id(void) {
 }
 
 // ---------- IMU ----------
+// Der Wert aus hal_init, nicht neu gelesen: So stuetzen sich die Zeile #H und der
+// Fehlerstand auf denselben Lesevorgang.
 uint8_t hal_imu_who_am_i(void) {
-  uint8_t who = 0;
-  rd(REG_WHO_AM_I, &who, 1);
-  return who;
+  return who_am_i;
 }
 
 int hal_imu_start(uint16_t odr_hz, uint8_t acc_range_g, uint16_t gyro_range_dps,
@@ -273,6 +275,8 @@ int hal_kv_write(uint16_t key, const void *buf, uint16_t len) {
   File f(InternalFS);
   if (!f.open(path, FILE_O_WRITE)) return -1;
   const size_t n = f.write((const uint8_t *)buf, len);
+  // Erst close() schreibt wirklich ins Flash, und close() meldet keinen Fehler. Ein Fehler
+  // dort bleibt also unbemerkt: Der naechste hal_kv_read liefert dann -1.
   f.close();
   return n == len ? 0 : -1;
 }

@@ -9,7 +9,7 @@ Wegwerf-Sketch für das Seeed XIAO nRF52840 Sense nach `docs/02_software/auftrag
 | Paketbau, Zustände, Kommandos, Ringpuffer, Nachliefern, Lücken, Warteschlange der Anfragen | **automatisch getestet** auf dem Rechner: dieselben C++-Dateien wie auf dem Board, gegen die Vektoren und den Codec aus AP1 (`tests/`, zusammen 497 Tests) |
 | Erkennung verlorener Samples beim Polling | **automatisch getestet** gegen ein simuliertes Board. Die Laufzeiten im Modell sind Annahmen, siehe unten |
 | Vergleichswerkzeug `tools/compare_logs.py` | **automatisch getestet** mit erzeugten Dateien |
-| Sketch, Bluetooth-Teil, USB-Kommandos, HAL für das Board | **nur übersetzt** mit `arduino-cli` 1.6.0 und dem Paket Seeeduino:nrf52 1.1.13, ohne Warnungen im eigenen Code (`--warnings all`). 129716 Byte Flash (15 %), 87736 Byte RAM (36 %). Der Bluetooth-Teil wurde dreimal gegen den Quelltext von Bluefruit und SoftDevice gegengelesen, das ersetzt keinen Lauf am Board |
+| Sketch, Bluetooth-Teil, USB-Kommandos, HAL für das Board | **nur übersetzt** mit `arduino-cli` 1.6.0 und dem Paket Seeeduino:nrf52 1.1.13, ohne Warnungen im eigenen Code (`--warnings all`). 129700 Byte Flash (15 %), 87736 Byte RAM (36 %). Der Bluetooth-Teil wurde dreimal gegen den Quelltext von Bluefruit und SoftDevice gegengelesen, das ersetzt keinen Lauf am Board |
 | Alles am Board: Funk, MTU, Verbindungsparameter, LEDs, USB-Ausgabe, Flash-Zähler, Zeitverhalten | **lief nie auf Hardware.** Der Bau-Agent hat kein Board |
 | Abfolge der Befehle unten | nicht ausgeführt, ausser Übersetzen und Tests unter Windows |
 
@@ -43,6 +43,9 @@ Wegwerf-Sketch für das Seeed XIAO nRF52840 Sense nach `docs/02_software/auftrag
 | `hal_batt_mv`, `hal_batt_charging`, `hal_temp_c`, `hal_led_set`, `hal_button_set_cb`, `hal_may_sleep`, `hal_wake_reason` | aus H5, hier nicht umgesetzt. Akku und Laden überlässt der Auftrag der HAL, die LEDs schaltet der Sketch direkt, einen Taster hat das blosse Board nicht |
 | Achsen | H4 verlangt Gehäuse-Achsen. Die Zuordnung in H3 ist noch offen, die Test-HAL liefert Chip-Achsen |
 | Reihenfolge beim Start | `hal_init` folgt `firmware-hal.md` Kap. 1, Schritte 1 bis 4: P0.14 LOW, P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz und WHO_AM_I, RTC2. Der Sketch setzt P0.14 zusätzlich als erste Anweisung in `setup()` |
+| IMU-Reset | H5 nennt ihn für `hal_init`. Die Test-HAL setzt die IMU erst in `hal_imu_start` zurück, wie der USB-Logger |
+| `hal_imu_get_scale` vor dem Start | H5 sagt nicht, ob das gilt. Der Sketch ruft es in `setup()` und fällt bei einem Fehler auf die Werte aus H2 zurück |
+| Zähler der Neustarts im Flash | liegt seit dieser Umstellung in der Datei `/vbt_0001`. War vorher schon eine Fassung dieser Firmware auf dem Board, beginnt `boot_count` einmal wieder bei 1, die alte Datei `/vbt_boot` bleibt ungenutzt liegen |
 
 Die Logik läuft ganz in `loop()`. Die Bluetooth-Callbacks legen nur Bytes und Zahlen ab, jeweils in einem kurzen kritischen Abschnitt, weil sie `loop()` an jeder Stelle unterbrechen können. Notifications gehen direkt über den SoftDevice-Aufruf `sd_ble_gatts_hvx`, weil `BLECharacteristic::notify` bei voller Warteschlange bis 100 ms wartet und in dieser Zeit Samples verloren gingen. Die MTU liest der Sketch aus den Ereignissen des SoftDevice mit und nicht aus dem Verbindungsobjekt von Bluefruit, das beim Abbruch ohne Vorwarnung gelöscht wird.
 
@@ -54,6 +57,8 @@ Voraussetzungen wie in `docs/02_software/usb-test.md` (arduino-cli, Board-Paket 
 arduino-cli compile -b Seeeduino:nrf52:xiaonRF52840Sense --warnings all firmware/ble_logger_test
 arduino-cli upload  -b Seeeduino:nrf52:xiaonRF52840Sense -p /dev/ttyACM0 firmware/ble_logger_test
 ```
+
+Unter Windows (nicht am Board ausprobiert, nur das Übersetzen lief dort): Der Port heisst `COM<n>`, `arduino-cli board list` zeigt ihn. `adafruit-nrfutil` muss nicht installiert werden, das Board-Paket bringt es für Windows mit. Statt `cat /dev/ttyACM0` zeigt `arduino-cli monitor -p COM<n> --config 115200` die Ausgabe. Den Monitor vor `usb_record.py` schliessen, den Port kann nur ein Programm öffnen. `usb_record.py` findet den Port selbst oder nimmt `--port COM<n>`.
 
 ## Tests auf dem Rechner
 
@@ -120,8 +125,8 @@ Unterschiede zum USB-Logger:
 
 Noch nie ausgeführt. Bitte Abweichungen melden, auch kleine.
 
-1. Flashen. `cat /dev/ttyACM0` zeigt alle 2 s das Lebenszeichen mit `who_am_i=0x6A`.
-2. Web-App starten (`web/README.md`) und mit `VBT-XXXX` verbinden. Die blaue LED leuchtet, am USB erscheint `#D,connect` und danach `#D,mtu,<n>` (247 oder der Wert, den das Telefon erlaubt). Nicht über die Bluetooth-Einstellungen des Betriebssystems koppeln, nur über die App verbinden. Bleibt die MTU bei 23, kommt kein Stream zustande. Bitte die Zeilen `#D,mtu...` und `#D,data_length...` melden.
+1. Flashen. `cat /dev/ttyACM0` (Windows: `arduino-cli monitor -p COM<n> --config 115200`) zeigt alle 2 s das Lebenszeichen mit `who_am_i=0x6A` und `device_id=0x...`.
+2. Web-App öffnen (https://theac1.github.io/VBT-Tracker/ oder lokal nach `web/README.md`) und mit `VBT-XXXX` verbinden. Die blaue LED leuchtet, am USB erscheint `#D,connect` und danach `#D,mtu,<n>` (247 oder der Wert, den das Telefon erlaubt). Nicht über die Bluetooth-Einstellungen des Betriebssystems koppeln, nur über die App verbinden. Bleibt die MTU bei 23, kommt kein Stream zustande. Bitte die Zeilen `#D,mtu...` und `#D,data_length...` melden.
 3. In der App einen Satz starten. Die grüne LED leuchtet.
 4. Im Ordner `analysis`: `python scripts/usb_record.py --name funk_vergleich --seconds 60`. Die Aufnahme hängt sich an den laufenden Satz und endet nach 60 s von selbst, der Satz läuft weiter.
 5. Danach in der App den Satz stoppen und die Datei exportieren. Am USB erscheint `#D,stop,...`.
