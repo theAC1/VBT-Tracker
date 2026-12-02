@@ -23,29 +23,41 @@ Stand 02.12.2026. Ziel: erste echte Rohdaten der eingebauten IMU, bevor Akku, Ge
 1. `arduino-cli` oder Arduino IDE 2.
 2. Board-Paket "Seeed nRF52 Boards" (nicht die mbed-Variante).
 3. `adafruit-nrfutil` im Pfad, das Board-Paket ruft es unter Linux für den Upload auf.
-4. Python 3 mit den Paketen aus `analysis/requirements.txt`.
+4. Python 3 mit den Paketen aus `analysis/requirements.txt`, in einer virtuellen Umgebung.
 5. Zugriff auf die serielle Schnittstelle: Benutzer in der Gruppe `dialout` (Debian, Ubuntu) oder `uucp` (Arch), danach neu anmelden.
 
 ## Ablauf
 
+Alles läuft im Terminal, es braucht kein weiteres Programm.
+
 ```bash
 git clone https://github.com/theAC1/VBT-Tracker-Software.git && cd VBT-Tracker-Software
 
-# einmalig: Board-Paket und Upload-Werkzeug
+# einmalig: Werkzeuge (Arch, Omarchy)
+sudo pacman -S arduino-cli
+sudo usermod -aG uucp $USER          # danach ab- und wieder anmelden
+python -m venv .venv && source .venv/bin/activate
+pip install adafruit-nrfutil -r analysis/requirements.txt
+
+# einmalig: Board-Paket
 URL=https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json
 arduino-cli core update-index --additional-urls $URL
 arduino-cli core install Seeeduino:nrf52 --additional-urls $URL
-pip install --user adafruit-nrfutil
 
-# flashen (Board per USB-C angesteckt)
+# in jedem neuen Terminal zuerst
+source .venv/bin/activate
+
+# 1. flashen (Board per USB-C angesteckt, ls /dev/ttyACM* zeigt den Port)
 arduino-cli compile -b Seeeduino:nrf52:xiaonRF52840Sense firmware/usb_logger_test
 arduino-cli upload  -b Seeeduino:nrf52:xiaonRF52840Sense -p /dev/ttyACM0 firmware/usb_logger_test
 
-# aufzeichnen und prüfen
-cd analysis && pip install -r requirements.txt
+# 2. aufzeichnen, 3. prüfen
+cd analysis
 python scripts/usb_record.py --name ruhe --seconds 60
 python scripts/usb_check.py data/raw/<datei>.log
 ```
+
+Auf Arch und Omarchy verweigert `pip install --user` die Installation ins System-Python (Meldung `externally-managed-environment`), darum die virtuelle Umgebung `.venv`. Solange sie aktiv ist, findet auch `arduino-cli upload` das Werkzeug `adafruit-nrfutil`. Auf Debian und Ubuntu heisst die Gruppe `dialout` statt `uucp` und das Paket kommt nicht aus `pacman`.
 
 Nach dem Flashen blinkt die blaue LED alle 2 s kurz (bereit), während der Aufnahme leuchtet die grüne. Die LED-Polarität ist aus dem Board-Paket abgeleitet und nicht am Board geprüft.
 
@@ -71,7 +83,8 @@ Die Dateien unter `analysis/data/raw/` bitte committen. Sie sind die ersten echt
 | Kein `/dev/ttyACM*` | Kabel nur zum Laden, anderes Kabel nehmen. `dmesg -w` beim Einstecken ansehen. |
 | Upload findet das Board nicht | Reset-Taste zweimal kurz drücken, das Board meldet sich als Laufwerk (Bootloader), dann Upload wiederholen. Der Port kann im Bootloader anders heissen. |
 | `Permission denied` am Port | Gruppe `dialout` oder `uucp`, siehe oben. |
-| Upload bricht mit `adafruit-nrfutil` nicht gefunden ab | `~/.local/bin` in den Pfad aufnehmen. |
+| Upload bricht mit `adafruit-nrfutil` nicht gefunden ab | Virtuelle Umgebung im selben Terminal aktivieren: `source .venv/bin/activate`. |
+| `externally-managed-environment` bei `pip` | Nicht `--user` verwenden, sondern die virtuelle Umgebung, siehe Ablauf. |
 | `who_am_i=0x0` oder `0xFF`, "IMU NICHT gefunden" | Board ist keine Sense-Variante oder die IMU bekommt keinen Strom. Bitte die Zeile an mich weitergeben. |
 | Übersetzen scheitert | Fehlermeldung an mich weitergeben. Der Sketch ist nur auf Syntax geprüft. |
 
