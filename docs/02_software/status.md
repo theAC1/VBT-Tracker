@@ -3,6 +3,7 @@
 ## Sitzung 02.12.2026 (erste echte Aufnahme über USB)
 
 ### Erledigt
+- **Arbeitsteilung neu (Entscheid Juan, 02.12.2026):** Gebaut wird von einem Bau-Agenten mit Zugriff auf GitHub (Funk-Test-Firmware und Web-App). Der Software-Agent führt fachlich: Protokoll, Auswertung, Aufträge, Abnahme der Pull Requests. Auftrag: `docs/02_software/auftrag-bauagent.md`, Rückmeldung in `docs/02_software/status-bauagent.md`.
 - Test-Logger läuft auf dem Board (Juan, Omarchy). Übersetzen, Flashen, Aufzeichnen und Auswerten funktionieren. Anleitung auf Arch angepasst (pacman, uucp, venv).
 - **Sense-Variante bestätigt:** WHO_AM_I = 0x6A an `Wire1`.
 - Erste Aufnahme `20261202T132027Z_ruhe.log`, 59.7 s, 25564 Samples, Nennrate 416 Hz. Messwerte dieser einen Aufnahme, ein Board, rund 25 Grad:
@@ -43,6 +44,7 @@
 - Nichts.
 
 ### Nächster Schritt
+0. Pull Requests des Bau-Agenten prüfen, Fragen zum Protokoll beantworten.
 1. `simulation.md` nachführen (Neuausrichtung, Driftmodell mit Stoss), Simulator um Stösse und die gemessenen Werte erweitern.
 1a. Ursache des Versatzes zwischen hoch und runter suchen.
 1b. Nächste Stufe der Prüfung: Sensor an einer echten Hantel, Geschwindigkeit gegen Video.

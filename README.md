@@ -13,6 +13,7 @@ Software für einen selbst gebauten VBT-Sensor (Velocity Based Training): BLE-Ü
 | `docs/02_software/signalpipeline.md` | Fehlerbudget, bekannte Schwächen der IMU-Auswertung und Gegenmassnahmen, Prüfplan |
 | `docs/02_software/simulation.md` | Erste Ergebnisse der Pipeline auf simulierten Daten |
 | `docs/02_software/messung-2026-12-02.md` | Erste Messung am echten Board: Abtastrate, Rauschen, Kalibrierung |
+| `docs/02_software/auftrag-bauagent.md` | Auftrag an den Bau-Agenten: Funk-Test-Firmware und Web-App |
 | `docs/02_software/usb-test.md` | Erster Test über USB-C: flashen, aufzeichnen, prüfen |
 | `firmware/usb_logger_test/` | Wegwerf-Sketch für erste Rohdaten über USB (nicht die HAL) |
 | `analysis/` | Python: Simulator, Pipeline, Logger-Leser, Tests |
