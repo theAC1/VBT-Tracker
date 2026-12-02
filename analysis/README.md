@@ -16,9 +16,12 @@ python scripts/sim_eval.py 20    # Vergleich der Verfahren, schreibt results/sim
 | `vbt/velocity.py` | Schwerkraftabzug, Integration, lineares Driftmodell, Weg-Bedingung, Hauptrichtung |
 | `vbt/reps.py` | Wiederholungen und Kennzahlen (MV, Spitze, MPV, Weg) |
 | `vbt/pipeline.py` | Ablauf von Rohdaten bis Kennzahlen |
+| `vbt/logio.py` | Leser für das USB-Logger-Textformat, Zeitbasis und Lücken |
 | `scripts/sim_eval.py` | Szenarien und Vergleich |
+| `scripts/usb_record.py` | Aufzeichnung vom Board über USB nach `data/raw/` |
+| `scripts/usb_check.py` | erste Auswertung einer Aufnahme |
 | `results/sim_eval.md` | erzeugte Tabellen |
 
-Einordnung der Ergebnisse: `docs/02_software/simulation.md`.
+Einordnung der Ergebnisse: `docs/02_software/simulation.md`. Erster Test mit echtem Board: `docs/02_software/usb-test.md`.
 
 Fremder Code: VQF (MIT) wird als Paket eingebunden, nicht kopiert.

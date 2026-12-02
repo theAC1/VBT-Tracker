@@ -1,0 +1,84 @@
+# Erster Test über USB-C
+
+Stand 02.12.2026. Ziel: erste echte Rohdaten der eingebauten IMU, bevor Akku, Gehäuse, Bluetooth und die Hardware-Schicht (HAL) fertig sind.
+
+## Einordnung
+
+- `firmware/usb_logger_test/` ist ein Wegwerf-Sketch des Software-Agenten. Er ersetzt die HAL des Hardware-Agenten nicht und geht nicht ins Produkt.
+- Ausgabe im vereinbarten Logger-Textformat (`docs/shared/uebergaben.md`, 30.11.2026). Der Leser `analysis/vbt/logio.py` gilt damit auch für den späteren Prüfstand mit den Vergleichs-IMUs.
+
+## Was geprüft ist und was nicht
+
+| Punkt | Stand |
+|---|---|
+| Sketch übersetzt | Nur Syntaxprüfung mit arm-none-eabi-g++ 13.2 gegen die Header des Board-Pakets 1.1.13, ohne Fehler und Warnungen. Nicht gelinkt, kein fertiges Binary. |
+| Sketch auf dem Board | **Nicht getestet.** Ich habe keinen Zugriff auf USB-Geräte. |
+| Registerwerte der IMU | Mit der Seeed-Bibliothek `Seeed_Arduino_LSM6DS3` abgeglichen (WHO_AM_I 0x6A, 208/416 Hz, ±16 g, ±2000 dps, BDU, IF_INC). |
+| Pins, Bus | Aus `variant.h` des Board-Pakets: IMU an `Wire1`, Speisung über `PIN_LSM6DS3TR_C_POWER`. |
+| Leser, Auswertung | 6 Tests mit simulierten Logger-Daten, alle grün. Keine echte Aufnahme gesehen. |
+| Befehle unten | Nicht von mir ausgeführt. Board-Adresse und Paketname aus Seeed-Wiki und Paketpfad belegt. |
+
+## Voraussetzungen (Linux)
+
+1. `arduino-cli` oder Arduino IDE 2.
+2. Board-Paket "Seeed nRF52 Boards" (nicht die mbed-Variante).
+3. `adafruit-nrfutil` im Pfad, das Board-Paket ruft es unter Linux für den Upload auf.
+4. Python 3 mit den Paketen aus `analysis/requirements.txt`.
+5. Zugriff auf die serielle Schnittstelle: Benutzer in der Gruppe `dialout` (Debian, Ubuntu) oder `uucp` (Arch), danach neu anmelden.
+
+## Ablauf
+
+```bash
+git clone https://github.com/theAC1/VBT-Tracker-Software.git && cd VBT-Tracker-Software
+
+# einmalig: Board-Paket und Upload-Werkzeug
+URL=https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json
+arduino-cli core update-index --additional-urls $URL
+arduino-cli core install Seeeduino:nrf52 --additional-urls $URL
+pip install --user adafruit-nrfutil
+
+# flashen (Board per USB-C angesteckt)
+arduino-cli compile -b Seeeduino:nrf52:xiaonRF52840Sense firmware/usb_logger_test
+arduino-cli upload  -b Seeeduino:nrf52:xiaonRF52840Sense -p /dev/ttyACM0 firmware/usb_logger_test
+
+# aufzeichnen und prüfen
+cd analysis && pip install -r requirements.txt
+python scripts/usb_record.py --name ruhe --seconds 60
+python scripts/usb_check.py data/raw/<datei>.log
+```
+
+Nach dem Flashen blinkt die blaue LED alle 2 s kurz (bereit), während der Aufnahme leuchtet die grüne. Die LED-Polarität ist aus dem Board-Paket abgeleitet und nicht am Board geprüft.
+
+Das Lebenszeichen ohne Aufzeichnungsskript ansehen: `cat /dev/ttyACM0`. Erwartet wird alle 2 s
+`#H,vbt-usb-test,1,who_am_i=0x6A,IMU ok (LSM6DS3TR-C)`. Das beantwortet zugleich die offene Frage, ob die gelieferten Boards die Sense-Variante sind.
+
+## Drei Aufnahmen für den Anfang
+
+| Nr. | Aufnahme | Befehl | Was sie zeigt |
+|---|---|---|---|
+| 1 | Ruhe, Board liegt 60 s flach auf dem Tisch | `--name ruhe --seconds 60` | echte Abtastrate, Lücken, Rauschen, Kreisel-Offset, Betrag der Schwerkraft |
+| 2 | Sechs Lagen, jede Seite etwa 8 s ruhig halten | `--name lagen --seconds 70` | Offset und Skalenfehler pro Achse, Grundlage für die Kalibrierung |
+| 3 | Bekannter Weg: 3 s ruhig, dann 5 mal von einer Fläche auf eine höhere heben und wieder zurück, an jedem Ende 2 s ruhig, am Schluss 3 s ruhig. Höhenunterschied mit dem Massstab messen und in `--note` schreiben | `--name hub --seconds 60 --note "Hub 0.40 m"`, dann `usb_check.py <datei> --reps` | erster Vergleich der Pipeline mit einer bekannten Grösse (Weg), Abweichung in Prozent |
+
+Aufnahme 3 ist ein Plausibilitätstest, keine Validierung. Die Geschwindigkeit bleibt ohne Referenz ungeprüft, das Kabel stört die Bewegung, und die Ruhe-Erkennung ist bisher nur an Simulation eingestellt.
+
+Die Dateien unter `analysis/data/raw/` bitte committen. Sie sind die ersten echten Messdaten des Projekts.
+
+## Wenn etwas nicht geht
+
+| Symptom | Ursache und Abhilfe |
+|---|---|
+| Kein `/dev/ttyACM*` | Kabel nur zum Laden, anderes Kabel nehmen. `dmesg -w` beim Einstecken ansehen. |
+| Upload findet das Board nicht | Reset-Taste zweimal kurz drücken, das Board meldet sich als Laufwerk (Bootloader), dann Upload wiederholen. Der Port kann im Bootloader anders heissen. |
+| `Permission denied` am Port | Gruppe `dialout` oder `uucp`, siehe oben. |
+| Upload bricht mit `adafruit-nrfutil` nicht gefunden ab | `~/.local/bin` in den Pfad aufnehmen. |
+| `who_am_i=0x0` oder `0xFF`, "IMU NICHT gefunden" | Board ist keine Sense-Variante oder die IMU bekommt keinen Strom. Bitte die Zeile an mich weitergeben. |
+| Übersetzen scheitert | Fehlermeldung an mich weitergeben. Der Sketch ist nur auf Syntax geprüft. |
+
+## Bekannte Grenzen dieses Tests
+
+- Polling statt Sensor-FIFO: stockt USB, fehlen Samples. `usb_check.py` zählt die Lücken. Die Auswertung interpoliert darüber, das ist dann Schätzung.
+- Zeitstempel beim Auslesen, nicht beim Messen. Streuung im Bereich der Abfragedauer, dazu 30.5 µs Raster des 32,768-kHz-Zählers (RTC2). `micros()` des Board-Pakets hätte rund 1 ms Raster.
+- Chip-Achsen, nicht Gehäuse-Achsen. Für die Auswertung egal, weil die Pipeline die Lage aus der Schwerkraft bestimmt.
+- Ohne Akku. P0.14 wird als erste Aktion in `setup()` auf LOW gesetzt (Regel des Hardware-Agenten). Das Board-Paket setzt den Pin davor in `initVariant()` kurz auf HIGH, das lässt sich im Sketch nicht verhindern und ist an den Hardware-Agenten gemeldet.
+- Einschwingzeit nach dem Start pauschal 200 ms, nicht belegt.

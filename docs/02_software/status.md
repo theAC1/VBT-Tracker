@@ -1,5 +1,29 @@
 # Status Software-Agent
 
+## Sitzung 02.12.2026 (erster Test über USB-C vorbereitet)
+
+### Erledigt
+- `firmware/usb_logger_test/`: Wegwerf-Sketch für die eingebaute IMU (208 oder 416 Hz, ±16 g, ±2000 dps), Ausgabe im vereinbarten Logger-Textformat über USB. Nicht die HAL, kein Produktcode.
+- `analysis/vbt/logio.py`: Leser für das Logger-Format, echte Abtastrate, Lücken, Interpolation auf ein gleichmässiges Raster. Gilt auch für den späteren Prüfstand.
+- `analysis/scripts/usb_record.py` und `usb_check.py`: Aufzeichnung und erste Auswertung (Zeitbasis, Ruhewerte, optional Wiederholungen).
+- 6 neue Tests mit simulierten Logger-Daten, insgesamt 16, alle grün.
+- `docs/02_software/usb-test.md`: Anleitung, drei erste Aufnahmen, Fehlersuche, Grenzen.
+- Aus dem Quelltext des Board-Pakets 1.1.13 belegt: IMU an `Wire1`, Speisung über P1.08, LFXO aktiv, `micros()` mit rund 1 ms Raster, `initVariant()` setzt P0.14 auf HIGH.
+
+### Offen
+- **Der Sketch ist nicht auf Hardware gelaufen.** Nur Syntaxprüfung gegen die Header des Board-Pakets, nicht gelinkt. Ein fertiges Binary konnte ich in der Cloud nicht bauen (Download von arduino-cli wurde nicht zugelassen).
+- Sense-Variante der gelieferten Boards unbestätigt, der erste Start klärt es (WHO_AM_I 0x6A).
+- Noch keine echte Aufnahme. Alle Zahlen zur Auswertung bleiben Simulation.
+- Aus den früheren Sitzungen: Volltexte Enode und VQF, Hebelgeräte, Mehrlagen-Kalibrierung, MPV-Definition mit Quelle.
+
+### Blockiert
+- Erste Messdaten: wartet auf Juan (flashen, drei Aufnahmen).
+
+### Nächster Schritt
+1. Aufnahmen 1 bis 3 von Juan auswerten: Zeitbasis, Rauschen gegen Datenblatt, Weg gegen Massstab. Simulator-Parameter an die Messung anpassen.
+2. Mehrlagen-Kalibrierung aus Aufnahme 2 bauen.
+3. Web-Bluetooth-Seite mit Schein-Sensor nach Protokoll v0.2.
+
 ## Sitzung 30.11.2026 (Pipeline in Python, Simulation)
 
 ### Erledigt

@@ -2,3 +2,4 @@ numpy
 scipy
 vqf
 pytest
+pyserial
