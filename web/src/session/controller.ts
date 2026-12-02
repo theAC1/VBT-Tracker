@@ -368,7 +368,10 @@ export class SessionController {
     if (setId === 0) setId = 1;
     const rec = this.newRecord(setId);
     try {
-      await this.commandOk(P.OP_START_SET, { set_id: setId, last_dag: 0, exercise_id: 0 });
+      const rsp = await this.command(P.OP_START_SET, { set_id: setId, last_dag: 0, exercise_id: 0 });
+      // V19: Der Sensor liefert noch den Rest des letzten Satzes und wuerde ihn sonst verwerfen.
+      if (rsp.status === P.RSP_BUSY) throw new CommandError('Der Sensor liefert noch den letzten Satz. Gleich noch einmal starten.');
+      if (rsp.status !== P.RSP_OK) throw new CommandError(`${P.OPCODE_NAMES[P.OP_START_SET]}: ${rspName(rsp.status)}`);
     } catch (e) {
       this.records.splice(this.records.indexOf(rec), 1);
       throw e;

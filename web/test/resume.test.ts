@@ -137,6 +137,27 @@ describe('Wiederaufnahme nach Abbruch', () => {
     sensor.shutdown();
   });
 
+  it('neuer Satz wartet, bis der Rest des gestoppten Satzes angekommen ist (V19)', async () => {
+    const { clock, sensor, ctl, truth } = setup({ scenario: 'ruhig', attMtu: 104 });
+    await drive(clock, ctl.connect());
+    const rec = await drive(clock, ctl.startSet());
+    await clock.advance(1500);
+    sensor.forceDisconnect(3000); // danach liegen rund 1300 Samples zum Nachliefern bereit
+    await clock.advance(200);
+    await until(clock, () => ctl.connState === 'connected', 20_000);
+    await drive(clock, ctl.stopSet());
+    expect(rec.complete).toBe(false);
+    // sofort neu starten: der Sensor lehnt ab, statt den Rest zu verwerfen
+    await expect(drive(clock, ctl.startSet())).rejects.toThrow(/liefert noch den letzten Satz/);
+    expect(ctl.records).toHaveLength(1);
+    await until(clock, () => rec.complete, 20_000);
+    const last = Math.max(...truth.t.keys());
+    checkComplete(rec, truth, last);
+    const next = await drive(clock, ctl.startSet()); // jetzt geht es
+    expect(next.setId).toBe(rec.setId + 1);
+    sensor.shutdown();
+  });
+
   it('Neustart des Sensors waehrend der Trennung: Satz gilt als abgebrochen (Kap. 5.2)', async () => {
     const { clock, sensor, ctl } = setup({ scenario: 'ruhig' });
     await drive(clock, ctl.connect());

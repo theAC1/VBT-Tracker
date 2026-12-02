@@ -143,6 +143,7 @@ export class MockSensor {
     if (this.peer === peer) {
       this.peer = null;
       this.streamActive = false;
+      this.lastSent = true; // kein Stream, kein LAST offen
     }
   }
 
@@ -152,6 +153,7 @@ export class MockSensor {
     const p = this.peer;
     this.peer = null;
     this.streamActive = false; // V4
+    this.lastSent = true;
     if (p) {
       if (ms > 0) this.onEvent(`Simulierter Abbruch für ${(ms / 1000).toFixed(1)} s`);
       p.lost();
@@ -234,6 +236,9 @@ export class MockSensor {
         return P.RSP_OK;
       case P.OP_START_SET:
         if (this.state === 'set' || this.state === 'settling') return P.RSP_NOT_ALLOWED;
+        // V19: Der Rest des gestoppten Satzes ist noch zur App unterwegs. Ein neuer Satz
+        // wuerde ihn verwerfen. Die App versucht es gleich noch einmal.
+        if (this.state === 'pause' && this.streamActive && !this.lastSent) return P.RSP_BUSY;
         after.push(() => this.startSet(params.set_id));
         return P.RSP_OK;
       case P.OP_STOP_SET:
@@ -252,6 +257,7 @@ export class MockSensor {
         return P.RSP_OK;
       case P.OP_STREAM_STOP:
         this.streamActive = false;
+        this.lastSent = true;
         after.push(() => this.notifyStatus());
         return P.RSP_OK;
       case P.OP_IDENTIFY:
@@ -315,7 +321,7 @@ export class MockSensor {
     }
     this.state = 'pause';
     this.lastIndex = this.head;
-    this.lastSent = false;
+    this.lastSent = !this.streamActive; // LAST geht nur an einen laufenden Stream
     this.notifyStatus();
   }
 
@@ -349,14 +355,14 @@ export class MockSensor {
     if (ab === P.STREAM_LIVE_ONLY || ab > this.head) {
       this.sendCursor = this.head + 1;
       this.replayEnd = 0;
-      // NEU: Hat die App alles bis zum letzten Sample, aber das LAST nicht, bekommt sie
-      // das leere Paket mit LAST (F8) noch einmal. Sonst erfaehrt sie nie vom Satzende.
-      if (this.state === 'pause' && ab === this.lastIndex + 1) this.lastSent = false;
     } else {
       this.sendCursor = ab;
       this.replayEnd = this.head + 1; // V3: Nachlieferung endet an dieser Grenze
-      if (this.lastIndex >= 0 && ab <= this.lastIndex) this.lastSent = false;
     }
+    // V13: Nennt die App im beendeten Satz einen Index, erfaehrt sie das Satzende (noch
+    // einmal), notfalls mit dem leeren Paket mit LAST (F8). Das gilt auch fuer einen Index
+    // hinter dem letzten Sample. Nur "live" bekommt nichts.
+    if (this.state === 'pause') this.lastSent = ab === P.STREAM_LIVE_ONLY;
     this.notifyStatus();
   }
 

@@ -155,6 +155,9 @@ Eine USB-Aufnahme desselben Satzes lässt sich mit
 ## Grenzen
 
 - Web Bluetooth ist gebaut, aber nie gegen echte Hardware gelaufen.
+- Ein neuer Satz gleich nach dem Stoppen kann abgelehnt werden: Der Sensor antwortet mit
+  Status 4 (beschäftigt), solange der Rest des gestoppten Satzes noch unterwegs ist. Die App
+  zeigt das an und wiederholt nicht von selbst. Noch einmal auf Start drücken genügt.
 - Aufnahmen liegen nur im Speicher der Seite. Neu laden oder Schliessen des Tabs verwirft
   alles, was nicht exportiert ist. Die Seite warnt davor.
 - Läuft der Tab im Hintergrund oder ist der Bildschirm aus, kann Chrome die Seite drosseln.
