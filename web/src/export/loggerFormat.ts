@@ -26,8 +26,20 @@ export interface ExportResult {
 }
 
 /** Eine Zeile, ohne Zeilenumbrueche. Kommas sind im Wert von #M erlaubt (logio fuegt sie wieder zusammen). */
+// Die Datei bleibt reines ASCII: logio.py oeffnet sie mit der Systemkodierung (unter Windows
+// cp1252), Umlaute aus Name, Notiz oder Meldungen wuerden sonst verstuemmelt.
+const TRANSLIT: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', Ä: 'Ae', Ö: 'Oe', Ü: 'Ue', ß: 'ss' };
+
+export function toAscii(s: string): string {
+  return s
+    .replace(/[äöüÄÖÜß]/g, (c) => TRANSLIT[c])
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^\x20-\x7e]/g, '?');
+}
+
 function oneLine(s: string): string {
-  return s.replace(/[\r\n]+/g, ' ').trim();
+  return toAscii(s.replace(/[\r\n\t]+/g, ' ')).trim();
 }
 
 /** Fuer Felder, in denen ein Komma die Spalten verschieben wuerde (#I-Name, Dateiname). */

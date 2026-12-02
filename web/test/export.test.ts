@@ -28,7 +28,7 @@ async function makeExample(): Promise<{ rec: SetRecord; truth: Truth; out: Expor
   await drive(clock, ctl.stopSet());
   await until(clock, () => rec.complete);
   sensor.shutdown();
-  const out = exportSet(rec, { name: 'beispiel', note: 'Testbeispiel aus dem Schein-Sensor,\nSzenario mit Luecke und kurzem Abbruch' });
+  const out = exportSet(rec, { name: 'beispiel', note: 'Testbeispiel aus dem Schein-Sensor,\nSzenario mit Lücke und kurzem Abbruch' });
   return { rec, truth, out };
 }
 
@@ -130,5 +130,13 @@ describe('Export im Logger-Textformat', () => {
     expect(s.timing.fs).toBeLessThan(428.6);
     expect(s.timing.lost).toBe(37);
     expect(s.timing.gaps).toBe(1);
+  });
+});
+
+describe('Export bleibt ASCII', () => {
+  it('schreibt Umlaute um und ersetzt Unlesbares', async () => {
+    const { toAscii } = await import('../src/export/loggerFormat');
+    expect(toAscii('Grösse Übung für Rücken, Straße, café')).toBe('Groesse Uebung fuer Ruecken, Strasse, cafe');
+    expect(toAscii('Last 100 kg 💪')).toBe('Last 100 kg ??');
   });
 });
