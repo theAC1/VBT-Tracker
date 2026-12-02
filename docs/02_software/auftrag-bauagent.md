@@ -62,6 +62,7 @@ Muss:
 - Ringpuffer mit Nachliefern ab `ab_index` (STREAM_START) nach Protokoll. Verlorene Samples werden mit GAP gemeldet, nie verschwiegen.
 - Zeitbasis über RTC2 wie im USB-Logger. `micros()` hat in diesem Paket rund 1 ms Raster und ist ungeeignet.
 - Erste Aktion in `setup()`: `VBAT_ENABLE` als Ausgang auf LOW (Regel des Hardware-Agenten).
+- `device_id` im Info-Paket aus der eindeutigen Kennung des Chips (FICR DEVICEID), dieselbe Kennung in der Zeile `#H` der USB-Ausgabe.
 - Solange USB angeschlossen ist, läuft die Ausgabe im Logger-Textformat parallel weiter. So lässt sich derselbe Satz über Funk und über Kabel vergleichen.
 
 Bekannte Tatsachen vom echten Board, die einzuhalten sind:
@@ -69,7 +70,7 @@ Bekannte Tatsachen vom echten Board, die einzuhalten sind:
 - Der Kreisel klemmt bei Rohwert 32764. Als Anschlag (Flag SAT) gilt jeder Betrag ab 32700.
 - Abfrage per Polling ist für diese Test-Firmware zulässig. Wer den Sensor-FIFO nutzt, darf, muss aber nicht.
 
-Kein Akkubetrieb, bis der Hardware-Agent den Punkt P0.14 aus `docs/shared/uebergaben.md` (02.12.2026) bewertet hat. Akkuspannung und Laden sind HAL-Sache: `batt_mv` im Status meldet 0. In `caps` sind nur die Bits gesetzt, die wirklich umgesetzt sind.
+Akkubetrieb: Der Hardware-Agent hat den Punkt P0.14 bewertet (`docs/01_hardware/firmware-hal.md` Kap. 2, im Claude-Projekt, Stand 02.12.2026): Risiko klein, keine eigene Variant-Datei, P0.14 bleibt die erste Anweisung in `setup()`. Die Reihenfolge beim Start soll der Tabelle in Kap. 1 jenes Dokuments folgen (P0.14 LOW, IMU-Speisung P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz, RTC2). Akkuspannung und Laden sind HAL-Sache: `batt_mv` im Status meldet 0. In `caps` sind nur die Bits gesetzt, die wirklich umgesetzt sind.
 
 Abnahme durch den Bau-Agenten: übersetzt mit `arduino-cli` ohne Warnungen des eigenen Codes. Der Paketbau ist als reines C oder C++ ohne Arduino-Abhängigkeit geschrieben und läuft auf dem Rechner gegen die Vektoren aus AP1.
 Abnahme durch Juan am Board: verbinden, 60 s bei 416 Hz streamen, `sample_index` lückenlos oder Lücken gemeldet, Vergleich mit der USB-Aufzeichnung desselben Satzes ergibt dieselben Rohwerte.
@@ -84,7 +85,7 @@ Muss:
 - Live-Anzeige der Rohdaten: Beschleunigung und Drehrate je drei Achsen, dazu Betrag der Beschleunigung. Anzeige darf ausdünnen, gespeichert wird jedes Sample.
 - Verbindungsgüte sichtbar: Samples pro Sekunde, gemeldete Lücken, nachgelieferte Pakete, Anschlag.
 - Nach Verbindungsabbruch wieder verbinden und ab dem letzten erhaltenen `sample_index` nachfordern, wie im Protokoll beschrieben.
-- Export als Datei im Logger-Textformat (`#M`, `#I`, `#B`, Datenzeilen), damit `analysis/scripts/usb_check.py` und `usb_hub.py --datei` unverändert laufen. Zeitstempel aus den Paketen, nicht aus der Uhr des Handys. Felder für Name und Notiz der Aufnahme.
+- Export als Datei im Logger-Textformat (`#M`, `#I`, `#B`, Datenzeilen), damit `analysis/scripts/usb_check.py` und `usb_hub.py --datei` unverändert laufen. Zeitstempel aus den Paketen, nicht aus der Uhr des Handys. Felder für Name und Notiz der Aufnahme. Die `device_id` aus dem Info-Paket steht als `#M,device_id,<wert>` in jeder Datei: Kalibrierung und Abtastrate gelten pro Board, die Auswertung muss Aufnahmen dem richtigen Board zuordnen können.
 - Schein-Sensor: ein in der App eingebautes Gerät, das dasselbe Protokoll spricht und Daten erzeugt (ruhig, bewegt, mit Lücke, mit Abbruch). Damit ist alles ohne Hardware testbar. Klar als Simulation gekennzeichnet.
 - Tests mit `vitest`: Dekodierer gegen die Vektoren aus AP1, Wiederaufnahme nach Abbruch gegen den Schein-Sensor, Export gegen ein Beispiel, das `logio.py` liest.
 
