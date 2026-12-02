@@ -45,7 +45,10 @@ def report(path, want_reps=False, mode="vertical"):
             out.append(f"  Chip-Temperatur {tc.min():.1f} bis {tc.max():.1f} Grad C")
 
         fs = tm["fs"]
-        _, d = logio.resample_uniform(s.t_us, s.data, fs)
+        if tm["lost"] == 0:
+            d = s.data.astype(float)             # lueckenlos: Rohwerte, Interpolation wuerde das Rauschen glaetten
+        else:
+            _, d = logio.resample_uniform(s.t_us, s.data, fs)
         acc = d[:, 0:3] * s.acc_lsb
         gyro = d[:, 3:6] * s.gyro_lsb
         rests = detect_rest(acc, gyro, fs)
