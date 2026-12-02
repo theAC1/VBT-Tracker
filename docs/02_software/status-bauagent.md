@@ -38,7 +38,7 @@ Die Fragenliste unten enthält, was die drei zusätzlich gefunden haben.
 **AP2 Funk-Test-Firmware** (`firmware/ble_logger_test/`), Branch `bau/firmware-ble`, Pull Request gegen `main`. Der Branch baut auf `bau/protokoll` auf, weil die Tests die Vektoren und den Codec aus AP1 brauchen.
 
 - `vbt_packet`, `vbt_core`, `vbt_cadence`, `vbt_reqq`: Paketbau, Zustände, Kommandos, Ringpuffer mit Nachliefern, Erkennung verlorener Samples, Warteschlange der Anfragen. Reines C++ ohne Arduino.
-- `hal.h` und `hal_xiao_test.cpp`: Naht zur Hardware und ihre Test-Umsetzung (IMU über I2C und Zeit über RTC2 wie im USB-Logger).
+- `hal.h` und `hal_xiao_test.cpp`: Naht zur Hardware mit den Namen aus `docs/shared/schnittstellen.md` (H4, H5) und ihre Test-Umsetzung (IMU über I2C und Zeit über RTC2 wie im USB-Logger).
 - `ble_logger_test.ino`: Bluetooth mit Bluefruit, USB-Ausgabe im Logger-Textformat, LEDs.
 - `tests/`: 497 Tests auf dem Rechner. `tools/compare_logs.py` vergleicht eine USB-Aufnahme mit dem Export der Web-App.
 - Beschreibung, Abnahme am Board und Grenzen: `firmware/ble_logger_test/README.md`.
@@ -49,7 +49,7 @@ Die Fragenliste unten enthält, was die drei zusätzlich gefunden haben.
 | Zustände, jedes Kommando in jedem Zustand, Nachliefern, Lücken, MTU, Überlauf der Zeit, 60 s bei 428 Hz | automatisch getestet (`test_core.py`), dekodiert mit dem Codec aus AP1 |
 | Warteschlange der Anfragen: Reihenfolge, Grenze für "beschäftigt", Zuordnung zur Verbindung | automatisch getestet (`test_reqq.py`). Dass sich die Tasks auf dem Board dabei nicht stören, sichern kritische Abschnitte im Sketch, das ist nicht testbar |
 | Erkennung verlorener Samples beim Polling | automatisch getestet gegen ein simuliertes Board (`test_cadence.py`). Die Laufzeiten im Modell sind Annahmen |
-| Sketch mit Bluetooth, USB und HAL | nur übersetzt: `arduino-cli` 1.6.0, Seeeduino:nrf52 1.1.13, `--warnings all`, keine Warnung im eigenen Code. 129332 Byte Flash (15 %), 87328 Byte RAM (36 %) |
+| Sketch mit Bluetooth, USB und HAL | nur übersetzt: `arduino-cli` 1.6.0, Seeeduino:nrf52 1.1.13, `--warnings all`, keine Warnung im eigenen Code. 129700 Byte Flash (15 %), 87736 Byte RAM (36 %) |
 | Funk, MTU, Verbindungsparameter, USB-Ausgabe, LEDs, Zähler im Flash, Zeitverhalten von `loop()` | **lief nie auf Hardware** |
 
 ### Unabhängige Prüfung von AP2
@@ -93,7 +93,29 @@ Der Schein-Sensor und die Firmware sind zwei getrennte Umsetzungen derselben Les
 Der Auftrag auf `main` wurde während der Arbeit ergänzt (Commits `2730e3b`, `71edebf`). Umgesetzt:
 
 - `device_id` im Info-Paket kommt aus FICR DEVICEID (untere 32 Bit), dieselbe Kennung steht jetzt in der Zeile `#H` der USB-Ausgabe. Der Export der App schreibt sie als `#M,device_id,0x...`, ein Test prüft das.
-- Reihenfolge beim Start: P0.14 LOW, IMU-Speisung P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz, RTC2. Ich habe nur die Reihenfolge aus dem Auftrag umgesetzt. `docs/01_hardware/firmware-hal.md` liegt nicht im Repo, die Tabelle selbst habe ich nicht gelesen.
+- Reihenfolge beim Start: P0.14 LOW, IMU-Speisung P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz, RTC2. Zuerst nur nach dem Auftrag umgesetzt, in Sitzung 3 gegen die Tabelle in `docs/01_hardware/firmware-hal.md` Kap. 1 gelesen (siehe unten).
+
+### `hal.h` nach `schnittstellen.md` (Sitzung 3)
+
+Seit 02.12.2026 liegen `docs/shared/schnittstellen.md` und `docs/01_hardware/firmware-hal.md` im Repository. Die Signaturen und ein Teil der Namen in `hal.h` waren bis dahin geraten, jetzt folgen sie H4 und H5:
+
+- Sample und Block wie in H4, Block-Callback statt einzelner Argumente.
+- `hal_init`, `hal_imu_start` (mit den Bereichen), `hal_imu_stop`, `hal_imu_get_scale`, `hal_imu_dropped`, `hal_time_us`, `hal_usb_present`, `hal_kv_read`, `hal_kv_write` mit den Signaturen aus H5, Rückgabe 0 = ok.
+- `hal_init` folgt `firmware-hal.md` Kap. 1, Schritte 1 bis 4, und meldet eine fehlende IMU über den Rückgabewert.
+- In `hal.h` sind die Stellen markiert, die nicht aus H4 und H5 stammen: ANNAHME, VORSCHLAG, NUR TEST-HAL, ABWEICHUNG. Die Übersicht steht im README der Firmware, Abschnitt "Die Naht zur HAL".
+- Das Verhalten ist sonst gleich. Eine Ausnahme: Der Zähler der Neustarts liegt in einer anderen Datei im Flash und beginnt einmal wieder bei 1.
+- Die Anleitung zur Abnahme nennt zusätzlich die Befehle für Windows (nicht am Board ausprobiert) und die Adresse der App auf GitHub Pages.
+
+| Aussage | Stand |
+|---|---|
+| Kern und Paketbau unverändert | automatisch getestet: dieselben 497 Tests, grün. Die Naht selbst (`hal.h`, `hal_xiao_test.cpp`, Sketch) ist nicht Teil dieser Tests |
+| Sketch mit der neuen Naht | nur übersetzt, `--warnings all`, keine Warnung im eigenen Code |
+| `hal.h` gegen H4, H5 und `firmware-hal.md` | von Claude Opus Zeile für Zeile verglichen: Signaturen stimmen, kein Hindernis. Drei Punkte behoben: WHO_AM_I wurde zweimal gelesen, `hal_imu_get_scale` ohne Prüfung des Rückgabewerts, Abweichungen der Test-HAL ohne Marke |
+| Naht gegen den Quelltext des Board-Pakets | von Gemini 4 Neon gegen Seeeduino:nrf52 1.1.13 gelesen und mit dem Compiler des Pakets nachgeprüft: Dateisystem (`hal_kv`), zweites Setzen von P0.14 ohne Zucken, `extern "C"`, gepacktes Sample ohne Zugriffsfehler, FICR bei laufendem SoftDevice. Kein Hindernis. Dieselben zwei Punkte wie Opus (WHO_AM_I, `hal_imu_get_scale`), dazu behoben: `count` im Block wird auf 32 begrenzt. Bekannt und nicht behoben: `hal_kv_write` bemerkt einen Fehler beim Schliessen der Datei nicht, das Dateisystem meldet ihn nicht |
+| Texte gegen den Code | von Claude Sonnet geprüft. Drei falsche Aussagen behoben: Kommentar zu `HW_REV`, unvollständige Gründe, warum die echte HAL noch nicht passt, fehlende Marken und Zeilen für Abweichungen der Test-HAL. Dazu neun kleinere Stellen im Wortlaut |
+| Am Board | **lief nie auf Hardware** |
+
+Die echte HAL kann `hal_xiao_test.cpp` noch nicht ohne Änderung am Sketch ersetzen. Der Sketch ruft `hal_imu_poll`, `hal_imu_who_am_i`, `hal_imu_held` und `hal_imu_bus_errors`, die es nur in der Test-HAL gibt, und ist nicht gegen einen Callback aus einem anderen Task geschützt (H-3 und H-9 unten, README der Firmware).
 
 ### GitHub Pages für die Web-App (Sitzung 3)
 
@@ -106,8 +128,9 @@ Juan hat am 02.12.2026 zugestimmt. Die App wird aus `main` gebaut und unter http
 
 | Aussage | Stand |
 |---|---|
-| Tests und Bau im Workflow | im Pull Request gelaufen, Ergebnis steht dort |
-| Auslieferung, Adresse antwortet, die Seite lädt ihre Dateien | beim Schreiben offen: Ausgeliefert wird erst von `main` aus. Das Ergebnis steht im Pull Request und im nächsten Stand dieser Datei |
+| Tests und Bau im Workflow | unter Linux gelaufen: 242 Tests grün, 1 übersprungen (Export gegen `logio.py`), Bau grün |
+| Auslieferung | erster Lauf auf `main` am 02.12.2026 grün. Die Adresse antwortet mit 200, die Seite und ihre zwei Dateien unter `assets/` werden ausgeliefert, HTTP leitet auf HTTPS um. Geprüft durch Abruf, nicht im Browser bedient |
+| Workflow und Texte | von Claude Sonnet geprüft, kein Hindernis. Behoben: drei ungenaue Stellen im README, Auslieferung ausdrücklich nur von `main`, Checkout ohne gespeichertes Token. Hinweis: `main` hat keinen Zweigschutz, wer Schreibrecht hat, liefert mit einem Push aus |
 | Web Bluetooth von dieser Adresse aus, Chrome auf Android und Windows | **lief nie auf Hardware** |
 
 ## Offen
@@ -117,14 +140,14 @@ Juan hat am 02.12.2026 zugestimmt. Die App wird aus `main` gebaut und unter http
 
 ## Blockiert
 
-- **`docs/shared/schnittstellen.md` fehlt im Repo.** Die Namen in `firmware/ble_logger_test/hal.h` sind darum geraten, bekannt waren nur `hal_imu_start` und `hal_time_us` aus dem Auftrag. Es fehlt auch die Achsentabelle (H3), siehe W5. Dasselbe gilt für `docs/shared/uebergaben.md` (Punkt P0.14).
 - Kein Board: Alles auf Hardware testet Juan.
+- Die Zuordnung der Chip-Achsen zu den Gehäuse-Achsen (H3) ist noch offen und wird am Board ausgemessen. Bis dahin Chip-Achsen und `hw_rev` 0 (W5).
 
 ## Nächster Schritt
 
-1. Die drei Pull Requests sind auf Auftrag von Juan vom Bau-Agenten geprüft und am 02.12.2026 zusammengeführt. Die Fragen unten beantwortet der Software-Agent.
+1. Die drei Pull Requests sind auf Auftrag von Juan vom Bau-Agenten geprüft und am 02.12.2026 zusammengeführt. Die Umstellung der Naht aus Sitzung 3 folgt in Pull Request 5. Die Fragen unten beantwortet der Software-Agent.
 2. Juan flasht die Test-Firmware und meldet, was am Board anders läuft als beschrieben. Ich rechne mit Fehlern im Bluetooth-Teil, der ist nur übersetzt.
-3. Mit `schnittstellen.md` passe ich `hal.h` an die echten Namen an.
+3. Hardware-Agent und Software-Agent beantworten die Fragen zur HAL unten. Danach passe ich die Naht an.
 
 ## Offen bei Juan
 
@@ -142,7 +165,7 @@ Nach der Regel im Auftrag gilt das Protokoll.
 | W2 | AP3: nachfordern "ab dem letzten erhaltenen `sample_index`" | Kap. 6: STREAM_START "mit dem nächsten erwarteten Index" | App: letzter erhaltener Index plus 1 |
 | W3 | AP2: "Alle anderen antworten mit Status 5" | Kap. 4.3 trennt 1 (unbekannter Opcode) und 5 (nicht unterstützt) | Opcodes aus der Tabelle, die die Test-Firmware nicht kann: 5. Opcodes, die nicht in der Tabelle stehen: 1 |
 | W4 | AP2 nennt IMU_CONFIG und EVT_BUTTON nicht | beide sind im Protokoll Phase M1 | IMU_CONFIG antwortet 5, die Firmware läuft fest mit 416 Hz. Keine Tasten-Ereignisse, das blosse Board hat keinen Taster |
-| W5 | AP2: IMU wie im USB-Logger, also Achsen des Chips | Kap. 1 und 4.4: Rohdaten in Gehäuse-Achsen nach der Tabelle der HAL (H3) | **Hier gilt nicht das Protokoll:** Die Tabelle fehlt, die Test-Firmware sendet Chip-Achsen und meldet `hw_rev` 0. Der Export der App schreibt bei `hw_rev` 0 "Chip-Achsen" in den Kopf |
+| W5 | AP2: IMU wie im USB-Logger, also Achsen des Chips | Kap. 1 und 4.4: Rohdaten in Gehäuse-Achsen nach der Tabelle der HAL (H3) | **Hier gilt nicht das Protokoll:** Die Zuordnung in H3 ist noch offen, die Test-Firmware sendet Chip-Achsen und meldet `hw_rev` 0. Der Auftrag bestätigt das seit 02.12.2026 (Hinweis zu H3). Der Export der App schreibt bei `hw_rev` 0 "Chip-Achsen" in den Kopf |
 | W6 | AP2: Ausgabe im Logger-Textformat läuft über USB parallel weiter | Der USB-Logger zählt in `#B` die Samples seit dem Einschalten | In `#B` steht der `sample_index` des Satzes, sonst liessen sich Funk und Kabel nicht Sample für Sample vergleichen. `#H` kommt auch während eines Satzes |
 
 ## Fragen zum Protokoll
@@ -190,6 +213,30 @@ Jede Zeile ist eine Lücke oder Mehrdeutigkeit in `ble-protokoll.md` v0.2. Bis z
 | V17 | 4.4 | Polling: Die IMU meldet überschriebene Samples nicht | Die HAL schätzt die Anzahl aus der Zeit (`vbt_cadence`). Nach einer Pause der Abfrage hält sie das gelesene Sample eine Periode zurück, bis die Grösse der Lücke feststeht. Im Modell selten um 1 daneben. Grenzen im README der Firmware |
 | V18 | 4.3 | Mehr Anfragen, als der Sensor zwischenspeichern kann | Vier Anfragen warten ganz. Die nächsten vier bekommen Status 4 (beschäftigt), in der Reihenfolge ihres Eingangs. Was darüber hinaus ankommt, bleibt ohne Antwort. Anfragen einer beendeten Verbindung verfallen |
 | V19 | 5, 6 | START_SET aus PAUSE verwirft den Puffer (V1). Was, wenn der Rest des gestoppten Satzes noch nicht bei der App ist? | Status 4 (beschäftigt), solange ein Stream läuft und das Paket mit LAST noch nicht gesendet ist. Ohne Zuhörer (kein Stream, STREAM_STOP, Abbruch) wartet der Sensor nicht. Die App meldet es und der Mensch startet noch einmal. Ein über USB gestarteter Satz sperrt START_SET der App mit Status 3 |
+
+### Fragen zur HAL (an Hardware-Agent und Software-Agent)
+
+Lücken und Widersprüche in `docs/shared/schnittstellen.md` (H1 bis H5) und `docs/01_hardware/firmware-hal.md`, soweit sie die Naht `hal.h` betreffen. Die Lesart rechts ist umgesetzt und in `hal.h` oder im Sketch festgehalten. An den Dokumenten selbst habe ich nichts geändert.
+
+| Nr. | Stelle | Frage | Umgesetzt bis zur Antwort |
+|---|---|---|---|
+| H-1 | H5 | `hal_imu_block_cb_t` ist genannt, seine Signatur nicht | `void (*)(const hal_imu_block_t *)`, der Block gilt nur während des Aufrufs |
+| H-2 | H4, `firmware-hal.md` Kap. 4 | H4 hat im Block Bit 1 "Anschlag im Block". `firmware-hal.md` sagt, die HAL melde Rohwerte unverändert, die Prüfung mache die Software. Wer prüft, und ab welchem Wert (Protokoll F9)? Namen für die Bits fehlen | Namen `HAL_IMU_FLAG_LOST` und `HAL_IMU_FLAG_SAT`. Die Test-HAL setzt Bit 1 nie, `vbt_core` prüft jedes Sample (Betrag ab 32700) |
+| H-3 | H5 | Der Callback kommt "im Task-Kontext". Aus welchem Task? Die Test-Firmware rechnet in `loop()` und ist nicht dagegen geschützt, dass ein anderer Task Samples einliefert | Die Test-HAL ruft den Callback aus `hal_imu_poll`, also aus `loop()`. Mit einer HAL, die aus einem eigenen Task ruft, braucht der Sketch zuerst einen Schutz für alle gemeinsamen Daten (`core`, Zähler des Satzes), nicht nur in `on_imu_block` |
+| H-4 | H5 | Schlüssel für `hal_kv` sind nicht festgelegt, auch nicht, was beim Lesen mit anderer Länge gilt | 0x0001 für `boot_count` (uint16). Andere Länge oder fehlender Schlüssel: Fehler |
+| H-5 | H5 | Gilt `hal_imu_get_scale` schon vor `hal_imu_start`? Das Info-Paket braucht die Werte vor dem ersten Satz | Ja. Lehnt die HAL ab, nimmt der Sketch die Werte aus H2 für 16 g und 2000 dps |
+| H-6 | H5, `firmware-hal.md` Kap. 1 | H5 nennt für `hal_init` den IMU-Reset, Kap. 1 stellt dort in Schritt 5 schon IMU und FIFO ein. Rate und Bereiche kommen aber erst mit `hal_imu_start` | Die Test-HAL setzt die IMU erst in `hal_imu_start` zurück und stellt sie dort ein, wie der USB-Logger |
+| H-7 | `firmware-hal.md` Kap. 5 | `hal_device_id` (64 Bit) und `hal_reboot(mode)` sind Vorschlag und stehen nicht in H5. Welche 32 Bit gehen ins Info-Paket? Welchen Typ hat `mode`? | `hal_device_id` mit 64 Bit, ins Info-Paket die unteren 32 (DEVICEID[0], wie bisher). `hal_reboot` nicht umgesetzt, REBOOT ruft den Systemreset direkt |
+| H-8 | H1, Auftrag | H1 nennt `hw_rev` 1 für den Prototyp. Der Auftrag verlangt `hw_rev` 0, bis die Achsen ausgemessen sind | `hw_rev` 0 (W5) |
+| H-9 | H5 | H5 hat keinen Aufruf für WHO_AM_I. Die Zeile `#H` der USB-Ausgabe zeigt den Wert | `hal_imu_who_am_i` nur in der Test-HAL. Mit der echten HAL fiele der Wert aus `#H` weg |
+
+Beim Vergleich aufgefallen, ohne Folge für die Test-Firmware:
+
+- FIFO-Reserve: H4 nennt 682 Samples, `firmware-hal.md` Kap. 4 plant mit 341.
+- Blockgrösse: H4 nennt 4 oder 8 Samples (rund 19 ms), `firmware-hal.md` Kap. 4 eine Schwelle von 32 Samples (75 ms). Mit Schwelle 32 und `HAL_IMU_BLOCK_MAX` 32 kann ein Auslesen mehr Samples enthalten, als in einen Block passen.
+- Standardrate: H2 nennt 208 Hz, `firmware-hal.md` Kap. 4 und der Auftrag 416 Hz.
+- Vorzeichenumkehr von -32768: `firmware-hal.md` Kap. 4 bestätigt die Sättigung auf +32767. `schnittstellen.md` (Bestätigung durch die Software) und `ble-protokoll.md` führen den Punkt noch als offen.
+- P0.14: `firmware-hal.md` Kap. 1 setzt den Pin als erste Anweisung in `hal_init`, Kap. 2 und der Auftrag als erste Anweisung in `setup()`. Die Test-Firmware tut beides.
 
 ### Festlegungen der App (nicht Teil des Protokolls)
 
