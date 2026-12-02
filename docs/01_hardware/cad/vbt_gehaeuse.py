@@ -42,11 +42,15 @@ Aenderungen v0.6 gegenueber v0.5 (Vorgabe Juan):
     Sie werden nach dem Druck von oben in Schlitze gelegt und geklebt, keine Druckpause.
   - Gehaeuse und Adapter: 3 Magnetpaare im Dreieck an den Seiten statt einer Reihe in der Mitte.
   - Kalibrierhalter ohne Magnete (alle 10 sind verplant), dafuer mit engerem Sitz.
+
+Aenderungen v0.7 gegenueber v0.6 (Rueckmeldung Juan: TPU-Band rutscht nach unten weg):
+  - Band liegt in einer Nut 0.4 mm tief. Unten haelt der Fuss des Unterteils, oben die Kante des Deckels.
+    Montage: Band von oben auf das Unterteil schieben, dann Deckel aufsetzen. Das Band ist danach gefangen.
 """
 import json, math, os
 import cadquery as cq
 
-VERSION = "0.6"
+VERSION = "0.7"
 
 # ---------------------------------------------------------------- Parameter
 L, W, H = 53.0, 30.0, 13.2        # Aussenmasse Gehaeuse ohne TPU-Band
@@ -105,7 +109,9 @@ TNG_X0 = 18.0                                            # Wurzel der Federzunge
 NOTCH_Y = (BRD_Y0 + 8.6, BRD_Y0 + 14.9)                  # Litzenschacht zu den Akku-Pads, 6.3 mm breit
 
 # TPU-Band und Hantel-Adapter
-BAND_T, BAND_Z0, BAND_Z1 = 1.2, 1.5, H - 0.4             # Band reicht ueber die Deckelfuge
+BAND_T, BAND_REC = 1.2, 0.4                               # Banddicke, Tiefe der Nut in Unterteil und Deckel
+BAND_Z0, BAND_Z1 = 1.5, H - LID_T + 0.6                  # Nut von Fuss bis Deckelkante, reicht ueber die Fuge
+BAND_OUT = BAND_T - BAND_REC                              # Ueberstand des Bands ueber die Gehaeusewand
 RIM_T, RIM_H, RIM_GAP = 1.2, 1.2, 0.2
 AD_TC = 0.6 + MAG_POCKET + 0.4            # Dicke Adapter in der Mitte (Haut, Tasche, Deckschicht)
 AD_H = 13.0                        # Hoehe Adapter ohne Rand
@@ -202,13 +208,20 @@ def make_tray():
         t = t.cut(c)
     for sx, sy in SCREWS:                               # Kernloch M2
         t = t.cut(cyl(sx, sy, FLOOR_T + 0.2, H, 1.7))
+    t = t.cut(band_groove(BAND_Z0, Z_LID + 0.01))       # Nut fuer das TPU-Band, Fuss bleibt stehen
     return t
+
+
+def band_groove(z0, z1):
+    """Ring aussen am Gehaeuse, BAND_REC tief: hier liegt das TPU-Band."""
+    return (rbox(-0.1, L + 0.1, -0.1, W + 0.1, z0, z1, R_OUT + 0.1)
+            .cut(rbox(BAND_REC, L - BAND_REC, BAND_REC, W - BAND_REC, z0 - 0.1, z1 + 0.1, R_OUT - BAND_REC)))
 
 
 # ---------------------------------------------------------------- Deckel
 def make_lid():
     lz = LIP_Z
-    d = rbox(0, L, 0, W, Z_LID, H, R_OUT).faces(">Z").chamfer(0.6)
+    d = rbox(0, L, 0, W, Z_LID, H, R_OUT).faces(">Z").chamfer(0.5)
     lip = (box(XI0 + 0.15, XI1 - 0.15, YI0 + 0.15, YI1 - 0.15, lz, Z_LID)
            .cut(box(XI0 + 1.15, XI1 - 1.15, YI0 + 1.15, YI1 - 1.15, lz, Z_LID)))
     lip = lip.cut(box(DIV_X1 - 0.1, XI1, YI1 - 1.4, YI1, lz, Z_LID))            # frei fuer USB-C
@@ -246,15 +259,16 @@ def make_lid():
     for sx, sy in SCREWS:
         d = d.cut(cyl(sx, sy, FLOOR_T + 4.9, H + 0.1, 2.2))
         d = d.cut(cyl(sx, sy, H - 1.3, H + 0.1, 4.2))
+    d = d.cut(band_groove(Z_LID - 0.01, BAND_Z1))       # Nut fuer das Band, oben haelt die Deckelkante
     return d
 
 
 # ---------------------------------------------------------------- TPU-Band
 def make_band():
-    b = (rbox(-BAND_T, L + BAND_T, -BAND_T, W + BAND_T, BAND_Z0, BAND_Z1, R_OUT + BAND_T)
-         .cut(rbox(0, L, 0, W, BAND_Z0 - 1, BAND_Z1 + 1, R_OUT)))
-    b = b.cut(box(BRD_XC - 7.0, BRD_XC + 7.0, W - 0.1, W + BAND_T + 0.1, USB_ZC - 3.8, BAND_Z1 + 0.1))
-    b = b.cut(box(SW_X0 + SW[0] / 2 - 2.7, SW_X0 + SW[0] / 2 + 2.7, -BAND_T - 0.1, 0.1,
+    b = (rbox(-BAND_OUT, L + BAND_OUT, -BAND_OUT, W + BAND_OUT, BAND_Z0, BAND_Z1, R_OUT + BAND_OUT)
+         .cut(rbox(BAND_REC, L - BAND_REC, BAND_REC, W - BAND_REC, BAND_Z0 - 1, BAND_Z1 + 1, R_OUT - BAND_REC)))
+    b = b.cut(box(BRD_XC - 7.0, BRD_XC + 7.0, W - BAND_REC - 0.1, W + BAND_OUT + 0.1, USB_ZC - 3.8, BAND_Z1 + 0.1))
+    b = b.cut(box(SW_X0 + SW[0] / 2 - 2.7, SW_X0 + SW[0] / 2 + 2.7, -BAND_OUT - 0.1, BAND_REC + 0.1,
                   SW_ZC - 1.3, SW_ZC + 1.3))
     return b
 
@@ -323,7 +337,7 @@ def flank_geo():
 # ---------------------------------------------------------------- Kalibrierhalter
 def make_jig():
     """Offene Schale mit 6 ebenen Aussenflaechen. Der Sensor sitzt wie auf dem Adapter (Rand + 2 Magnete)."""
-    g = BAND_T + JIG_GAP
+    g = BAND_OUT + JIG_GAP
     x0, x1, y0, y1 = -g - JIG_WALL, L + g + JIG_WALL, -g - JIG_WALL, W + g + JIG_WALL
     zt = H + 0.6
     j = box(x0, x1, y0, y1, -JIG_FLOOR, zt)
@@ -436,7 +450,7 @@ def part_info():
                              "Druckpause bei z = %.1f mm zum Einlegen der Magnete" % (SKIN + MAG_POCKET)]},
         "deckel": {"mat": "PETG, gedruckt", "text": "Platte %.1f mm mit umlaufendem Rand. Hält das Board nieder, ohne es zu klemmen." % LID_T,
                    "an": ["Federzunge über dem Taster: von oben drücken", "LED-Fenster: 0,4 mm dünne Stelle über den LEDs", "Loch Ø 1,8 mm über dem Reset-Taster (Büroklammer, Doppeltipp = Bootloader)", "2 Schrauben M2 x 6"]},
-        "tpu_band": {"mat": "TPU 95A, gedruckt", "text": "Stossschutz rund um das Gehäuse, deckt die Deckelfuge ab. Liegt nur aussen, die Auflageflächen bleiben hartes PETG.",
+        "tpu_band": {"mat": "TPU 95A, gedruckt", "text": "Stossschutz rund um das Gehäuse, deckt die Deckelfuge ab. Liegt in einer Nut 0,4 mm tief: unten hält der Fuss des Unterteils, oben die Deckelkante. Erst das Band aufschieben, dann den Deckel schliessen.",
                      "an": ["Fenster für den Schalterhebel", "Aussparung für USB-C"]},
         "hantel_adapter": {"mat": "PETG, gedruckt", "text": "Sitzt mit einem 90-Grad-Prisma auf Stangen Ø 28 bis 29 mm. Das Gehäuse steht im Rand und wird von den Magneten gehalten.",
                            "an": ["%d Magnete in den Schrägen: nach dem Druck von oben in die Schlitze legen und kleben" % (2 * len(FLANK_X)), "%d Magnete oben für das Gehäuse, Druckpause bei z = %.1f mm" % (len(MAG_POS), AD_H - 0.4),
@@ -507,7 +521,7 @@ def main():
     ix, iy = brd(K_IMU)
     report["masse"] = {
         "gehaeuse_ohne_band": [L, W, H],
-        "gehaeuse_mit_band": [L + 2 * BAND_T, W + 2 * BAND_T, H],
+        "gehaeuse_mit_band": [L + 2 * BAND_OUT, W + 2 * BAND_OUT, H],
         "adapter": [round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)],
         "kalibrierhalter": [round(jb.xlen, 1), round(jb.ylen, 1), round(jb.zlen, 1)],
         "magnete": {"d": MAG_D, "h": MAG_H, "lage_xy": [list(m) for m in MAG_POS], "gehaeuse": len(MAG_POS), "adapter": len(MAG_POS),

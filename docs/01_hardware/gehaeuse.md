@@ -1,4 +1,4 @@
-# Gehäuse-Entwurf v0.6
+# Gehäuse-Entwurf v0.7
 
 Stand 30.11.2026, Hardware-Agent. Status: Entwurf im CAD. Nichts gedruckt, nichts gemessen, keine Hardware vorhanden.
 
@@ -20,6 +20,7 @@ Legende: [B] belegt, [A] Annahme, [O] offen, [R] gerechnet (aus dem CAD-Modell).
 | v0.4 | Magnete nach Bestellung von Juan: Ø 8 x 4 mm statt Ø 12 x 3 mm, je 3 in Gehäuse und Adapter. Gehäuse und Adapter je 1 mm höher |
 | v0.5 | Magnete neu verteilt: 3 auf der Mittellinie, 1 am Board-Ende, je 4 in Gehäuse und Adapter. Litzenschacht breiter. Litzen und Teile-Infos in der 3D-Ansicht |
 | v0.6 | Vorgabe Juan: 4 Magnete in den Schrägen des Adapters zur Stange. Gehäuse und Adapter mit 3 Magnetpaaren im Dreieck an den Seiten. Kalibrierhalter ohne Magnete |
+| v0.7 | Rückmeldung Juan: TPU-Band rutscht nach unten weg. Band liegt jetzt in einer Nut 0,4 mm tief, unten hält der Fuss des Unterteils, oben die Deckelkante |
 
 ### Was v0.3 ändert
 
@@ -50,10 +51,10 @@ Juan hat RS PRO Neodym-Scheiben Ø 8 x 4 mm bestellt (10 Stück, Haftkraft 1,49 
 
 ## 2. Masse
 
-| | Ziel | Entwurf v0.6 | gpath Pin |
+| | Ziel | Entwurf v0.7 | gpath Pin |
 |---|---|---|---|
 | Gehäuse (L x B x H) | ca. 50 x 28 x 15 mm | 53 x 30 x 13,2 mm | 57 x 30 x 17 mm |
-| mit TPU-Band | | 55,4 x 32,4 x 13,2 mm | |
+| mit TPU-Band | | 54,6 x 31,6 x 13,2 mm | |
 | Hantel-Adapter | | 55,8 x 32,8 x 14,2 mm | |
 | Kalibrierhalter | | 59,7 x 36,7 x 15,8 mm | |
 | Höhe über der Stange (Ø 29, mit Adapter) | | 18,8 mm [R] | |
@@ -64,7 +65,7 @@ Juan hat RS PRO Neodym-Scheiben Ø 8 x 4 mm bestellt (10 Stück, Haftkraft 1,49 
 |---|---|---|
 | Unterteil | PETG | Wanne mit 3 Magnettaschen, Akkufach, Board-Auflage, Bedienstreifen, 2 Schraubdome |
 | Deckel | PETG | Platte 1,2 mm mit Rand, Federzunge für den Taster, 2 Schrauben M2, Rastnasen, LED-Fenster, Reset-Loch |
-| TPU-Band | TPU | Stossschutz rundum und Abdeckung der Deckelfuge. Nur aussen, nicht im Kraftfluss |
+| TPU-Band | TPU | Stossschutz rundum und Abdeckung der Deckelfuge. Liegt in einer Nut 0,4 mm tief zwischen Fuss des Unterteils (z 0 bis 1,5 mm) und Deckelkante (ab z 12,6 mm), kann weder nach unten noch nach oben abrutschen. Montage: Band von oben auf das Unterteil schieben, dann Deckel schliessen. Nicht im Kraftfluss |
 | Hantel-Adapter | PETG | 90-Grad-Prisma für Ø 28 bis 29 mm, 7 Magnete (4 in den Schrägen zur Stange, 3 oben für das Gehäuse), Rand, Klettband-Führung |
 | Kalibrierhalter | PETG | Offene Schale, Sensor sitzt eng über das TPU-Band, ohne Magnete. 6 Aussenflächen zum Ablegen |
 | Bauteile (Platzhalter) | | XIAO nRF52840 Sense, Akku LP502030, 10 Magnete Ø 8 x 4, Schiebeschalter, Taster, 2 Schrauben M2 x 6 |
@@ -149,12 +150,12 @@ Litzenführung: Alle Litzen zum Board gehen durch den Litzenschacht zwischen Akk
 | Deckel | PETG | Aussenseite auf dem Bett (STL ist schon gedreht) | keine | |
 | Hantel-Adapter | PETG | Standflächen auf dem Bett, Prisma nach unten | keine | bei z = 12,6 mm: 3 Magnete oben, Polung so, dass sie die Gehäusemagnete anziehen. Die 4 Magnete der Schrägen nach dem Druck von oben in die Schlitze legen und kleben |
 | Kalibrierhalter | PETG | Boden auf dem Bett | keine | keine |
-| Band | TPU | als Ring stehend | keine | |
+| Band | TPU | als Ring stehend, 1,2 mm dick, 11,1 mm hoch | keine | |
 
 - Schichthöhe 0,2 mm. Pausenhöhen und Böden liegen auf diesem Raster.
 - Unterteil mit 3 Wandlinien, 4 Deck- und Bodenschichten, 20 % Füllung.
 - Deckel: Die Schlitze der Federzunge sind 0,5 mm breit. Falls sie zulaufen, mit einem Cutter nachziehen.
-- Band im Modell ohne Untermass. Für festen Sitz 1 bis 2 % kleiner skalieren und ausprobieren.
+- Band im Modell ohne Untermass. Für festen Sitz 1 bis 2 % kleiner skalieren und ausprobieren. Gegen Rutschen sorgt die Nut, das Untermass nur gegen Klappern.
 - TPU nur über die Hauptdüse, nicht über das AMS (siehe `bom.md`).
 - Magnete vor dem Weiterdrucken einkleben, Polung mit Stift markieren.
 
@@ -174,6 +175,7 @@ Magnet Ø 8 x 4 mm mit 1,5 g pro Stück gerechnet [A, Dichte 7,5 g/cm³]. Mit 20
 
 - Durchdringungen zwischen allen Druckteilen und Bauteilen gerechnet: keine, ausser Schraube im Kernloch (gewollt) [R].
 - Sensor mit Band im Kalibrierhalter: keine Durchdringung [R].
+- Band gefangen (v0.7): 0,2 mm nach unten verschoben durchdringt es das Unterteil um 12,8 mm³, nach oben den Deckel um 11,0 mm³. Es schlägt also an beiden Stufen an [R].
 - Stange Ø 29 durchdringt den Adapter nicht [R].
 - STL-Dateien liegen flach auf z = 0, Grössen stimmen mit dem Modell überein [R].
 - Kontrollbilder aus vier Blickwinkeln angesehen (Innenraum mit Taster, Deckel mit Federzunge, Kalibrierhalter).
@@ -196,6 +198,7 @@ Magnet Ø 8 x 4 mm mit 1,5 g pro Stück gerechnet [A, Dichte 7,5 g/cm³]. Mit 20
 13. **Keine Magnet-Reserve.** Alle 10 bestellten Magnete sind verplant. Neodym ist spröde. Bricht einer, muss nachbestellt werden. [A]
 14. **Schlitze in den Schrägen.** Neben den Schlitzen bleibt die Aussenwand des Adapters 0,84 mm dick, die Führung für das Klettband ist deshalb nur noch 0,5 mm tief. Die Magnete liegen 0,5 mm unter der Flanke. Ob diese dünne Haut den Schlag beim Ablegen der Hantel aushält, zeigt nur der Test. [O]
 15. **Kalibrierhalter ohne Magnete.** Der Sitz über das TPU-Band (0,15 mm Luft) kann je nach Druck zu locker oder zu streng sein. Notfalls Klebeband. [A]
+16. **Nut für das Band (v0.7).** Die Gehäusewand ist in der Nut 1,2 mm dick, beim Taster 0,8 mm, bei den Rastnuten 0,9 mm. Die Stufe von 0,4 mm hält das Band gegen Verrutschen. Mit Kraft lässt es sich über den Fuss abziehen, das ist gewollt (Zugang zu den SWD-Pads). [A, nicht gedruckt]
 
 ## 11. Was noch optimiert werden könnte (nicht in v0.3)
 

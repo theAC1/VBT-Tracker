@@ -1,6 +1,6 @@
 # Status Hardware
 
-Letzte Aktualisierung: 02.12.2026 (Sitzung 14, Lieferung Board und Vergleichs-IMUs)
+Letzte Aktualisierung: 02.12.2026 (Sitzung 15, Gehäuse v0.7, TPU-Band in einer Nut)
 
 ## Erledigt
 - Sitzung 1 (M0): `bom.md`, Hardware-Teil von `schnittstellen.md` (H1 bis H8), Übergaben und Entscheide.
@@ -48,6 +48,9 @@ Letzte Aktualisierung: 02.12.2026 (Sitzung 14, Lieferung Board und Vergleichs-IM
   - Geliefert: 2x XIAO nRF52840, STEVAL-MKI251A, Adafruit 4502, Adafruit 4554. Akkus und Magnete nicht gemeldet.
   - Auf dem Etikett des XIAO steht nur «XIAO-nRF52840» (Funkmodul, gilt für beide Varianten). Ob es die Sense-Variante ist, zeigt erst der erste Test (IMU am Bus `Wire1` auf 0x6A). Das Bauteil unten rechts mit Schallöffnung spricht für das Mikrofon der Sense [A].
   - Pinbelegung STEVAL-MKI251A vom Foto abgelesen, Prüfstand-Verdrahtung mit Adressen festgelegt (`verdrahtung.md` Kap. 5): LSM6DSV320X auf 0x6B, ISM330DHCX 0x6A, ICM-20948 0x69.
+
+- Sitzung 15 (Rückmeldung Juan: das TPU-Band wird nicht gehalten und rutscht nach unten):
+  - **Gehäuse v0.7:** Band liegt in einer Nut 0,4 mm tief in Unterteil und Deckel. Unten hält der Fuss, oben die Deckelkante. Gegenprobe gerechnet, Kollisionen keine. Aussenmass mit Band neu 54,6 x 31,6 mm.
 
 ## Ablage
 - Massgebend für geteilte Dateien (`docs/shared/`, `docs/02_software/`) bleibt das Claude-Projekt. Sie liegen nicht im Hardware-Repository.

@@ -1,5 +1,5 @@
 {
- "version": "0.6",
+ "version": "0.7",
  "kollisionen": [
   [
    "unterteil",
@@ -8,9 +8,9 @@
   ]
  ],
  "volumen_mm3": {
-  "unterteil": 9919.4,
-  "deckel": 2065.8,
-  "tpu_band": 2113.6,
+  "unterteil": 9286.9,
+  "deckel": 2038.5,
+  "tpu_band": 2043.8,
   "hantel_adapter": 9883.6,
   "akku": 3000.0,
   "board": 804.6,
@@ -22,7 +22,7 @@
   "magnete_flanke": 804.2,
   "schrauben": 67.2,
   "stange": 66052.0,
-  "kalibrierhalter": 9057.3
+  "kalibrierhalter": 8693.6
  },
  "masse": {
   "gehaeuse_ohne_band": [
@@ -31,8 +31,8 @@
    13.2
   ],
   "gehaeuse_mit_band": [
-   55.4,
-   32.4,
+   54.6,
+   31.6,
    13.2
   ],
   "adapter": [
@@ -41,8 +41,8 @@
    14.2
   ],
   "kalibrierhalter": [
-   59.7,
-   36.7,
+   58.9,
+   35.9,
    15.8
   ],
   "magnete": {
@@ -113,10 +113,10 @@
  "stange_in_adapter_mm3": 0.0,
  "kollisionen_kalibrierhalter": [],
  "gewicht_voll_g": {
-  "unterteil": 12.6,
+  "unterteil": 11.8,
   "deckel": 2.6,
   "hantel_adapter": 12.6,
-  "tpu_band": 2.6,
-  "kalibrierhalter": 11.5
+  "tpu_band": 2.5,
+  "kalibrierhalter": 11.0
  }
 }
