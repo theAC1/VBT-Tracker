@@ -59,19 +59,27 @@ export class WebBluetoothLink implements SensorLink {
     const control = await service.getCharacteristic(UUID_CONTROL);
     const status = await service.getCharacteristic(UUID_STATUS);
     const raw = await service.getCharacteristic(UUID_RAW);
-    // Die Empfaenger werden nur einmal pro Characteristic-Objekt angehaengt. Nach einem
-    // Wiederverbinden liefert Chrome neue Objekte.
-    if (control !== this.control) {
-      control.addEventListener('characteristicvaluechanged', () => control.value && this.controlL.emit(bytesOf(control.value)));
-      status.addEventListener('characteristicvaluechanged', () => status.value && this.statusL.emit(bytesOf(status.value)));
-      raw.addEventListener('characteristicvaluechanged', () => raw.value && this.rawL.emit(bytesOf(raw.value)));
-    }
+    // Die Empfaenger werden nur einmal pro Characteristic-Objekt angehaengt. Ob der Browser
+    // nach dem Wiederverbinden dieselben oder neue Objekte liefert, ist hier egal.
+    this.listen(control, this.controlL);
+    this.listen(status, this.statusL);
+    this.listen(raw, this.rawL);
     this.control = control;
     this.status = status;
     // Reihenfolge: Control zuerst, damit keine Antwort verloren geht. Raw zuletzt.
     await control.startNotifications();
     await status.startNotifications();
     await raw.startNotifications();
+  }
+
+  private readonly hooked = new WeakSet<BluetoothRemoteGATTCharacteristic>();
+
+  private listen(c: BluetoothRemoteGATTCharacteristic, l: Listeners<[Uint8Array]>): void {
+    if (this.hooked.has(c)) return;
+    this.hooked.add(c);
+    c.addEventListener('characteristicvaluechanged', () => {
+      if (c.value) l.emit(bytesOf(c.value));
+    });
   }
 
   async disconnect(): Promise<void> {

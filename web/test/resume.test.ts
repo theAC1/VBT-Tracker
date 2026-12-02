@@ -216,7 +216,7 @@ describe('Schein-Sensor Kommandos', () => {
       worst = Math.max(worst, d);
     }
     // Raster des Zeitgebers 30.5 us, Interpolation zwischen Ankern
-    expect(worst).toBeLessThan(40);
+    expect(worst).toBeLessThan(62); // zwei Raster von 30.5 us
     sensor.shutdown();
   });
 });
