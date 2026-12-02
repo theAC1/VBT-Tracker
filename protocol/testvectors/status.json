@@ -1,0 +1,224 @@
+{
+  "protocol": "0.2",
+  "source": "docs/02_software/ble-protokoll.md",
+  "generated_by": "protocol/tools/make_vectors.py",
+  "note": "Synthetische Testdaten, keine Messwerte. Nicht von Hand ändern.",
+  "vectors": [
+    {
+      "name": "status_idle_usb",
+      "kind": "status",
+      "description": "Nach dem Einschalten am USB: IDLE, Puffer leer, batt_mv 0 (Test-Firmware misst den Akku nicht), Temperatur nicht verfügbar (127).",
+      "assumptions": [
+        "F11"
+      ],
+      "hex": "00080000000000000000000000007f00",
+      "fields": {
+        "state": 0,
+        "flags": 8,
+        "set_id": 0,
+        "idx_head": 0,
+        "idx_tail": 0,
+        "batt_mv": 0,
+        "temp_c": 127,
+        "error": 0
+      },
+      "symbols": {
+        "state": "IDLE",
+        "flags": [
+          "USB_PRESENT"
+        ]
+      }
+    },
+    {
+      "name": "status_set_streaming",
+      "kind": "status",
+      "description": "Satz 3 läuft, Stream aktiv, USB vorhanden, Uhrzeit gesetzt (flags 0x49). Im Puffer liegen die Samples 0 bis 4279, 24 Grad.",
+      "assumptions": [
+        "F11"
+      ],
+      "hex": "01490300b71000000000000000001800",
+      "fields": {
+        "state": 1,
+        "flags": 73,
+        "set_id": 3,
+        "idx_head": 4279,
+        "idx_tail": 0,
+        "batt_mv": 0,
+        "temp_c": 24,
+        "error": 0
+      },
+      "symbols": {
+        "state": "SET",
+        "flags": [
+          "STREAM_ACTIVE",
+          "USB_PRESENT",
+          "TIME_SET"
+        ]
+      }
+    },
+    {
+      "name": "status_pause_overwritten",
+      "kind": "status",
+      "description": "PAUSE nach einem Satz mit 25680 Samples. Der Puffer fasst 5041 Samples, die ältesten sind überschrieben: idx_tail = 25679 - 5041 + 1 = 20639. IMU war am Anschlag (flags 0x38).",
+      "assumptions": [
+        "F11"
+      ],
+      "hex": "023803004f6400009f50000000001900",
+      "fields": {
+        "state": 2,
+        "flags": 56,
+        "set_id": 3,
+        "idx_head": 25679,
+        "idx_tail": 20639,
+        "batt_mv": 0,
+        "temp_c": 25,
+        "error": 0
+      },
+      "symbols": {
+        "state": "PAUSE",
+        "flags": [
+          "USB_PRESENT",
+          "IMU_SATURATED",
+          "BUFFER_OVERWRITTEN"
+        ]
+      }
+    },
+    {
+      "name": "status_set_replay_battery",
+      "kind": "status",
+      "description": "Nachlieferung läuft, der Puffer ist überschrieben (flags 0x63): idx_tail = 70000 - 5041 + 1 = 64960. set_id 0x0102 prüft die Byte-Reihenfolge, idx_head über 65535 die Breite, temp_c -5 das Vorzeichen (0xFB), batt_mv 3912.",
+      "assumptions": [
+        "F11"
+      ],
+      "hex": "0163020170110100c0fd0000480ffb00",
+      "fields": {
+        "state": 1,
+        "flags": 99,
+        "set_id": 258,
+        "idx_head": 70000,
+        "idx_tail": 64960,
+        "batt_mv": 3912,
+        "temp_c": -5,
+        "error": 0
+      },
+      "symbols": {
+        "state": "SET",
+        "flags": [
+          "STREAM_ACTIVE",
+          "REPLAY_RUNNING",
+          "BUFFER_OVERWRITTEN",
+          "TIME_SET"
+        ]
+      }
+    },
+    {
+      "name": "status_dfu_ready",
+      "kind": "status",
+      "description": "Zustand 4 (DFU bereit), lädt am USB (flags 0x0C). Kommt erst mit M5 vor.",
+      "assumptions": [
+        "F11"
+      ],
+      "hex": "040c0000000000000000000036101e00",
+      "fields": {
+        "state": 4,
+        "flags": 12,
+        "set_id": 0,
+        "idx_head": 0,
+        "idx_tail": 0,
+        "batt_mv": 4150,
+        "temp_c": 30,
+        "error": 0
+      },
+      "symbols": {
+        "state": "DFU_READY",
+        "flags": [
+          "CHARGING",
+          "USB_PRESENT"
+        ]
+      }
+    },
+    {
+      "name": "status_error",
+      "kind": "status",
+      "description": "Zustand 255 (ERROR) mit error 1. Die Bedeutung der Fehlernummern legt das Protokoll noch nicht fest.",
+      "assumptions": [
+        "F11",
+        "F12"
+      ],
+      "hex": "ff080000000000000000000000007f01",
+      "fields": {
+        "state": 255,
+        "flags": 8,
+        "set_id": 0,
+        "idx_head": 0,
+        "idx_tail": 0,
+        "batt_mv": 0,
+        "temp_c": 127,
+        "error": 1
+      },
+      "symbols": {
+        "state": "ERROR",
+        "flags": [
+          "USB_PRESENT"
+        ]
+      }
+    },
+    {
+      "name": "status_max_values",
+      "kind": "status",
+      "description": "Grösste Werte, kleinste Temperatur. idx_tail = 4294967295 - 5041 + 1 = 4294962255. state 3 ist reserviert und hat keinen Namen, Bit 7 der flags ist unbekannt und wird ignoriert (Kap. 8).",
+      "assumptions": [
+        "F11"
+      ],
+      "hex": "03ffffffffffffff4fecffffffff80ff",
+      "fields": {
+        "state": 3,
+        "flags": 255,
+        "set_id": 65535,
+        "idx_head": 4294967295,
+        "idx_tail": 4294962255,
+        "batt_mv": 65535,
+        "temp_c": -128,
+        "error": 255
+      },
+      "symbols": {
+        "state": null,
+        "flags": [
+          "STREAM_ACTIVE",
+          "REPLAY_RUNNING",
+          "CHARGING",
+          "USB_PRESENT",
+          "IMU_SATURATED",
+          "BUFFER_OVERWRITTEN",
+          "TIME_SET"
+        ]
+      }
+    },
+    {
+      "name": "status_extra_bytes",
+      "kind": "status",
+      "description": "Wie status_idle_usb, dazu ein Byte am Ende. Der Empfänger ignoriert es (Kap. 8).",
+      "assumptions": [
+        "F11"
+      ],
+      "decode_only": true,
+      "hex": "00080000000000000000000000007f00ff",
+      "fields": {
+        "state": 0,
+        "flags": 8,
+        "set_id": 0,
+        "idx_head": 0,
+        "idx_tail": 0,
+        "batt_mv": 0,
+        "temp_c": 127,
+        "error": 0
+      },
+      "symbols": {
+        "state": "IDLE",
+        "flags": [
+          "USB_PRESENT"
+        ]
+      }
+    }
+  ]
+}

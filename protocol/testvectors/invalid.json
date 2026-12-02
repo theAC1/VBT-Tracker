@@ -1,0 +1,128 @@
+{
+  "protocol": "0.2",
+  "source": "docs/02_software/ble-protokoll.md",
+  "generated_by": "protocol/tools/make_vectors.py",
+  "note": "Pakete, die ein Empfänger ablehnen oder übergehen muss. error ist der erwartete Grund.",
+  "vectors": [
+    {
+      "name": "info_29_bytes",
+      "kind": "info",
+      "description": "Info mit 29 statt 30 Byte.",
+      "hex": "000206070809a00140daff39295c8f3d03000000cdab3412b113f70005",
+      "error": "too_short"
+    },
+    {
+      "name": "status_15_bytes",
+      "kind": "status",
+      "description": "Status mit 15 statt 16 Byte.",
+      "hex": "00080000000000000000000000007f",
+      "error": "too_short"
+    },
+    {
+      "name": "request_empty",
+      "kind": "request",
+      "description": "Leerer Write auf Control.",
+      "hex": "",
+      "error": "too_short"
+    },
+    {
+      "name": "request_1_byte",
+      "kind": "request",
+      "description": "Anfrage ohne seq.",
+      "hex": "10",
+      "error": "too_short"
+    },
+    {
+      "name": "notify_2_bytes",
+      "kind": "response",
+      "description": "Antwort ohne Status.",
+      "hex": "1003",
+      "error": "too_short"
+    },
+    {
+      "name": "start_set_short_req",
+      "kind": "request",
+      "description": "START_SET mit 5 statt 6 Byte Nutzdaten. Der Sensor antwortet mit Status 2 (start_set_invalid_param_rsp in control.json).",
+      "assumptions": [
+        "F4"
+      ],
+      "hex": "10050100e80302",
+      "error": "bad_params"
+    },
+    {
+      "name": "stream_start_short_req",
+      "kind": "request",
+      "description": "STREAM_START mit 3 statt 4 Byte Nutzdaten.",
+      "assumptions": [
+        "F4"
+      ],
+      "hex": "200bffffff",
+      "error": "bad_params"
+    },
+    {
+      "name": "imu_config_short_rsp",
+      "kind": "response",
+      "description": "Antwort OK auf IMU_CONFIG mit 2 statt 6 Byte Nutzdaten.",
+      "assumptions": [
+        "F2"
+      ],
+      "hex": "220f00a001",
+      "error": "bad_params"
+    },
+    {
+      "name": "evt_button_no_payload",
+      "kind": "event",
+      "description": "EVT_BUTTON ohne das Byte art.",
+      "assumptions": [
+        "F4"
+      ],
+      "hex": "800000",
+      "error": "bad_params"
+    },
+    {
+      "name": "raw_empty",
+      "kind": "raw",
+      "description": "Leere Notification auf Raw.",
+      "hex": "",
+      "error": "too_short"
+    },
+    {
+      "name": "raw_header_15_bytes",
+      "kind": "raw",
+      "description": "Raw-Kopf mit 15 statt 16 Byte.",
+      "hex": "0100020000000000f0bb4c000c0d00",
+      "error": "too_short"
+    },
+    {
+      "name": "raw_missing_sample",
+      "kind": "raw",
+      "description": "Kopf sagt n = 13, es folgen aber nur 12 Samples.",
+      "hex": "0100020000000000f0bb4c000c0d00000000000001080000000007000100ffff01080300fdff07000200feff01080600faff07000300fdff01080900f7ff07000400fcff01080c00f4ff07000500fbff01080f00f1ff07000600faff01081200eeff07000700f9ff01081500ebff07000800f8ff01081800e8ff07000900f7ff01081b00e5ff07000a00f6ff01081e00e2ff07000b00f5ff01082100dfff0700",
+      "error": "too_short"
+    },
+    {
+      "name": "raw_cut_mid_sample",
+      "kind": "raw",
+      "description": "n = 1, vom Sample fehlt das letzte Byte.",
+      "hex": "0100020005000000347a4c00000100000500fbff01080f00f1ff07",
+      "error": "too_short"
+    },
+    {
+      "name": "raw_unknown_type",
+      "kind": "raw",
+      "description": "Raw-Typ 0x02 ist nicht bekannt. Kein Fehler der Verbindung: Der Empfänger übergeht das Paket (Kap. 8).",
+      "hex": "0200020005000000347a4c00000100000500fbff01080f00f1ff0700",
+      "error": "unknown_type"
+    },
+    {
+      "name": "raw_unknown_type_short",
+      "kind": "raw",
+      "description": "Unbekannter Raw-Typ mit nur 2 Byte. Der Typ wird vor der Länge geprüft, denn ein künftiger Pakettyp darf einen kürzeren Kopf haben. Der Empfänger übergeht das Paket (Kap. 8).",
+      "assumptions": [
+        "F13"
+      ],
+      "hex": "0200",
+      "error": "unknown_type"
+    }
+  ]
+}

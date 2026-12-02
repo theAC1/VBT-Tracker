@@ -1,0 +1,833 @@
+{
+  "protocol": "0.2",
+  "source": "docs/02_software/ble-protokoll.md",
+  "generated_by": "protocol/tools/make_vectors.py",
+  "note": "Synthetische Testdaten, keine Messwerte. Nicht von Hand ändern.",
+  "vectors": [
+    {
+      "name": "raw_mtu247_first",
+      "kind": "raw",
+      "description": "Erstes Paket von Satz 1 bei MTU 247: 19 Samples, 16 + 19 * 12 = 244 Byte. Die Zeit gehört zum letzten Sample (t_off 18): 5000000 + 18 * 2404 = 5043272.",
+      "hex": "010001000000000048f44c00121300000000000001080000000007000100ffff01080300fdff07000200feff01080600faff07000300fdff01080900f7ff07000400fcff01080c00f4ff07000500fbff01080f00f1ff07000600faff01081200eeff07000700f9ff01081500ebff07000800f8ff01081800e8ff07000900f7ff01081b00e5ff07000a00f6ff01081e00e2ff07000b00f5ff01082100dfff07000c00f4ff01082400dcff07000d00f3ff01082700d9ff07000e00f2ff01082a00d6ff07000f00f1ff01082d00d3ff07001000f0ff01083000d0ff07001100efff01083300cdff07001200eeff01083600caff0700",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 1,
+        "sample_index": 0,
+        "t_us": 5043272,
+        "t_off": 18,
+        "n": 19,
+        "samples": [
+          [0, 0, 2049, 0, 0, 7],
+          [1, -1, 2049, 3, -3, 7],
+          [2, -2, 2049, 6, -6, 7],
+          [3, -3, 2049, 9, -9, 7],
+          [4, -4, 2049, 12, -12, 7],
+          [5, -5, 2049, 15, -15, 7],
+          [6, -6, 2049, 18, -18, 7],
+          [7, -7, 2049, 21, -21, 7],
+          [8, -8, 2049, 24, -24, 7],
+          [9, -9, 2049, 27, -27, 7],
+          [10, -10, 2049, 30, -30, 7],
+          [11, -11, 2049, 33, -33, 7],
+          [12, -12, 2049, 36, -36, 7],
+          [13, -13, 2049, 39, -39, 7],
+          [14, -14, 2049, 42, -42, 7],
+          [15, -15, 2049, 45, -45, 7],
+          [16, -16, 2049, 48, -48, 7],
+          [17, -17, 2049, 51, -51, 7],
+          [18, -18, 2049, 54, -54, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 18,
+        "t_us": 5043272
+      }
+    },
+    {
+      "name": "raw_mtu247_second",
+      "kind": "raw",
+      "description": "Folgt lückenlos auf raw_mtu247_first: sample_index 19, Zeit von Sample 37: 5000000 + 37 * 2404 = 5088948.",
+      "hex": "0100010013000000b4a64d00121300001300edff01083900c7ff07001400ecff01083c00c4ff07001500ebff01083f00c1ff07001600eaff01084200beff07001700e9ff01084500bbff07001800e8ff01084800b8ff07001900e7ff01084b00b5ff07001a00e6ff01084e00b2ff07001b00e5ff01085100afff07001c00e4ff01085400acff07001d00e3ff01085700a9ff07001e00e2ff01085a00a6ff07001f00e1ff01085d00a3ff07002000e0ff01086000a0ff07002100dfff010863009dff07002200deff010866009aff07002300ddff0108690097ff07002400dcff01086c0094ff07002500dbff01086f0091ff0700",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 1,
+        "sample_index": 19,
+        "t_us": 5088948,
+        "t_off": 18,
+        "n": 19,
+        "samples": [
+          [19, -19, 2049, 57, -57, 7],
+          [20, -20, 2049, 60, -60, 7],
+          [21, -21, 2049, 63, -63, 7],
+          [22, -22, 2049, 66, -66, 7],
+          [23, -23, 2049, 69, -69, 7],
+          [24, -24, 2049, 72, -72, 7],
+          [25, -25, 2049, 75, -75, 7],
+          [26, -26, 2049, 78, -78, 7],
+          [27, -27, 2049, 81, -81, 7],
+          [28, -28, 2049, 84, -84, 7],
+          [29, -29, 2049, 87, -87, 7],
+          [30, -30, 2049, 90, -90, 7],
+          [31, -31, 2049, 93, -93, 7],
+          [32, -32, 2049, 96, -96, 7],
+          [33, -33, 2049, 99, -99, 7],
+          [34, -34, 2049, 102, -102, 7],
+          [35, -35, 2049, 105, -105, 7],
+          [36, -36, 2049, 108, -108, 7],
+          [37, -37, 2049, 111, -111, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 37,
+        "t_us": 5088948
+      }
+    },
+    {
+      "name": "raw_mtu185_first",
+      "kind": "raw",
+      "description": "Erstes Paket von Satz 2 bei MTU 185: 13 Samples, 16 + 13 * 12 = 172 Byte. Zeit von Sample 12: 5000000 + 12 * 2404 = 5028848.",
+      "hex": "0100020000000000f0bb4c000c0d00000000000001080000000007000100ffff01080300fdff07000200feff01080600faff07000300fdff01080900f7ff07000400fcff01080c00f4ff07000500fbff01080f00f1ff07000600faff01081200eeff07000700f9ff01081500ebff07000800f8ff01081800e8ff07000900f7ff01081b00e5ff07000a00f6ff01081e00e2ff07000b00f5ff01082100dfff07000c00f4ff01082400dcff0700",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 2,
+        "sample_index": 0,
+        "t_us": 5028848,
+        "t_off": 12,
+        "n": 13,
+        "samples": [
+          [0, 0, 2049, 0, 0, 7],
+          [1, -1, 2049, 3, -3, 7],
+          [2, -2, 2049, 6, -6, 7],
+          [3, -3, 2049, 9, -9, 7],
+          [4, -4, 2049, 12, -12, 7],
+          [5, -5, 2049, 15, -15, 7],
+          [6, -6, 2049, 18, -18, 7],
+          [7, -7, 2049, 21, -21, 7],
+          [8, -8, 2049, 24, -24, 7],
+          [9, -9, 2049, 27, -27, 7],
+          [10, -10, 2049, 30, -30, 7],
+          [11, -11, 2049, 33, -33, 7],
+          [12, -12, 2049, 36, -36, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 12,
+        "t_us": 5028848
+      }
+    },
+    {
+      "name": "raw_mtu185_gap",
+      "kind": "raw",
+      "description": "Folgt auf raw_mtu185_first (Samples 0 bis 12). Die Samples 13 bis 17 gingen verloren: sample_index springt auf 18, GAP ist gesetzt, die Lücke ist 5 Samples lang.",
+      "hex": "0102020012000000f8644d000c0d00001200eeff01083600caff07001300edff01083900c7ff07001400ecff01083c00c4ff07001500ebff01083f00c1ff07001600eaff01084200beff07001700e9ff01084500bbff07001800e8ff01084800b8ff07001900e7ff01084b00b5ff07001a00e6ff01084e00b2ff07001b00e5ff01085100afff07001c00e4ff01085400acff07001d00e3ff01085700a9ff07001e00e2ff01085a00a6ff0700",
+      "fields": {
+        "type": 1,
+        "flags": 2,
+        "set_id": 2,
+        "sample_index": 18,
+        "t_us": 5072120,
+        "t_off": 12,
+        "n": 13,
+        "samples": [
+          [18, -18, 2049, 54, -54, 7],
+          [19, -19, 2049, 57, -57, 7],
+          [20, -20, 2049, 60, -60, 7],
+          [21, -21, 2049, 63, -63, 7],
+          [22, -22, 2049, 66, -66, 7],
+          [23, -23, 2049, 69, -69, 7],
+          [24, -24, 2049, 72, -72, 7],
+          [25, -25, 2049, 75, -75, 7],
+          [26, -26, 2049, 78, -78, 7],
+          [27, -27, 2049, 81, -81, 7],
+          [28, -28, 2049, 84, -84, 7],
+          [29, -29, 2049, 87, -87, 7],
+          [30, -30, 2049, 90, -90, 7]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "GAP"
+        ]
+      },
+      "anchor": {
+        "sample_index": 30,
+        "t_us": 5072120
+      }
+    },
+    {
+      "name": "raw_last_partial",
+      "kind": "raw",
+      "description": "Folgt auf raw_mtu185_gap. Letztes Paket von Satz 2, nicht voll: Samples 31 bis 37 mit LAST.",
+      "hex": "010402001f000000b4a64d00060700001f00e1ff01085d00a3ff07002000e0ff01086000a0ff07002100dfff010863009dff07002200deff010866009aff07002300ddff0108690097ff07002400dcff01086c0094ff07002500dbff01086f0091ff0700",
+      "fields": {
+        "type": 1,
+        "flags": 4,
+        "set_id": 2,
+        "sample_index": 31,
+        "t_us": 5088948,
+        "t_off": 6,
+        "n": 7,
+        "samples": [
+          [31, -31, 2049, 93, -93, 7],
+          [32, -32, 2049, 96, -96, 7],
+          [33, -33, 2049, 99, -99, 7],
+          [34, -34, 2049, 102, -102, 7],
+          [35, -35, 2049, 105, -105, 7],
+          [36, -36, 2049, 108, -108, 7],
+          [37, -37, 2049, 111, -111, 7]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "LAST"
+        ]
+      },
+      "anchor": {
+        "sample_index": 37,
+        "t_us": 5088948
+      }
+    },
+    {
+      "name": "raw_last_empty",
+      "kind": "raw",
+      "description": "Annahme: Sind beim STOP_SET alle Samples schon gesendet, kommt ein leeres Paket mit LAST. n = 0, t_off = 0xFF, sample_index = Anzahl Samples des Satzes (hier 38). Variante zu raw_last_partial, nicht dessen Folge.",
+      "assumptions": [
+        "F7",
+        "F8"
+      ],
+      "hex": "010402002600000000000000ff000000",
+      "fields": {
+        "type": 1,
+        "flags": 4,
+        "set_id": 2,
+        "sample_index": 38,
+        "t_us": 0,
+        "t_off": 255,
+        "n": 0,
+        "samples": []
+      },
+      "symbols": {
+        "flags": [
+          "LAST"
+        ]
+      },
+      "anchor": null
+    },
+    {
+      "name": "raw_mtu31_single",
+      "kind": "raw",
+      "description": "Kleinstes Paket mit Daten: MTU 31, ein Sample (Index 5 von Satz 2), 16 + 1 * 12 = 28 Byte. Zeit: 5000000 + 5 * 2404 = 5012020.",
+      "hex": "0100020005000000347a4c00000100000500fbff01080f00f1ff0700",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 2,
+        "sample_index": 5,
+        "t_us": 5012020,
+        "t_off": 0,
+        "n": 1,
+        "samples": [
+          [5, -5, 2049, 15, -15, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 5,
+        "t_us": 5012020
+      }
+    },
+    {
+      "name": "raw_mtu185_replay",
+      "kind": "raw",
+      "description": "Nachlieferung aus dem Puffer, Samples 260 bis 272 von Satz 5. Letzter Zeitanker im Paket ist Sample 271 (271 mod 8 = 7), also t_off 11 und t_us: 5000000 + 271 * 2404 = 5651484.",
+      "hex": "01010500040100001c3c56000b0d00000401fcfe01080c03f4fc07000501fbfe01080f03f1fc07000601fafe01081203eefc07000701f9fe01081503ebfc07000801f8fe01081803e8fc07000901f7fe01081b03e5fc07000a01f6fe01081e03e2fc07000b01f5fe01082103dffc07000c01f4fe01082403dcfc07000d01f3fe01082703d9fc07000e01f2fe01082a03d6fc07000f01f1fe01082d03d3fc07001001f0fe01083003d0fc0700",
+      "fields": {
+        "type": 1,
+        "flags": 1,
+        "set_id": 5,
+        "sample_index": 260,
+        "t_us": 5651484,
+        "t_off": 11,
+        "n": 13,
+        "samples": [
+          [260, -260, 2049, 780, -780, 7],
+          [261, -261, 2049, 783, -783, 7],
+          [262, -262, 2049, 786, -786, 7],
+          [263, -263, 2049, 789, -789, 7],
+          [264, -264, 2049, 792, -792, 7],
+          [265, -265, 2049, 795, -795, 7],
+          [266, -266, 2049, 798, -798, 7],
+          [267, -267, 2049, 801, -801, 7],
+          [268, -268, 2049, 804, -804, 7],
+          [269, -269, 2049, 807, -807, 7],
+          [270, -270, 2049, 810, -810, 7],
+          [271, -271, 2049, 813, -813, 7],
+          [272, -272, 2049, 816, -816, 7]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "REPLAY"
+        ]
+      },
+      "anchor": {
+        "sample_index": 271,
+        "t_us": 5651484
+      }
+    },
+    {
+      "name": "raw_mtu185_replay_gap",
+      "kind": "raw",
+      "description": "Nachlieferung, der angefragte Index war schon überschrieben: Start beim ältesten Sample 4000 mit REPLAY und GAP (Kap. 6). Zeitanker ist Sample 4007 (t_off 7): 5000000 + 4007 * 2404 = 14632828.",
+      "hex": "01030500a00f00007c47df00070d0000a00f60f00108e02e20d10700a10f5ff00108e32e1dd10700a20f5ef00108e62e1ad10700a30f5df00108e92e17d10700a40f5cf00108ec2e14d10700a50f5bf00108ef2e11d10700a60f5af00108f22e0ed10700a70f59f00108f52e0bd10700a80f58f00108f82e08d10700a90f57f00108fb2e05d10700aa0f56f00108fe2e02d10700ab0f55f00108012fffd00700ac0f54f00108042ffcd00700",
+      "fields": {
+        "type": 1,
+        "flags": 3,
+        "set_id": 5,
+        "sample_index": 4000,
+        "t_us": 14632828,
+        "t_off": 7,
+        "n": 13,
+        "samples": [
+          [4000, -4000, 2049, 12000, -12000, 7],
+          [4001, -4001, 2049, 12003, -12003, 7],
+          [4002, -4002, 2049, 12006, -12006, 7],
+          [4003, -4003, 2049, 12009, -12009, 7],
+          [4004, -4004, 2049, 12012, -12012, 7],
+          [4005, -4005, 2049, 12015, -12015, 7],
+          [4006, -4006, 2049, 12018, -12018, 7],
+          [4007, -4007, 2049, 12021, -12021, 7],
+          [4008, -4008, 2049, 12024, -12024, 7],
+          [4009, -4009, 2049, 12027, -12027, 7],
+          [4010, -4010, 2049, 12030, -12030, 7],
+          [4011, -4011, 2049, 12033, -12033, 7],
+          [4012, -4012, 2049, 12036, -12036, 7]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "REPLAY",
+          "GAP"
+        ]
+      },
+      "anchor": {
+        "sample_index": 4007,
+        "t_us": 14632828
+      }
+    },
+    {
+      "name": "raw_replay_last",
+      "kind": "raw",
+      "description": "Folgt auf raw_mtu185_replay_gap. Das letzte Paket von Satz 5 wird nachgeliefert: Samples 4013 bis 4015 mit REPLAY und LAST. Annahme: LAST steht auch bei der Nachlieferung.",
+      "assumptions": [
+        "V3"
+      ],
+      "hex": "01050500ad0f00009c92df0002030000ad0f53f00108072ff9d00700ae0f52f001080a2ff6d00700af0f51f001080d2ff3d00700",
+      "fields": {
+        "type": 1,
+        "flags": 5,
+        "set_id": 5,
+        "sample_index": 4013,
+        "t_us": 14652060,
+        "t_off": 2,
+        "n": 3,
+        "samples": [
+          [4013, -4013, 2049, 12039, -12039, 7],
+          [4014, -4014, 2049, 12042, -12042, 7],
+          [4015, -4015, 2049, 12045, -12045, 7]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "REPLAY",
+          "LAST"
+        ]
+      },
+      "anchor": {
+        "sample_index": 4015,
+        "t_us": 14652060
+      }
+    },
+    {
+      "name": "raw_mtu104_no_time",
+      "kind": "raw",
+      "description": "Nachlieferung bei MTU 104 (7 Samples), Samples 8 bis 14. Darin liegt kein Zeitanker (die Anker sind 7 und 15): t_off = 0xFF. Annahme: t_us ist dann 0.",
+      "assumptions": [
+        "F7"
+      ],
+      "hex": "010105000800000000000000ff0700000800f8ff01081800e8ff07000900f7ff01081b00e5ff07000a00f6ff01081e00e2ff07000b00f5ff01082100dfff07000c00f4ff01082400dcff07000d00f3ff01082700d9ff07000e00f2ff01082a00d6ff0700",
+      "fields": {
+        "type": 1,
+        "flags": 1,
+        "set_id": 5,
+        "sample_index": 8,
+        "t_us": 0,
+        "t_off": 255,
+        "n": 7,
+        "samples": [
+          [8, -8, 2049, 24, -24, 7],
+          [9, -9, 2049, 27, -27, 7],
+          [10, -10, 2049, 30, -30, 7],
+          [11, -11, 2049, 33, -33, 7],
+          [12, -12, 2049, 36, -36, 7],
+          [13, -13, 2049, 39, -39, 7],
+          [14, -14, 2049, 42, -42, 7]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "REPLAY"
+        ]
+      },
+      "anchor": null
+    },
+    {
+      "name": "raw_mtu104_live",
+      "kind": "raw",
+      "description": "Erstes Paket von Satz 6 bei MTU 104: 7 Samples, 16 + 7 * 12 = 100 Byte. Zeit von Sample 6: 5000000 + 6 * 2404 = 5014424.",
+      "hex": "010006000000000098834c00060700000000000001080000000007000100ffff01080300fdff07000200feff01080600faff07000300fdff01080900f7ff07000400fcff01080c00f4ff07000500fbff01080f00f1ff07000600faff01081200eeff0700",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 6,
+        "sample_index": 0,
+        "t_us": 5014424,
+        "t_off": 6,
+        "n": 7,
+        "samples": [
+          [0, 0, 2049, 0, 0, 7],
+          [1, -1, 2049, 3, -3, 7],
+          [2, -2, 2049, 6, -6, 7],
+          [3, -3, 2049, 9, -9, 7],
+          [4, -4, 2049, 12, -12, 7],
+          [5, -5, 2049, 15, -15, 7],
+          [6, -6, 2049, 18, -18, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 6,
+        "t_us": 5014424
+      }
+    },
+    {
+      "name": "raw_unknown_flag_bits",
+      "kind": "raw",
+      "description": "flags 0xF2: GAP und die unbekannten Bits 4 bis 7, die ein Sender nach v0.2 nie setzt. Der Empfänger ignoriert unbekannte Bits (Kap. 8).",
+      "hex": "01f206002c00000070e84d00000100002c00d4ff010884007cff0700",
+      "fields": {
+        "type": 1,
+        "flags": 242,
+        "set_id": 6,
+        "sample_index": 44,
+        "t_us": 5105776,
+        "t_off": 0,
+        "n": 1,
+        "samples": [
+          [44, -44, 2049, 132, -132, 7]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "GAP"
+        ]
+      },
+      "anchor": {
+        "sample_index": 44,
+        "t_us": 5105776
+      }
+    },
+    {
+      "name": "raw_sat_gyro",
+      "kind": "raw",
+      "description": "Kreisel am Anschlag: gx = 32764 (dort klemmt der Kreisel am Board) und gz = -32764. SAT ist gesetzt. Zeit von Sample 102: 5000000 + 102 * 2404 = 5245208.",
+      "assumptions": [
+        "F9"
+      ],
+      "hex": "010803006400000018095000020300000a00ecff01081e00d8ff07000a00ecff0108fc7fd8ff07000a00ecff01081e00d8ff0480",
+      "fields": {
+        "type": 1,
+        "flags": 8,
+        "set_id": 3,
+        "sample_index": 100,
+        "t_us": 5245208,
+        "t_off": 2,
+        "n": 3,
+        "samples": [
+          [10, -20, 2049, 30, -40, 7],
+          [10, -20, 2049, 32764, -40, 7],
+          [10, -20, 2049, 30, -40, -32764]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "SAT"
+        ]
+      },
+      "anchor": {
+        "sample_index": 102,
+        "t_us": 5245208
+      }
+    },
+    {
+      "name": "raw_sat_threshold",
+      "kind": "raw",
+      "description": "Genau an der Schwelle: 32700 (hier auf der Beschleunigung) und -32700 (Kreisel) gelten als Anschlag, SAT ist gesetzt.",
+      "assumptions": [
+        "F9"
+      ],
+      "hex": "0108030067000000e01b500001020000bc7f00000000000000000000000000000000000000004480",
+      "fields": {
+        "type": 1,
+        "flags": 8,
+        "set_id": 3,
+        "sample_index": 103,
+        "t_us": 5250016,
+        "t_off": 1,
+        "n": 2,
+        "samples": [
+          [32700, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, -32700]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "SAT"
+        ]
+      },
+      "anchor": {
+        "sample_index": 104,
+        "t_us": 5250016
+      }
+    },
+    {
+      "name": "raw_below_threshold",
+      "kind": "raw",
+      "description": "Knapp unter der Schwelle: 32699 und -32699 sind kein Anschlag, SAT ist nicht gesetzt.",
+      "assumptions": [
+        "F9"
+      ],
+      "hex": "0100030069000000a82e500001020000bb7f00000000000000000000000000000000000000004580",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 3,
+        "sample_index": 105,
+        "t_us": 5254824,
+        "t_off": 1,
+        "n": 2,
+        "samples": [
+          [32699, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, -32699]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 106,
+        "t_us": 5254824
+      }
+    },
+    {
+      "name": "raw_int16_extremes",
+      "kind": "raw",
+      "description": "Grösster und kleinster int16 (0x7FFF = ff7f, 0x8000 = 0080 auf der Leitung), dazu 0, 1, -1 (ffff) und 256 (0001). SAT ist gesetzt.",
+      "hex": "010803006b000000d44a500002030000ff7f008000000100ffff0001008000800080008000800080ff7fff7fff7fff7fff7fff7f",
+      "fields": {
+        "type": 1,
+        "flags": 8,
+        "set_id": 3,
+        "sample_index": 107,
+        "t_us": 5262036,
+        "t_off": 2,
+        "n": 3,
+        "samples": [
+          [32767, -32768, 0, 1, -1, 256],
+          [-32768, -32768, -32768, -32768, -32768, -32768],
+          [32767, 32767, 32767, 32767, 32767, 32767]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "SAT"
+        ]
+      },
+      "anchor": {
+        "sample_index": 109,
+        "t_us": 5262036
+      }
+    },
+    {
+      "name": "raw_max_header",
+      "kind": "raw",
+      "description": "Alle vier Flags (0x0F) und die grössten Werte im Kopf: set_id 65535, sample_index 0xFFFFFFFE, t_us 0xFFFFFFFF. Folgt keiner Regel.",
+      "hex": "010ffffffeffffffffffffff000100000080ff7fffff000001000180",
+      "fields": {
+        "type": 1,
+        "flags": 15,
+        "set_id": 65535,
+        "sample_index": 4294967294,
+        "t_us": 4294967295,
+        "t_off": 0,
+        "n": 1,
+        "samples": [
+          [-32768, 32767, -1, 0, 1, -32767]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "REPLAY",
+          "GAP",
+          "LAST",
+          "SAT"
+        ]
+      },
+      "anchor": {
+        "sample_index": 4294967294,
+        "t_us": 4294967295
+      }
+    },
+    {
+      "name": "raw_wrap_before",
+      "kind": "raw",
+      "description": "Kurz vor dem Überlauf von t_us. In Satz 4 gilt T0 = 4294930000. Zeit von Sample 12: 4294930000 + 12 * 2404 = 4294958848.",
+      "hex": "010004000000000000dfffff0c0d00000000000001080000000007000100ffff01080300fdff07000200feff01080600faff07000300fdff01080900f7ff07000400fcff01080c00f4ff07000500fbff01080f00f1ff07000600faff01081200eeff07000700f9ff01081500ebff07000800f8ff01081800e8ff07000900f7ff01081b00e5ff07000a00f6ff01081e00e2ff07000b00f5ff01082100dfff07000c00f4ff01082400dcff0700",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 4,
+        "sample_index": 0,
+        "t_us": 4294958848,
+        "t_off": 12,
+        "n": 13,
+        "samples": [
+          [0, 0, 2049, 0, 0, 7],
+          [1, -1, 2049, 3, -3, 7],
+          [2, -2, 2049, 6, -6, 7],
+          [3, -3, 2049, 9, -9, 7],
+          [4, -4, 2049, 12, -12, 7],
+          [5, -5, 2049, 15, -15, 7],
+          [6, -6, 2049, 18, -18, 7],
+          [7, -7, 2049, 21, -21, 7],
+          [8, -8, 2049, 24, -24, 7],
+          [9, -9, 2049, 27, -27, 7],
+          [10, -10, 2049, 30, -30, 7],
+          [11, -11, 2049, 33, -33, 7],
+          [12, -12, 2049, 36, -36, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 12,
+        "t_us": 4294958848
+      }
+    },
+    {
+      "name": "raw_wrap_after",
+      "kind": "raw",
+      "description": "Folgt auf raw_wrap_before, nach dem Überlauf. Zeit von Sample 25: 4294930000 + 25 * 2404 = 4294990100, davon die unteren 32 Bit: 4294990100 - 4294967296 = 22804. Die App löst den Überlauf auf (Kap. 4.4).",
+      "hex": "010004000d000000145900000c0d00000d00f3ff01082700d9ff07000e00f2ff01082a00d6ff07000f00f1ff01082d00d3ff07001000f0ff01083000d0ff07001100efff01083300cdff07001200eeff01083600caff07001300edff01083900c7ff07001400ecff01083c00c4ff07001500ebff01083f00c1ff07001600eaff01084200beff07001700e9ff01084500bbff07001800e8ff01084800b8ff07001900e7ff01084b00b5ff0700",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 4,
+        "sample_index": 13,
+        "t_us": 22804,
+        "t_off": 12,
+        "n": 13,
+        "samples": [
+          [13, -13, 2049, 39, -39, 7],
+          [14, -14, 2049, 42, -42, 7],
+          [15, -15, 2049, 45, -45, 7],
+          [16, -16, 2049, 48, -48, 7],
+          [17, -17, 2049, 51, -51, 7],
+          [18, -18, 2049, 54, -54, 7],
+          [19, -19, 2049, 57, -57, 7],
+          [20, -20, 2049, 60, -60, 7],
+          [21, -21, 2049, 63, -63, 7],
+          [22, -22, 2049, 66, -66, 7],
+          [23, -23, 2049, 69, -69, 7],
+          [24, -24, 2049, 72, -72, 7],
+          [25, -25, 2049, 75, -75, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 25,
+        "t_us": 22804
+      }
+    },
+    {
+      "name": "raw_trailing_bytes",
+      "kind": "raw",
+      "description": "Wie raw_mtu31_single, dazu zwei Bytes hinter den Samples. Der Empfänger ignoriert sie (Kap. 8).",
+      "decode_only": true,
+      "hex": "0100020005000000347a4c00000100000500fbff01080f00f1ff0700aabb",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 2,
+        "sample_index": 5,
+        "t_us": 5012020,
+        "t_off": 0,
+        "n": 1,
+        "samples": [
+          [5, -5, 2049, 15, -15, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 5,
+        "t_us": 5012020
+      }
+    },
+    {
+      "name": "raw_reserved_nonzero",
+      "kind": "raw",
+      "description": "Wie raw_mtu31_single, aber das reservierte Feld (Offset 14) ist 0x1234. Der Empfänger ignoriert es (Kap. 1).",
+      "decode_only": true,
+      "hex": "0100020005000000347a4c00000134120500fbff01080f00f1ff0700",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 2,
+        "sample_index": 5,
+        "t_us": 5012020,
+        "t_off": 0,
+        "n": 1,
+        "samples": [
+          [5, -5, 2049, 15, -15, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": {
+        "sample_index": 5,
+        "t_us": 5012020
+      }
+    },
+    {
+      "name": "raw_no_time_t_us_nonzero",
+      "kind": "raw",
+      "description": "Samples 16 bis 22 von Satz 5 ohne Zeit (t_off = 0xFF), in t_us steht trotzdem 0x12345678. Der Empfänger verwendet den Wert nicht.",
+      "assumptions": [
+        "F7"
+      ],
+      "decode_only": true,
+      "hex": "010105001000000078563412ff0700001000f0ff01083000d0ff07001100efff01083300cdff07001200eeff01083600caff07001300edff01083900c7ff07001400ecff01083c00c4ff07001500ebff01083f00c1ff07001600eaff01084200beff0700",
+      "fields": {
+        "type": 1,
+        "flags": 1,
+        "set_id": 5,
+        "sample_index": 16,
+        "t_us": 305419896,
+        "t_off": 255,
+        "n": 7,
+        "samples": [
+          [16, -16, 2049, 48, -48, 7],
+          [17, -17, 2049, 51, -51, 7],
+          [18, -18, 2049, 54, -54, 7],
+          [19, -19, 2049, 57, -57, 7],
+          [20, -20, 2049, 60, -60, 7],
+          [21, -21, 2049, 63, -63, 7],
+          [22, -22, 2049, 66, -66, 7]
+        ]
+      },
+      "symbols": {
+        "flags": [
+          "REPLAY"
+        ]
+      },
+      "anchor": null
+    },
+    {
+      "name": "raw_t_off_equals_n",
+      "kind": "raw",
+      "description": "Wie raw_mtu185_first, aber t_off = 13 bei n = 13: Das Sample, zu dem die Zeit gehören soll, liegt nicht im Paket. Annahme: Die Samples gelten, die Zeit nicht.",
+      "assumptions": [
+        "F10"
+      ],
+      "decode_only": true,
+      "hex": "0100020000000000f0bb4c000d0d00000000000001080000000007000100ffff01080300fdff07000200feff01080600faff07000300fdff01080900f7ff07000400fcff01080c00f4ff07000500fbff01080f00f1ff07000600faff01081200eeff07000700f9ff01081500ebff07000800f8ff01081800e8ff07000900f7ff01081b00e5ff07000a00f6ff01081e00e2ff07000b00f5ff01082100dfff07000c00f4ff01082400dcff0700",
+      "fields": {
+        "type": 1,
+        "flags": 0,
+        "set_id": 2,
+        "sample_index": 0,
+        "t_us": 5028848,
+        "t_off": 13,
+        "n": 13,
+        "samples": [
+          [0, 0, 2049, 0, 0, 7],
+          [1, -1, 2049, 3, -3, 7],
+          [2, -2, 2049, 6, -6, 7],
+          [3, -3, 2049, 9, -9, 7],
+          [4, -4, 2049, 12, -12, 7],
+          [5, -5, 2049, 15, -15, 7],
+          [6, -6, 2049, 18, -18, 7],
+          [7, -7, 2049, 21, -21, 7],
+          [8, -8, 2049, 24, -24, 7],
+          [9, -9, 2049, 27, -27, 7],
+          [10, -10, 2049, 30, -30, 7],
+          [11, -11, 2049, 33, -33, 7],
+          [12, -12, 2049, 36, -36, 7]
+        ]
+      },
+      "symbols": {
+        "flags": []
+      },
+      "anchor": null
+    },
+    {
+      "name": "raw_empty_with_t_off",
+      "kind": "raw",
+      "description": "Wie raw_last_empty, aber t_off = 0 bei n = 0. Ein leeres Paket kann keine Zeit tragen, der Empfänger liest es als Paket ohne Zeit.",
+      "assumptions": [
+        "F8",
+        "F10"
+      ],
+      "decode_only": true,
+      "hex": "01040200260000000000000000000000",
+      "fields": {
+        "type": 1,
+        "flags": 4,
+        "set_id": 2,
+        "sample_index": 38,
+        "t_us": 0,
+        "t_off": 0,
+        "n": 0,
+        "samples": []
+      },
+      "symbols": {
+        "flags": [
+          "LAST"
+        ]
+      },
+      "anchor": null
+    }
+  ]
+}

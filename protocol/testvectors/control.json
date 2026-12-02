@@ -1,0 +1,973 @@
+{
+  "protocol": "0.2",
+  "source": "docs/02_software/ble-protokoll.md",
+  "generated_by": "protocol/tools/make_vectors.py",
+  "note": "Synthetische Testdaten, keine Messwerte. Nicht von Hand ändern.",
+  "vectors": [
+    {
+      "name": "ping_req",
+      "kind": "request",
+      "description": "PING mit vier Byte Nutzdaten.",
+      "hex": "0101deadbeef",
+      "fields": {
+        "opcode": 1,
+        "seq": 1,
+        "payload_hex": "deadbeef",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "PING"
+      }
+    },
+    {
+      "name": "ping_rsp",
+      "kind": "response",
+      "description": "Die Antwort sendet die Nutzdaten zurück.",
+      "answers": "ping_req",
+      "hex": "010100deadbeef",
+      "fields": {
+        "opcode": 1,
+        "seq": 1,
+        "status": 0,
+        "payload_hex": "deadbeef",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "PING",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "ping_empty_req",
+      "kind": "request",
+      "description": "PING ohne Nutzdaten, seq 0.",
+      "hex": "0100",
+      "fields": {
+        "opcode": 1,
+        "seq": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "PING"
+      }
+    },
+    {
+      "name": "ping_empty_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "answers": "ping_empty_req",
+      "hex": "010000",
+      "fields": {
+        "opcode": 1,
+        "seq": 0,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "PING",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "set_time_req",
+      "kind": "request",
+      "description": "SET_TIME auf 02.12.2026 12:00:00 UTC = 1796212800 = 0x6B100840.",
+      "hex": "02024008106b",
+      "fields": {
+        "opcode": 2,
+        "seq": 2,
+        "payload_hex": "4008106b",
+        "params": {
+          "unix_s": 1796212800
+        }
+      },
+      "symbols": {
+        "opcode": "SET_TIME"
+      }
+    },
+    {
+      "name": "set_time_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "answers": "set_time_req",
+      "hex": "020200",
+      "fields": {
+        "opcode": 2,
+        "seq": 2,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "SET_TIME",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "start_set_req",
+      "kind": "request",
+      "description": "START_SET: Satz 1, Last 100,0 kg (1000 = 0x03E8), Übung 2, reserviertes Byte 0.",
+      "hex": "10030100e8030200",
+      "fields": {
+        "opcode": 16,
+        "seq": 3,
+        "payload_hex": "0100e8030200",
+        "params": {
+          "set_id": 1,
+          "last_dag": 1000,
+          "exercise_id": 2
+        }
+      },
+      "symbols": {
+        "opcode": "START_SET"
+      }
+    },
+    {
+      "name": "start_set_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "answers": "start_set_req",
+      "hex": "100300",
+      "fields": {
+        "opcode": 16,
+        "seq": 3,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "START_SET",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "start_set_in_set_req",
+      "kind": "request",
+      "description": "START_SET, während schon ein Satz läuft. set_id 0x0102 prüft die Byte-Reihenfolge.",
+      "hex": "100402010000ff00",
+      "fields": {
+        "opcode": 16,
+        "seq": 4,
+        "payload_hex": "02010000ff00",
+        "params": {
+          "set_id": 258,
+          "last_dag": 0,
+          "exercise_id": 255
+        }
+      },
+      "symbols": {
+        "opcode": "START_SET"
+      }
+    },
+    {
+      "name": "start_set_in_set_rsp",
+      "kind": "response",
+      "description": "Status 3: im aktuellen Zustand nicht erlaubt.",
+      "answers": "start_set_in_set_req",
+      "hex": "100403",
+      "fields": {
+        "opcode": 16,
+        "seq": 4,
+        "status": 3,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "START_SET",
+        "status": "NOT_ALLOWED"
+      }
+    },
+    {
+      "name": "start_set_invalid_param_rsp",
+      "kind": "response",
+      "description": "Status 2 auf ein START_SET mit zu kurzen Nutzdaten (die Anfrage steht in invalid.json als start_set_short_req).",
+      "assumptions": [
+        "F4"
+      ],
+      "hex": "100502",
+      "fields": {
+        "opcode": 16,
+        "seq": 5,
+        "status": 2,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "START_SET",
+        "status": "INVALID_PARAM"
+      }
+    },
+    {
+      "name": "start_set_hardware_error_rsp",
+      "kind": "response",
+      "description": "Status 7: Hardwarefehler, zum Beispiel wenn die IMU nicht startet.",
+      "hex": "100607",
+      "fields": {
+        "opcode": 16,
+        "seq": 6,
+        "status": 7,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "START_SET",
+        "status": "HARDWARE_ERROR"
+      }
+    },
+    {
+      "name": "stop_set_req",
+      "kind": "request",
+      "description": "STOP_SET.",
+      "hex": "1107",
+      "fields": {
+        "opcode": 17,
+        "seq": 7,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "STOP_SET"
+      }
+    },
+    {
+      "name": "stop_set_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "answers": "stop_set_req",
+      "hex": "110700",
+      "fields": {
+        "opcode": 17,
+        "seq": 7,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "STOP_SET",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "end_session_req",
+      "kind": "request",
+      "description": "END_SESSION.",
+      "hex": "1208",
+      "fields": {
+        "opcode": 18,
+        "seq": 8,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "END_SESSION"
+      }
+    },
+    {
+      "name": "end_session_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "answers": "end_session_req",
+      "hex": "120800",
+      "fields": {
+        "opcode": 18,
+        "seq": 8,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "END_SESSION",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "set_load_req",
+      "kind": "request",
+      "description": "SET_LOAD mit 150,0 kg (1500 = 0x05DC). Phase M4.",
+      "hex": "1309dc05",
+      "fields": {
+        "opcode": 19,
+        "seq": 9,
+        "payload_hex": "dc05",
+        "params": {
+          "last_dag": 1500
+        }
+      },
+      "symbols": {
+        "opcode": "SET_LOAD"
+      }
+    },
+    {
+      "name": "set_load_rsp",
+      "kind": "response",
+      "description": "Status 5: nicht unterstützt. So antwortet die Test-Firmware für M1.",
+      "answers": "set_load_req",
+      "hex": "130905",
+      "fields": {
+        "opcode": 19,
+        "seq": 9,
+        "status": 5,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "SET_LOAD",
+        "status": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "stream_start_live_req",
+      "kind": "request",
+      "description": "STREAM_START nur live (ab_index 0xFFFFFFFF).",
+      "hex": "200affffffff",
+      "fields": {
+        "opcode": 32,
+        "seq": 10,
+        "payload_hex": "ffffffff",
+        "params": {
+          "ab_index": 4294967295
+        }
+      },
+      "symbols": {
+        "opcode": "STREAM_START"
+      }
+    },
+    {
+      "name": "stream_start_live_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "answers": "stream_start_live_req",
+      "hex": "200a00",
+      "fields": {
+        "opcode": 32,
+        "seq": 10,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "STREAM_START",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "stream_start_replay_req",
+      "kind": "request",
+      "description": "STREAM_START mit Nachlieferung ab Index 4280 (0x000010B8), wie nach einem Verbindungsabbruch.",
+      "hex": "200bb8100000",
+      "fields": {
+        "opcode": 32,
+        "seq": 11,
+        "payload_hex": "b8100000",
+        "params": {
+          "ab_index": 4280
+        }
+      },
+      "symbols": {
+        "opcode": "STREAM_START"
+      }
+    },
+    {
+      "name": "stream_start_replay_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "answers": "stream_start_replay_req",
+      "hex": "200b00",
+      "fields": {
+        "opcode": 32,
+        "seq": 11,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "STREAM_START",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "stream_start_small_mtu_req",
+      "kind": "request",
+      "description": "STREAM_START ab Index 0 bei einer MTU unter 31.",
+      "hex": "200c00000000",
+      "fields": {
+        "opcode": 32,
+        "seq": 12,
+        "payload_hex": "00000000",
+        "params": {
+          "ab_index": 0
+        }
+      },
+      "symbols": {
+        "opcode": "STREAM_START"
+      }
+    },
+    {
+      "name": "stream_start_small_mtu_rsp",
+      "kind": "response",
+      "description": "Status 6: MTU zu klein (Kap. 4.4).",
+      "answers": "stream_start_small_mtu_req",
+      "hex": "200c06",
+      "fields": {
+        "opcode": 32,
+        "seq": 12,
+        "status": 6,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "STREAM_START",
+        "status": "MTU_TOO_SMALL"
+      }
+    },
+    {
+      "name": "stream_start_busy_rsp",
+      "kind": "response",
+      "description": "Status 4: beschäftigt. Wann der Sensor das meldet, legt das Protokoll nicht fest, der Vektor prüft nur die Kodierung.",
+      "hex": "200d04",
+      "fields": {
+        "opcode": 32,
+        "seq": 13,
+        "status": 4,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "STREAM_START",
+        "status": "BUSY"
+      }
+    },
+    {
+      "name": "stream_stop_req",
+      "kind": "request",
+      "description": "STREAM_STOP.",
+      "hex": "210e",
+      "fields": {
+        "opcode": 33,
+        "seq": 14,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "STREAM_STOP"
+      }
+    },
+    {
+      "name": "stream_stop_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "answers": "stream_stop_req",
+      "hex": "210e00",
+      "fields": {
+        "opcode": 33,
+        "seq": 14,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "STREAM_STOP",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "imu_config_req",
+      "kind": "request",
+      "description": "IMU_CONFIG: 416 Hz (0x01A0), ±16 g, reserviertes Byte 0, ±2000 dps (0x07D0).",
+      "assumptions": [
+        "F2"
+      ],
+      "hex": "220fa0011000d007",
+      "fields": {
+        "opcode": 34,
+        "seq": 15,
+        "payload_hex": "a0011000d007",
+        "params": {
+          "odr_hz": 416,
+          "acc_range_g": 16,
+          "gyro_range_dps": 2000
+        }
+      },
+      "symbols": {
+        "opcode": "IMU_CONFIG"
+      }
+    },
+    {
+      "name": "imu_config_rsp",
+      "kind": "response",
+      "description": "Antwort OK mit den tatsächlich gesetzten Werten. Annahme: gleicher Aufbau wie die Anfrage.",
+      "assumptions": [
+        "F2"
+      ],
+      "answers": "imu_config_req",
+      "hex": "220f00a0011000d007",
+      "fields": {
+        "opcode": 34,
+        "seq": 15,
+        "status": 0,
+        "payload_hex": "a0011000d007",
+        "params": {
+          "odr_hz": 416,
+          "acc_range_g": 16,
+          "gyro_range_dps": 2000
+        }
+      },
+      "symbols": {
+        "opcode": "IMU_CONFIG",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "imu_config_unsupported_req",
+      "kind": "request",
+      "description": "IMU_CONFIG: 208 Hz, ±8 g, ±1000 dps.",
+      "assumptions": [
+        "F2",
+        "W4"
+      ],
+      "hex": "2210d0000800e803",
+      "fields": {
+        "opcode": 34,
+        "seq": 16,
+        "payload_hex": "d0000800e803",
+        "params": {
+          "odr_hz": 208,
+          "acc_range_g": 8,
+          "gyro_range_dps": 1000
+        }
+      },
+      "symbols": {
+        "opcode": "IMU_CONFIG"
+      }
+    },
+    {
+      "name": "imu_config_unsupported_rsp",
+      "kind": "response",
+      "description": "Status 5: nicht unterstützt. So antwortet die Test-Firmware, sie läuft fest mit 416 Hz. Annahme: Eine Fehlerantwort trägt keine Nutzdaten.",
+      "assumptions": [
+        "F2",
+        "W4"
+      ],
+      "answers": "imu_config_unsupported_req",
+      "hex": "221005",
+      "fields": {
+        "opcode": 34,
+        "seq": 16,
+        "status": 5,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "IMU_CONFIG",
+        "status": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "cal_write_req",
+      "kind": "request",
+      "description": "CAL_WRITE (reserviert für M4). Die Nutzdaten sind im Protokoll noch nicht festgelegt, der Vektor hat keine.",
+      "assumptions": [
+        "F6"
+      ],
+      "hex": "3011",
+      "fields": {
+        "opcode": 48,
+        "seq": 17,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "CAL_WRITE"
+      }
+    },
+    {
+      "name": "cal_write_rsp",
+      "kind": "response",
+      "description": "Status 5: nicht unterstützt.",
+      "assumptions": [
+        "F6"
+      ],
+      "answers": "cal_write_req",
+      "hex": "301105",
+      "fields": {
+        "opcode": 48,
+        "seq": 17,
+        "status": 5,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "CAL_WRITE",
+        "status": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "cal_read_req",
+      "kind": "request",
+      "description": "CAL_READ (reserviert für M4), ohne Nutzdaten.",
+      "assumptions": [
+        "F6"
+      ],
+      "hex": "3112",
+      "fields": {
+        "opcode": 49,
+        "seq": 18,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "CAL_READ"
+      }
+    },
+    {
+      "name": "cal_read_rsp",
+      "kind": "response",
+      "description": "Status 5: nicht unterstützt.",
+      "assumptions": [
+        "F6"
+      ],
+      "answers": "cal_read_req",
+      "hex": "311205",
+      "fields": {
+        "opcode": 49,
+        "seq": 18,
+        "status": 5,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "CAL_READ",
+        "status": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "identify_req",
+      "kind": "request",
+      "description": "IDENTIFY, die LED blinkt. Annahme: keine Nutzdaten.",
+      "assumptions": [
+        "F6"
+      ],
+      "hex": "4013",
+      "fields": {
+        "opcode": 64,
+        "seq": 19,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "IDENTIFY"
+      }
+    },
+    {
+      "name": "identify_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "assumptions": [
+        "F6"
+      ],
+      "answers": "identify_req",
+      "hex": "401300",
+      "fields": {
+        "opcode": 64,
+        "seq": 19,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "IDENTIFY",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "enter_dfu_req",
+      "kind": "request",
+      "description": "ENTER_DFU (M5). Annahme: keine Nutzdaten.",
+      "assumptions": [
+        "F6"
+      ],
+      "hex": "5014",
+      "fields": {
+        "opcode": 80,
+        "seq": 20,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "ENTER_DFU"
+      }
+    },
+    {
+      "name": "enter_dfu_rsp",
+      "kind": "response",
+      "description": "Status 5: nicht unterstützt.",
+      "assumptions": [
+        "F6"
+      ],
+      "answers": "enter_dfu_req",
+      "hex": "501405",
+      "fields": {
+        "opcode": 80,
+        "seq": 20,
+        "status": 5,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "ENTER_DFU",
+        "status": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "reboot_req",
+      "kind": "request",
+      "description": "REBOOT mit dem grössten seq 255.",
+      "hex": "51ff",
+      "fields": {
+        "opcode": 81,
+        "seq": 255,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "REBOOT"
+      }
+    },
+    {
+      "name": "reboot_rsp",
+      "kind": "response",
+      "description": "Antwort OK ohne Nutzdaten.",
+      "answers": "reboot_req",
+      "hex": "51ff00",
+      "fields": {
+        "opcode": 81,
+        "seq": 255,
+        "status": 0,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "REBOOT",
+        "status": "OK"
+      }
+    },
+    {
+      "name": "rep_replay_req",
+      "kind": "request",
+      "description": "REP_REPLAY für Satz 3 (reserviert für M4).",
+      "hex": "60160300",
+      "fields": {
+        "opcode": 96,
+        "seq": 22,
+        "payload_hex": "0300",
+        "params": {
+          "set_id": 3
+        }
+      },
+      "symbols": {
+        "opcode": "REP_REPLAY"
+      }
+    },
+    {
+      "name": "rep_replay_rsp",
+      "kind": "response",
+      "description": "Status 5: nicht unterstützt.",
+      "answers": "rep_replay_req",
+      "hex": "601605",
+      "fields": {
+        "opcode": 96,
+        "seq": 22,
+        "status": 5,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "REP_REPLAY",
+        "status": "NOT_SUPPORTED"
+      }
+    },
+    {
+      "name": "unknown_opcode_req",
+      "kind": "request",
+      "description": "Opcode 0x7F steht nicht in der Tabelle.",
+      "hex": "7f1701",
+      "fields": {
+        "opcode": 127,
+        "seq": 23,
+        "payload_hex": "01",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": null
+      }
+    },
+    {
+      "name": "unknown_opcode_rsp",
+      "kind": "response",
+      "description": "Status 1: unbekannter Opcode.",
+      "answers": "unknown_opcode_req",
+      "hex": "7f1701",
+      "fields": {
+        "opcode": 127,
+        "seq": 23,
+        "status": 1,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": null,
+        "status": "UNKNOWN_OPCODE"
+      }
+    },
+    {
+      "name": "unknown_status_rsp",
+      "kind": "response",
+      "description": "Antwort mit dem Statuswert 8, den v0.2 nicht kennt. Lesbar, der Status hat keinen Namen. Die App behandelt ihn als Fehler.",
+      "hex": "401808",
+      "fields": {
+        "opcode": 64,
+        "seq": 24,
+        "status": 8,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "IDENTIFY",
+        "status": null
+      }
+    },
+    {
+      "name": "evt_button_short",
+      "kind": "event",
+      "description": "Ereignis EVT_BUTTON, kurzer Druck. Die Bytes 1 und 2 sind 0.",
+      "hex": "80000001",
+      "fields": {
+        "opcode": 128,
+        "payload_hex": "01",
+        "params": {
+          "art": 1
+        }
+      },
+      "symbols": {
+        "opcode": "EVT_BUTTON"
+      }
+    },
+    {
+      "name": "evt_button_long",
+      "kind": "event",
+      "description": "Ereignis EVT_BUTTON, langer Druck ab 2 s.",
+      "hex": "80000002",
+      "fields": {
+        "opcode": 128,
+        "payload_hex": "02",
+        "params": {
+          "art": 2
+        }
+      },
+      "symbols": {
+        "opcode": "EVT_BUTTON"
+      }
+    },
+    {
+      "name": "evt_unknown",
+      "kind": "event",
+      "description": "Ereignis mit unbekanntem Opcode 0x81. Der Empfänger übergeht es (Kap. 8).",
+      "assumptions": [
+        "F3"
+      ],
+      "hex": "8100000102",
+      "fields": {
+        "opcode": 129,
+        "payload_hex": "0102",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": null
+      }
+    },
+    {
+      "name": "start_set_extra_req",
+      "kind": "request",
+      "description": "START_SET mit reserviertem Byte 0x5A und einem zusätzlichen Byte am Ende. Beides wird ignoriert, die benannten Felder (params) sind die von start_set_req.",
+      "assumptions": [
+        "F4"
+      ],
+      "decode_only": true,
+      "hex": "10180100e803025aff",
+      "fields": {
+        "opcode": 16,
+        "seq": 24,
+        "payload_hex": "0100e803025aff",
+        "params": {
+          "set_id": 1,
+          "last_dag": 1000,
+          "exercise_id": 2
+        }
+      },
+      "symbols": {
+        "opcode": "START_SET"
+      }
+    },
+    {
+      "name": "error_rsp_with_payload",
+      "kind": "response",
+      "description": "Fehlerantwort (Status 4) mit Nutzdaten, die v0.2 nicht vorsieht. Der Empfänger liest daraus keine Felder.",
+      "assumptions": [
+        "F2"
+      ],
+      "decode_only": true,
+      "hex": "200d04b8100000",
+      "fields": {
+        "opcode": 32,
+        "seq": 13,
+        "status": 4,
+        "payload_hex": "b8100000",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": "STREAM_START",
+        "status": "BUSY"
+      }
+    },
+    {
+      "name": "high_opcode_rsp",
+      "kind": "event",
+      "description": "Kollision: Antwortet der Sensor auf eine Anfrage mit Opcode 0x90 nach Kap. 4.3 mit Status 1, sieht das für die App wie ein unbekanntes Ereignis aus. Die App sendet deshalb nie Opcodes ab 0x80.",
+      "assumptions": [
+        "F3"
+      ],
+      "decode_only": true,
+      "hex": "900501",
+      "fields": {
+        "opcode": 144,
+        "payload_hex": "",
+        "params": {}
+      },
+      "symbols": {
+        "opcode": null
+      }
+    },
+    {
+      "name": "evt_button_reserved_nonzero",
+      "kind": "event",
+      "description": "EVT_BUTTON, bei dem die reservierten Bytes 1 und 2 nicht 0 sind. Der Empfänger ignoriert sie und liest ein Ereignis.",
+      "assumptions": [
+        "F3"
+      ],
+      "decode_only": true,
+      "hex": "80070901",
+      "fields": {
+        "opcode": 128,
+        "payload_hex": "01",
+        "params": {
+          "art": 1
+        }
+      },
+      "symbols": {
+        "opcode": "EVT_BUTTON"
+      }
+    }
+  ]
+}

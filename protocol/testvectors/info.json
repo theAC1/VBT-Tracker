@@ -1,0 +1,181 @@
+{
+  "protocol": "0.2",
+  "source": "docs/02_software/ble-protokoll.md",
+  "generated_by": "protocol/tools/make_vectors.py",
+  "note": "Synthetische Testdaten, keine Messwerte. Nicht von Hand ändern.",
+  "vectors": [
+    {
+      "name": "info_416hz_mtu247",
+      "kind": "info",
+      "description": "Protokoll 0.2, Firmware 6.7.8, hw_rev 9, 416 Hz, ±16 g (0,000488 g/LSB als float32 = 0x39FFDA40), ±2000 dps (0,070 dps/LSB = 0x3D8F5C29), caps Raw-Stream und Replay, device_id 0x1234ABCD, Puffer 5041 Samples (Kap. 6), MTU 247, boot_count 5. Alle Ganzzahlfelder haben verschiedene Werte, damit vertauschte Felder auffallen.",
+      "hex": "000206070809a00140daff39295c8f3d03000000cdab3412b113f7000500",
+      "fields": {
+        "proto_major": 0,
+        "proto_minor": 2,
+        "fw_major": 6,
+        "fw_minor": 7,
+        "fw_patch": 8,
+        "hw_rev": 9,
+        "odr_hz": 416,
+        "acc_g_per_lsb": 0.0004879999905824661,
+        "gyro_dps_per_lsb": 0.07000000029802322,
+        "caps": 3,
+        "device_id": 305441741,
+        "buf_samples": 5041,
+        "att_mtu": 247,
+        "boot_count": 5
+      },
+      "symbols": {
+        "caps": [
+          "RAW_STREAM",
+          "REPLAY"
+        ]
+      }
+    },
+    {
+      "name": "info_208hz_mtu185",
+      "kind": "info",
+      "description": "208 Hz, MTU 185, caps zusätzlich Temperatur (Bit 5), device_id 1.",
+      "hex": "000200010000d00040daff39295c8f3d23000000010000000008b9000100",
+      "fields": {
+        "proto_major": 0,
+        "proto_minor": 2,
+        "fw_major": 0,
+        "fw_minor": 1,
+        "fw_patch": 0,
+        "hw_rev": 0,
+        "odr_hz": 208,
+        "acc_g_per_lsb": 0.0004879999905824661,
+        "gyro_dps_per_lsb": 0.07000000029802322,
+        "caps": 35,
+        "device_id": 1,
+        "buf_samples": 2048,
+        "att_mtu": 185,
+        "boot_count": 1
+      },
+      "symbols": {
+        "caps": [
+          "RAW_STREAM",
+          "REPLAY",
+          "TEMPERATURE"
+        ]
+      }
+    },
+    {
+      "name": "info_mtu23",
+      "kind": "info",
+      "description": "MTU 23, der Wert vor dem Aushandeln. Darunter passt kein Sample in ein Raw-Paket.",
+      "hex": "000200010000a00140daff39295c8f3d010000004200fecab11317002c01",
+      "fields": {
+        "proto_major": 0,
+        "proto_minor": 2,
+        "fw_major": 0,
+        "fw_minor": 1,
+        "fw_patch": 0,
+        "hw_rev": 0,
+        "odr_hz": 416,
+        "acc_g_per_lsb": 0.0004879999905824661,
+        "gyro_dps_per_lsb": 0.07000000029802322,
+        "caps": 1,
+        "device_id": 3405643842,
+        "buf_samples": 5041,
+        "att_mtu": 23,
+        "boot_count": 300
+      },
+      "symbols": {
+        "caps": [
+          "RAW_STREAM"
+        ]
+      }
+    },
+    {
+      "name": "info_max_values",
+      "kind": "info",
+      "description": "Grösste Werte aller Ganzzahlfelder ausser der Protokollversion. In caps sind auch unbekannte Bits gesetzt, die ein Sender nach v0.2 nie setzt. Der Empfänger ignoriert sie (Kap. 8).",
+      "hex": "0002ffffffffffff40daff39295c8f3dffffffffffffffffffffffffffff",
+      "fields": {
+        "proto_major": 0,
+        "proto_minor": 2,
+        "fw_major": 255,
+        "fw_minor": 255,
+        "fw_patch": 255,
+        "hw_rev": 255,
+        "odr_hz": 65535,
+        "acc_g_per_lsb": 0.0004879999905824661,
+        "gyro_dps_per_lsb": 0.07000000029802322,
+        "caps": 4294967295,
+        "device_id": 4294967295,
+        "buf_samples": 65535,
+        "att_mtu": 65535,
+        "boot_count": 65535
+      },
+      "symbols": {
+        "caps": [
+          "RAW_STREAM",
+          "REPLAY",
+          "SENSOR_REPS",
+          "FLASH_LOG",
+          "OTA",
+          "TEMPERATURE"
+        ]
+      }
+    },
+    {
+      "name": "info_proto_1_0",
+      "kind": "info",
+      "description": "Protokoll 1.0: Diese Major-Version kennt eine App für 0.x nicht. Das Paket ist lesbar, die App verweigert aber die Messung und zeigt das an (Kap. 8).",
+      "hex": "010002000004a00140daff39295c8f3d03000000cdab3412b113f7000600",
+      "fields": {
+        "proto_major": 1,
+        "proto_minor": 0,
+        "fw_major": 2,
+        "fw_minor": 0,
+        "fw_patch": 0,
+        "hw_rev": 4,
+        "odr_hz": 416,
+        "acc_g_per_lsb": 0.0004879999905824661,
+        "gyro_dps_per_lsb": 0.07000000029802322,
+        "caps": 3,
+        "device_id": 305441741,
+        "buf_samples": 5041,
+        "att_mtu": 247,
+        "boot_count": 6
+      },
+      "symbols": {
+        "caps": [
+          "RAW_STREAM",
+          "REPLAY"
+        ]
+      }
+    },
+    {
+      "name": "info_extra_bytes",
+      "kind": "info",
+      "description": "Wie info_416hz_mtu247, dazu zwei Bytes am Ende, wie sie eine spätere Minor-Version anhängen darf. Der Empfänger ignoriert sie (Kap. 8).",
+      "decode_only": true,
+      "hex": "000206070809a00140daff39295c8f3d03000000cdab3412b113f70005000102",
+      "fields": {
+        "proto_major": 0,
+        "proto_minor": 2,
+        "fw_major": 6,
+        "fw_minor": 7,
+        "fw_patch": 8,
+        "hw_rev": 9,
+        "odr_hz": 416,
+        "acc_g_per_lsb": 0.0004879999905824661,
+        "gyro_dps_per_lsb": 0.07000000029802322,
+        "caps": 3,
+        "device_id": 305441741,
+        "buf_samples": 5041,
+        "att_mtu": 247,
+        "boot_count": 5
+      },
+      "symbols": {
+        "caps": [
+          "RAW_STREAM",
+          "REPLAY"
+        ]
+      }
+    }
+  ]
+}
