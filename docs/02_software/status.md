@@ -17,6 +17,9 @@
 | Kreisel-Offset | -0.77, -2.25, +0.13 dps | innerhalb ±3 dps aus H2. Offset aus der Ruhe vor jedem Satz ist nötig, die Pipeline macht das |
 | Rauschen Kreisel | 0.137, 0.052, 0.058 dps | Y und Z wie Simulation (rund 0.07). X 2.4 mal höher, Ursache offen (Bewegung am Kabel oder Achse). 1 LSB = 0.07 dps, das Rauschen liegt also bei 1 LSB |
 
+- **Erste Kalibrierung am echten Board** (geführte Aufnahme `20261202T133303Z_lagen.log`, 6 Lagen, ein Durchgang): Offset +4.4 / +4.8 / +17.6 mg, Skala 0.9885 / 0.9989 / 0.9948, Kreisel-Offset -0.98 / -2.22 / +0.25 dps. Betrag der Schwerkraft über die 6 Lagen vorher 0.987 bis 1.023 g (Fehler 13.6 mg RMS). Mit 6 Lagen ist das System gerade bestimmt, der Restfehler null ist keine Kontrolle.
+- **Unabhängige Gegenprobe:** Die Kalibrierung auf den Mittelwert der ersten Aufnahme angewendet (schräge Lage, nicht Teil der Anpassung): Betrag 1.0218 g wird 1.0010 g. Ein einzelner Prüfpunkt, aus gerundeten Werten gerechnet.
+- Das geführte Skript lief am echten Board auf Anhieb durch, die Ruhe-Schwellen passen für dieses Board.
 - Geführte Lagen-Aufnahme `usb_lagen.py` mit Live-Rückmeldung, dazu Mehrlagen-Kalibrierung `vbt/calib.py` (Offset und Skala, 6 Parameter). 21 Tests grün, Ablauf gegen ein Schein-Board am Pseudo-Terminal geprüft, noch nicht am echten Board.
 - Fehler im eigenen Werkzeug gefunden und behoben: `usb_check.py` rechnete die Rate aus dem Median der Abstände und zeigte 420.17 Hz. Der Median springt wegen des 30.5-µs-Rasters in Stufen von gut 1 %. Neu: Samples durch Dauer. Test dazu ergänzt, 17 Tests grün.
 
@@ -26,7 +29,7 @@
 - ODR-Toleranz des LSM6DS3TR-C nicht am Datenblatt belegt. ST nennt für verwandte Chips Abweichungen im Prozentbereich (Forenantworten von ST zu LSM6DSO und IIS3DWB).
 - Messbereich des Kreisels: Bei ±2000 dps liegt das Rauschen bei 1 LSB. Ob ein kleinerer Bereich die Lage verbessert, mit Daten aus echten Sätzen prüfen.
 - LED-Verhalten am Board von Juan noch nicht bestätigt.
-- Aufnahmen 2 (sechs Lagen) und 3 (bekannter Hub) fehlen.
+- Aufnahme 3 (bekannter Hub) fehlt. Kalibrierung mit 9 oder mehr Lagen wiederholen, damit der Restfehler etwas aussagt. Wiederholbarkeit und Temperaturgang der Kalibrierung unbekannt.
 
 ### Blockiert
 - Nichts.
