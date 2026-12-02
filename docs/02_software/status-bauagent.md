@@ -1,6 +1,6 @@
 # Status Bau-Agent
 
-Stand 02.12.2026, nach Sitzung 3. Grundlage: `docs/02_software/auftrag-bauagent.md`. Repository seit 02.12.2026: https://github.com/theAC1/VBT-Tracker.
+Stand 02.12.2026, nach Sitzung 3. Grundlage: `docs/02_software/auftrag-bauagent.md`. Repository: https://github.com/theAC1/VBT-Tracker (seit 02.12.2026 gemeinsam für Hardware und Software, vorher VBT-Tracker-Software).
 
 ## Erledigt
 
@@ -97,9 +97,9 @@ Der Auftrag auf `main` wurde während der Arbeit ergänzt (Commits `2730e3b`, `7
 
 ### GitHub Pages für die Web-App (Sitzung 3)
 
-Juan hat am 02.12.2026 zugestimmt. Die App liegt unter https://theac1.github.io/VBT-Tracker/ und wird aus `main` gebaut.
+Juan hat am 02.12.2026 zugestimmt. Die App wird aus `main` gebaut und unter https://theac1.github.io/VBT-Tracker/ ausgeliefert.
 
-- `.github/workflows/pages.yml`: `npm ci`, `npm test`, `npm run build`, dann Auslieferung von `web/dist`. Läuft bei Änderungen unter `web/`, an `protocol/testvectors/` und von Hand. In einem Pull Request laufen nur Tests und Bau.
+- `.github/workflows/pages.yml`: `npm ci`, `npm test`, `npm run build`, dann Auslieferung von `web/dist`. Läuft auf `main` bei Änderungen unter `web/`, an `protocol/testvectors/` oder an der Workflow-Datei, und von Hand. Ausgeliefert wird nur von `main`. In einem Pull Request laufen nur Tests und Bau.
 - Die Datei liegt ausserhalb des Arbeitsbereichs aus dem Auftrag (Kap. 3). GitHub liest Workflows nur aus `.github/workflows/`, anders geht es nicht. Sonst ist nichts ausserhalb des Arbeitsbereichs angefasst.
 - Einstellung am Repository: Pages eingeschaltet, Quelle "GitHub Actions". Keine Kosten, das Repository ist öffentlich. Rückgängig: Settings, Pages, "Unpublish site", und die Workflow-Datei löschen.
 - Der Test des Exports gegen `logio.py` läuft im Workflow nicht mit (kein Python mit numpy eingerichtet).
@@ -130,7 +130,7 @@ Juan hat am 02.12.2026 zugestimmt. Die App liegt unter https://theac1.github.io/
 
 - Testgeräte, entschieden am 02.12.2026: vorerst Android und Windows-Laptop, kein iPhone. Dafür ist gebaut (Chrome auf Android, Chrome oder Edge auf Windows).
 - GitHub Pages, entschieden am 02.12.2026: ja. Eingeschaltet, siehe oben.
-- Lizenz, entschieden am 02.12.2026: vorerst keine offene Lizenz. Das Repository ist öffentlich lesbar, ohne Lizenz darf es niemand weiterverwenden. Eine Lizenzdatei gibt es darum nicht.
+- Lizenz, entschieden am 02.12.2026: vorerst keine offene Lizenz. Das Repository ist öffentlich lesbar. Ohne Lizenz räumt es niemandem das Recht ein, den Inhalt weiterzuverwenden (nicht rechtlich geprüft). Eine Lizenzdatei gibt es darum nicht.
 
 ## Widersprüche zwischen Auftrag und Protokoll
 

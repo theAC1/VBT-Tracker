@@ -11,17 +11,21 @@ gekennzeichnet: Banner in der Oberfläche, Markierung in der Aufnahmeliste und i
 
 ## Im Browser öffnen, ohne etwas zu installieren
 
-Die App liegt auf GitHub Pages: https://theac1.github.io/VBT-Tracker/
+Die App wird auf GitHub Pages ausgeliefert: https://theac1.github.io/VBT-Tracker/
 
-Die Adresse ist HTTPS, Web Bluetooth läuft dort also auch auf dem Telefon (Chrome auf Android)
-und auf dem Windows-Laptop (Chrome oder Edge). Die Seite ist öffentlich, sie enthält nur die
-App, keine Aufnahmen: Aufnahmen bleiben im Browser, bis sie exportiert werden.
+Die Adresse ist HTTPS. Damit ist die Voraussetzung für Web Bluetooth auf dem Telefon (Chrome
+auf Android) und auf dem Windows-Laptop (Chrome oder Edge) erfüllt. Gegen echte Hardware lief
+es noch nie. Die Seite ist öffentlich, sie enthält nur die App. Aufnahmen werden nirgends
+hochgeladen. Sie liegen nur im Speicher der Seite: vor dem Neuladen oder Schliessen
+exportieren.
 
-Bereitgestellt wird der Stand von `main`, durch `.github/workflows/pages.yml`: Bei jeder
-Änderung unter `web/` oder an den Testvektoren laufen `npm test` und `npm run build`, erst
-danach wird die neue Fassung ausgeliefert. In einem Pull Request laufen nur Tests und Bau.
-Welche Fassung online ist, zeigt der Reiter "Actions" im Repository. Der Test des Exports gegen `logio.py` läuft dort nicht mit (kein
-Python mit numpy eingerichtet), er läuft lokal mit `VBT_PYTHON`.
+Ausgeliefert wird der Stand von `main`, durch `.github/workflows/pages.yml`. Der Workflow
+läuft bei jeder Änderung auf `main` unter `web/`, an den Testvektoren oder an der
+Workflow-Datei, und von Hand (Reiter "Actions", "Run workflow"). Zuerst laufen `npm test`
+und `npm run build`, erst danach wird die neue Fassung ausgeliefert. In einem Pull Request
+laufen nur Tests und Bau. Welcher Stand online ist, zeigt im Repository die Liste
+"Deployments" unter `github-pages`. Der Test des Exports gegen `logio.py` läuft im Workflow
+nicht mit (kein Python mit numpy eingerichtet), er läuft lokal mit `VBT_PYTHON`.
 
 ## Lokal starten
 

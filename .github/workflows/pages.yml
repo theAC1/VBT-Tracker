@@ -38,6 +38,8 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -48,12 +50,14 @@ jobs:
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: web/dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    # Ausgeliefert wird nur von main. Das Environment github-pages laesst ohnehin nichts
+    # anderes zu, so wird ein Lauf von Hand auf einem anderen Zweig aber nicht rot.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
