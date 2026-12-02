@@ -119,6 +119,9 @@ ist das des USB-Loggers, wie es `analysis/vbt/logio.py` liest:
   `device_id`, `firmware`, `boot_count`, `set_id`, `att_mtu`, Zählerstände zu Lücken und
   Nachlieferung, `zeitbasis`.
 - `#I,0,<name>,<odr>,<g/LSB>,<dps/LSB>`: ein Datenstrom mit sechs Achsen.
+  Die Kopfzeile `#M,achsen` sagt, welche Achsen das sind: bei `hw_rev` 0 (Test-Firmware aus
+  AP2, ohne Achsentabelle) die Achsen des Chips wie beim USB-Logger, sonst die
+  Gehäuse-Achsen nach Protokoll.
 - `#B,0,<seq>,<t_us>,1,<flags>` gefolgt von einer Zeile `ax,ay,az,gx,gy,gz`: ein Block pro
   Sample. `seq` ist der `sample_index` des Sensors, `t_us` die Zeit des Samples.
 - `#D,luecke,ab=<index>,anzahl=<n>,gemeldet=ja|nein`: eine Zeile pro Lücke. `logio.py`
@@ -144,6 +147,10 @@ Anker fortgesetzt. Ein Block pro Sample ist nötig, weil `logio.py` innerhalb ei
 mit der nominalen Rate (416 Hz) zurückrechnen würde, die echte Rate aber 428 Hz ist.
 `t_us` wird über den Überlauf bei 2^32 hinweg fortgezählt und kann deshalb grösser als
 2^32 werden.
+
+Eine USB-Aufnahme desselben Satzes lässt sich mit
+`firmware/ble_logger_test/tools/compare_logs.py` Sample für Sample gegen den Export prüfen
+(liegt im Branch der Test-Firmware).
 
 ## Grenzen
 

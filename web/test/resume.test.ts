@@ -185,6 +185,34 @@ describe('Schein-Sensor Kommandos', () => {
     sensor.shutdown();
   });
 
+  it('END_SESSION im laufenden Satz wird abgelehnt, nach STOP_SET angenommen (V12)', async () => {
+    const { clock, ctl, sensor } = setup({ scenario: 'ruhig' });
+    await drive(clock, ctl.connect());
+    const rec = await drive(clock, ctl.startSet());
+    await clock.advance(1000);
+    expect((await drive(clock, ctl.command(P.OP_END_SESSION))).status).toBe(P.RSP_NOT_ALLOWED);
+    await expect(drive(clock, ctl.endSession())).rejects.toThrow('Zuerst den Satz stoppen');
+    expect(ctl.status?.state).toBe(P.STATE_SET);
+    await drive(clock, ctl.stopSet());
+    await until(clock, () => rec.complete);
+    await drive(clock, ctl.endSession());
+    expect(ctl.status?.state).toBe(P.STATE_IDLE);
+    sensor.shutdown();
+  });
+
+  it('STOP_SET waehrend des Einschwingens bricht den Start ab (V7)', async () => {
+    const { clock, ctl, sensor } = setup({ scenario: 'ruhig' });
+    await drive(clock, ctl.connect());
+    expect((await drive(clock, ctl.command(P.OP_START_SET, { set_id: 5, last_dag: 0, exercise_id: 0 }))).status).toBe(P.RSP_OK);
+    await clock.advance(50); // Einschwingzeit 200 ms, Index 0 laeuft noch nicht
+    expect((await drive(clock, ctl.command(P.OP_STOP_SET))).status).toBe(P.RSP_OK);
+    await clock.advance(1000);
+    expect(ctl.status?.state).toBe(P.STATE_IDLE);
+    expect(ctl.status?.idx_head).toBe(0);
+    expect(ctl.stats.packets).toBe(0);
+    sensor.shutdown();
+  });
+
   it('STREAM_START bei MTU unter 31: Status 6', async () => {
     const { clock, ctl, sensor } = setup({ scenario: 'ruhig', attMtu: 23 });
     await drive(clock, ctl.connect()); // afterConnect meldet die Ablehnung nur im Protokoll

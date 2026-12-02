@@ -389,6 +389,8 @@ export class SessionController {
 
   async endSession(): Promise<void> {
     this.requireReady();
+    // V12: Im laufenden Satz lehnt der Sensor ab. Erst stoppen, damit der Rest samt LAST ankommt.
+    if (this.status?.state === P.STATE_SET) throw new CommandError('Zuerst den Satz stoppen');
     await this.commandOk(P.OP_END_SESSION);
     this.log('Session beendet, Sensor gibt den Puffer frei');
   }

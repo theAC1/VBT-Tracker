@@ -90,7 +90,11 @@ export function exportSet(rec: SetRecord, meta: ExportMeta): ExportResult {
   m('boot_count', rec.bootCount);
   m('set_id', rec.setId);
   m('att_mtu', info.att_mtu);
-  m('achsen', 'Gehaeuse-Achsen (Protokoll Kap. 1)');
+  // hw_rev 0 traegt die Test-Firmware (AP2). Sie hat keine Achsentabelle und sendet die Achsen
+  // des Chips, wie der USB-Logger. Erst mit der HAL gilt die Zuordnung aus dem Protokoll.
+  m('achsen', info.hw_rev === 0
+    ? 'Chip-Achsen (hw_rev 0, Test-Firmware ohne Achsentabelle)'
+    : 'Gehaeuse-Achsen (Protokoll Kap. 1)');
   m('samples', rec.count);
   m('satz_vollstaendig', rec.complete ? 'ja (LAST erhalten)' : 'nein (kein LAST erhalten)');
   if (rec.aborted) m('abgebrochen', oneLine(rec.aborted));

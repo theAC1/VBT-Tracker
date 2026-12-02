@@ -241,6 +241,9 @@ export class MockSensor {
         after.push(() => this.stopSet());
         return P.RSP_OK;
       case P.OP_END_SESSION:
+        // V12: Kap. 5 kennt nur PAUSE -> IDLE. Im laufenden Satz lehnt die Test-Firmware ab,
+        // sonst ginge der Rest des Satzes ohne LAST verloren. Die App stoppt zuerst.
+        if (this.state === 'set') return P.RSP_NOT_ALLOWED;
         after.push(() => this.endSession());
         return P.RSP_OK;
       case P.OP_STREAM_START:
@@ -305,6 +308,11 @@ export class MockSensor {
 
   private stopSet(): void {
     this.generate(this.mcuUs());
+    if (this.state === 'settling') {
+      // V7: STOP_SET vor Index 0 bricht den Start ab. Kein Satz, kein LAST, zurueck nach IDLE.
+      this.endSession();
+      return;
+    }
     this.state = 'pause';
     this.lastIndex = this.head;
     this.lastSent = false;

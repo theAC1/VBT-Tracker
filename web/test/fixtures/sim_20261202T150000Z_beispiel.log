@@ -11,7 +11,7 @@
 #M,boot_count,7
 #M,set_id,1
 #M,att_mtu,247
-#M,achsen,Gehaeuse-Achsen (Protokoll Kap. 1)
+#M,achsen,Chip-Achsen (hw_rev 0, Test-Firmware ohne Achsentabelle)
 #M,samples,2662
 #M,satz_vollstaendig,ja (LAST erhalten)
 #M,luecken_gemeldet,1 Luecken, 37 Samples

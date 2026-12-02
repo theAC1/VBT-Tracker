@@ -189,7 +189,7 @@ export class App {
     $<HTMLButtonElement>('btn-disconnect').disabled = !ctl || ctl.connState === 'disconnected';
     $<HTMLButtonElement>('btn-start').disabled = !ready || st?.state === P.STATE_SET;
     $<HTMLButtonElement>('btn-stop').disabled = !ready || st?.state !== P.STATE_SET;
-    $<HTMLButtonElement>('btn-end').disabled = !ready;
+    $<HTMLButtonElement>('btn-end').disabled = !ready || st?.state === P.STATE_SET;
     $<HTMLButtonElement>('btn-identify').disabled = !connected;
     $<HTMLButtonElement>('btn-mock-drop').disabled = !(sim && connected);
     $<HTMLButtonElement>('btn-mock-button').disabled = !(sim && connected);
