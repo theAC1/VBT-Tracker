@@ -25,6 +25,7 @@ class Config:
     strict_rest: bool = True     # Ruhephasen im Satz streng pruefen (siehe find_rests)
     g_tol: float = 0.08          # m/s^2, erlaubte Abweichung vom Ruhebetrag des Satzes
     v_gate: float = 0.03         # m/s, hoechste Restgeschwindigkeit eines Ruhe-Kandidaten
+    realign: bool = True         # Neigung an jeder Ruhephase neu an der Schwerkraft ausrichten (nur orient="gyro")
     a_tol: float = 0.0           # m/s^2, Zuschlag pro Sekunde Abstand zur vorherigen Ruhephase (0 = aus)
     height: bool = False         # Weg-Bedingung an den Enden der konzentrischen Phasen
     starts_at_top: bool = True   # Satz beginnt in der Endlage (Kniebeuge, Bankdruecken)
@@ -116,6 +117,13 @@ def run(acc_raw, gyro_raw, acc_lsb, gyro_lsb, fs, cfg: Config, rests=None):
     else:
         rests = sorted(rests)
         bounds = [rests[0], rests[-1]]
+    tilt_err = []
+    if cfg.realign and cfg.orient == "gyro" and cfg.dedrift == "rests" and len(rests) >= 2:
+        R, tilt_err = ori.realign_tilt(R, acc, rests)
+        v_raw = vel.integrate(vel.world_accel(R, acc), dt)
+        if cfg.lever is not None:
+            v_raw = v_raw - np.einsum("nij,nj->ni", R,
+                                      np.cross(gyro, np.asarray(cfg.lever, float)))
     used = rests if cfg.dedrift == "rests" else bounds
     v = vel.dedrift_linear(v_raw, used)
     if cfg.dedrift == "highpass":
@@ -141,6 +149,6 @@ def run(acc_raw, gyro_raw, acc_lsb, gyro_lsb, fs, cfg: Config, rests=None):
         b, a = butter(2, cfg.peak_lp_hz / (fs / 2))
         v_peak = filtfilt(b, a, v_ax)
     return {
-        "v_ax": v_ax, "axis": axis, "rests": rests, "used_rests": used, "R": R,
+        "v_ax": v_ax, "axis": axis, "rests": rests, "used_rests": used, "R": R, "tilt_err_deg": tilt_err,
         "reps": [rp.metrics(v_ax, fs, p, v_peak) for p in phases],
     }

@@ -140,11 +140,14 @@ def record(a, hub, path):
 
 
 def table(r, hub):
-    out = ["  Nr  Richtung  Weg [m]   Abweichung   Dauer [s]  v mittel  v Spitze [m/s]"]
+    out = ["  Nr  Richtung  Weg [m]  Abweichung  Dauer [s]  Drehweg  Lagefehler  v Spitze [m/s]"]
     for k, m in enumerate(r["moves"], 1):
         d = "hoch  " if m["dz"] > 0 else "runter"
+        if m["sat"]:
+            out.append(f"  {k:2d}  {d}    ---      Sensor am Anschlag, nicht auswertbar ({m['dur']:.1f} s, Drehweg {m['rot_deg']:.0f} Grad)")
+            continue
         err = (abs(m["dz"]) / hub - 1) * 100
-        out.append(f"  {k:2d}  {d}    {abs(m['dz']):.3f}    {err:+6.1f} %      {m['dur']:4.2f}      {abs(m['v_mean']):.2f}      {abs(m['v_peak']):.2f}")
+        out.append(f"  {k:2d}  {d}    {abs(m['dz']):.3f}   {err:+6.1f} %     {m['dur']:4.1f}     {m['rot_deg']:4.0f} Grad  {m['tilt_err_deg']:4.1f} Grad     {abs(m['v_peak']):.2f}")
     return "\n".join(out)
 
 
@@ -153,11 +156,12 @@ def summary(r, hub):
     if n == 0:
         return "  keine Hubbewegung erkannt"
     allm = np.concatenate([r["up"], r["down"]])
-    out = [f"  Bewegungen: {len(r['up'])} hoch, {len(r['down'])} runter, Ruhephasen {r['n_rests']}",
+    out = [f"  Bewegungen ausgewertet: {len(r['up'])} hoch, {len(r['down'])} runter, Ruhephasen {r['n_rests']}"
+           + (f", {r['n_sat']} wegen Anschlag verworfen" if r["n_sat"] else ""),
            f"  Weg im Mittel {allm.mean():.3f} m, Soll {hub:.3f} m, Abweichung {r['err_mean_pct']:+.1f} % ({(allm.mean() - hub) * 100:+.1f} cm)",
            f"  Streuung {r['spread_mm']:.0f} mm, groesste Einzelabweichung {r['err_abs_max_pct']:.1f} %"]
     if len(r["up"]) and len(r["down"]):
-        out.append(f"  hoch {r['up'].mean():.3f} m, runter {r['down'].mean():.3f} m, Schlussfehler ueber alles {r['closure_m'] * 100:+.1f} cm (Soll 0)")
+        out.append(f"  hoch {r['up'].mean():.3f} m, runter {r['down'].mean():.3f} m, Median der Einzelabweichung {np.median(np.abs(allm / hub - 1)) * 100:.1f} %")
     return "\n".join(out)
 
 
@@ -202,8 +206,9 @@ def main():
         if k == 0:
             print(table(r, hub))
         print(summary(r, hub))
-    print("\nEinordnung: Das prueft den Weg, nicht die Geschwindigkeit. Die Soll-Hoehe ist so genau wie dein Massband")
-    print("und das Ablegen (0.5 cm sind bei 0.75 m schon 0.7 %). Die Geschwindigkeiten sind ungeprueft.")
+    print("\nDrehweg = wie stark das Board in der Bewegung gedreht wurde (an der Hantel wenige Grad).")
+    print("Lagefehler = Fehler der Kreisel-Lage am Ende der Bewegung, wird an jeder Ruhephase korrigiert.")
+    print("Einordnung: Das prueft den Weg, nicht die Geschwindigkeit. Die Soll-Hoehe ist so genau wie dein Massband.")
     print(f"Datei: {path}")
 
 

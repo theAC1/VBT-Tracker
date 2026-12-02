@@ -13,6 +13,8 @@ from . import G, logio
 from .pipeline import Config, run
 from .rest import detect_rest
 
+SAT = 32700          # Rohwert, ab dem ein Sample als am Anschlag gilt (int16, knapp unter 32767)
+
 
 def calibrated(data, acc_g_per_lsb, cal):
     """Wendet Offset und Skala auf die Rohwerte an, Einheit bleibt LSB."""
@@ -40,18 +42,24 @@ def evaluate(stream, hub_m=None, cal=None, cfg=None, min_move_m=0.05, rest_s=1.0
     res = run(d[:, 0:3], d[:, 3:6], stream.acc_lsb, stream.gyro_lsb, fs, cfg or Config(), rests=rests)
     v = res["v_ax"]
     moves = []
-    for (a0, a1), (b0, b1) in zip(rests[:-1], rests[1:]):
+    te = res.get("tilt_err_deg", [])
+    for k, ((a0, a1), (b0, b1)) in enumerate(zip(rests[:-1], rests[1:])):
         seg = v[a1:b0]
         dz = float(seg.sum() / fs)
         if abs(dz) < min_move_m or len(seg) == 0:
             continue
         s = np.sign(dz)
-        moves.append({"dz": dz, "dur": len(seg) / fs, "v_mean": float(seg.mean()), "v_peak": float((s * seg).max() * s),
+        raw = stream.data[a1:b0] if tm["lost"] == 0 else np.zeros((0, 6))
+        sat = bool(np.any(np.abs(raw) >= SAT)) if len(raw) else False
+        rot = float(np.degrees(np.sum(np.linalg.norm(gyro[a1:b0], axis=1)) / fs))
+        moves.append({"sat": sat, "rot_deg": rot, "tilt_err_deg": float(te[k + 1]) if len(te) > k + 1 else float("nan"),
+                      "dz": dz, "dur": len(seg) / fs, "v_mean": float(seg.mean()), "v_peak": float((s * seg).max() * s),
                       "t0": a1 / fs})
-    up = np.array([m["dz"] for m in moves if m["dz"] > 0])
-    dn = np.array([-m["dz"] for m in moves if m["dz"] < 0])
+    good = [m for m in moves if not m["sat"]]
+    up = np.array([m["dz"] for m in good if m["dz"] > 0])
+    dn = np.array([-m["dz"] for m in good if m["dz"] < 0])
     out = {"fs": fs, "lost": tm["lost"], "n_rests": len(rests), "moves": moves, "up": up, "down": dn,
-           "closure_m": float(sum(m["dz"] for m in moves)), "dur": len(v) / fs}
+           "n_sat": len(moves) - len(good), "closure_m": float(sum(m["dz"] for m in good)), "dur": len(v) / fs}
     if hub_m:
         allm = np.concatenate([up, dn]) if len(up) + len(dn) else np.zeros(0)
         if len(allm):

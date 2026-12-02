@@ -119,9 +119,9 @@ Wahre MV 0.51 m/s, wahre Spitze 0.79 m/s.
 | Kreisel, nur Satzgrenzen | 120/120 (120) | -0.001 | 0.003 | 0.4 | -0.002 |
 | Mahony, nur Satzgrenzen | 120/120 (120) | -0.040 | 0.028 | 8.4 | -0.064 |
 | VQF, nur Satzgrenzen | 120/120 (120) | +0.018 | 0.008 | 3.6 | +0.035 |
-| Kreisel, Ruhephasen einfach | 120/120 (120) | -0.001 | 0.003 | 0.4 | -0.002 |
-| Kreisel, Ruhephasen streng | 120/120 (120) | -0.001 | 0.003 | 0.4 | -0.002 |
-| Kreisel, Ruhephasen streng + Weg | 120/120 (120) | +0.000 | 0.002 | 0.2 | -0.000 |
+| Kreisel, Ruhephasen einfach | 120/120 (120) | -0.001 | 0.002 | 0.3 | -0.002 |
+| Kreisel, Ruhephasen streng | 120/120 (120) | -0.001 | 0.002 | 0.3 | -0.002 |
+| Kreisel, Ruhephasen streng + Weg | 120/120 (120) | +0.000 | 0.001 | 0.2 | -0.000 |
 | VQF offline, Ruhephasen streng + Weg | 120/120 (120) | -0.000 | 0.002 | 0.3 | -0.000 |
 | Kreisel, Hochpass 0,2 Hz | 120/120 (120) | -0.014 | 0.020 | 3.3 | -0.021 |
 

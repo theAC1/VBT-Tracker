@@ -56,3 +56,46 @@ def vqf_orientation(gyro, acc, dt, offline=False):
         out = _vqf.VQF(dt).updateBatch(gyr, ac)
     q = np.asarray(out["quat6D"])                # w, x, y, z
     return Rot.from_quat(q[:, [1, 2, 3, 0]]).as_matrix()
+
+
+def realign_tilt(R, acc, rests):
+    """Neigung an den Ruhephasen an der Schwerkraft neu ausrichten.
+
+    In Ruhe zeigt die gemessene Beschleunigung nach oben. Weicht die Kreisel-Lage davon ab,
+    ist das der seit der letzten Ruhephase aufgelaufene Lagefehler (Kreisel-Offset, Skala,
+    Anschlag). Er wird als Drehung im Weltsystem bestimmt und zwischen zwei Ruhephasen
+    gleichmaessig ueber die Zeit verteilt. Die Drehung um die Senkrechte bleibt unberuehrt,
+    sie ist aus der Schwerkraft nicht bestimmbar.
+
+    R: (N, 3, 3) Sensor nach Welt, acc: (N, 3), rests: Liste von Indexpaaren.
+    Rueckgabe: korrigierte R und pro Ruhephase der seit der vorherigen Ruhephase neu
+    aufgelaufene Lagefehler in Grad.
+    """
+    from scipy.spatial.transform import Rotation as Rot, Slerp
+    n = len(R)
+    ez = np.array([0.0, 0.0, 1.0])
+    keys, rots, errs, prev = [], [], [], None
+    for a, b in rests:
+        u = np.einsum("nij,nj->ni", R[a:b], acc[a:b]).mean(axis=0)
+        u = u / np.linalg.norm(u)
+        axis = np.cross(u, ez)
+        sn, cs = np.linalg.norm(axis), float(np.dot(u, ez))
+        ang = float(np.arctan2(sn, cs))
+        rv = axis / sn * ang if sn > 1e-12 else np.zeros(3)
+        cur = Rot.from_rotvec(rv)
+        errs.append(np.degrees(ang) if prev is None else float(np.degrees((cur * prev.inv()).magnitude())))
+        prev = cur
+        for i in (a, b - 1):
+            if not keys or i > keys[-1]:
+                keys.append(i)
+                rots.append(rv)
+    if len(keys) < 2:
+        return R, errs
+    if keys[0] > 0:
+        keys.insert(0, 0)
+        rots.insert(0, rots[0])
+    if keys[-1] < n - 1:
+        keys.append(n - 1)
+        rots.append(rots[-1])
+    C = Slerp(np.asarray(keys, float), Rot.from_rotvec(np.asarray(rots)))(np.arange(n, dtype=float)).as_matrix()
+    return np.einsum("nij,njk->nik", C, R), errs

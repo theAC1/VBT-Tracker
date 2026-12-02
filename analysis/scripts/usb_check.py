@@ -38,8 +38,8 @@ def report(path, want_reps=False, mode="vertical"):
         out.append(f"  Abtastrate {tm['fs']:.2f} Hz (Samples durch Dauer), Abweichung von der Nennrate {tm['odr_dev_pct']:+.2f} %")
         out.append(f"  Luecken {tm['gaps']}, geschaetzt verlorene Samples {tm['lost']}, groesster Abstand {tm['max_gap_ms']:.1f} ms")
         out.append(f"  Streuung der Abstaende ohne Luecken {tm['jitter_us']:.0f} us (Polling plus 30.5 us Zeitraster)")
-        sat = int(np.sum(np.abs(s.data) >= 32767))
-        out.append(f"  Werte am Anschlag: {sat}")
+        sat = int(np.sum(np.abs(s.data) >= 32700))
+        out.append(f"  Werte am Anschlag (Betrag ab 32700): {sat}")
         if len(s.temp_raw):
             tc = 25.0 + s.temp_raw / 256.0
             out.append(f"  Chip-Temperatur {tc.min():.1f} bis {tc.max():.1f} Grad C")
