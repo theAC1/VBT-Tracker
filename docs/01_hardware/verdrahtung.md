@@ -68,16 +68,39 @@ Das zweite XIAO sitzt mit angelöteten Stiftleisten auf einem Steckbrett. Die ex
 
 | XIAO | Adafruit 4502 (ISM330DHCX) | ST STEVAL-MKI251A (LSM6DSV320X) | optional Adafruit 4554 (ICM-20948) |
 |---|---|---|---|
-| 3V3 | VIN | VDD und VDDIO | VIN |
-| GND | GND | GND | GND |
-| D4 (SDA) | SDA | SDA | SDA |
-| D5 (SCL) | SCL | SCL | SCL |
-| Adresse | 0x6A ab Werk, 0x6B mit Brücke DO an 3,3 V [B] | über Pin SDO, CS an VDDIO für I2C [A] | nicht nachgeschlagen [O] |
+| 3V3 | VIN | VDD (Pin 1) und VDDIO (Pin 2) | VIN |
+| GND | GND | GND (Pin 13) | GND |
+| D4 (SDA) | SDA | SDA (Pin 21) | SDA |
+| D5 (SCL) | SCL | SCL (Pin 20) | SCL |
+| 3V3 | | CS (Pin 19): hoch heisst I2C | |
+| 3V3 | | SDO/SA0 (Pin 22): hoch heisst Adresse 0x6B | |
+| Adresse | 0x6A ab Werk [B] | **0x6B** mit SDO an 3V3 [B, Familie LSM6DSV] | 0x69 ab Werk [A] |
+| WHO_AM_I | | 0x73 [B, ST-Forum] | |
+
+So hat jeder Sensor am Bus `Wire` eine eigene Adresse. Die eingebaute LSM6DS3TR-C hat zwar ebenfalls 0x6A, sitzt aber am internen Bus `Wire1`.
+
+### Pinbelegung STEVAL-MKI251A (vom gelieferten Board abgelesen, 02.12.2026)
+
+Beschriftung laut Foto des Boards [B]. Die Pin-Nummern sind gezählt (Pin 1 = eckiges Pad oben links, im Gegenuhrzeigersinn) [A]. Vor dem Verdrahten GND und VDD mit dem Multimeter gegenprüfen.
+
+| Links, oben nach unten | Rechts, unten nach oben |
+|---|---|
+| 1 VDD | 13 GND |
+| 2 VDDIO | 14 INT1 |
+| 3 OCS | 15 INT2 |
+| 4 SC | 16 bis 18 ohne Beschriftung |
+| 5 SDX | 19 CS |
+| 6 OSDO | 20 SCL |
+| 7 bis 12 ohne Beschriftung | 21 SDA |
+| | 22 SDO |
+| | 23, 24 ohne Beschriftung |
+
+OCS, SC, SDX, OSDO gehören zur Hilfsschnittstelle (OIS) und bleiben frei. Die Lötbrücken JP1 und JP2 auf dem Board: Funktion nicht geklärt [O], vorerst nicht verändern.
 
 Offen:
-- Pin-Nummern am DIL24-Adapter. Im Text des Datenblatts sind sie nicht eindeutig, das Schaltplanbild oder das gelieferte Board ansehen. [O]
-- Zwei Sensoren am selben Bus brauchen verschiedene Adressen. Eine der beiden ST-IMUs muss auf 0x6B.
+- Pull-up-Widerstände an SDA und SCL: Ob der MKI251A eigene hat, ist offen [O]. Die Adafruit-Boards bringen welche mit [A]. Läuft der MKI251A allein am Bus, je 4,7 kΩ von SDA und SCL nach 3V3.
 - Für den Vergleich müssen alle IMUs starr auf demselben Träger sitzen. Ein Steckbrett ist dafür zu weich, für die Messung an der Stange braucht es einen gedruckten Halter. [O]
+- Hinweis aus dem ST-Forum: Über SPI liefert der MKI251A teils ein falsches WHO_AM_I, über I2C funktioniert er. Wir nutzen ohnehin I2C. [B]
 
 ## 6. Reihenfolge beim Löten
 
@@ -94,8 +117,8 @@ Löten am Akku lässt sich nicht rückgängig machen und ist der heikelste Schri
 
 1. Lötausrüstung und Löterfahrung bei Juan klären.
 2. Litzenschacht am echten Akku und Board prüfen, bei Bedarf verbreitern oder vertiefen.
-3. Pinbelegung von Schalter, Taster und DIL24-Adapter am Teil prüfen.
-4. Schaltplan des Prüfstands zeichnen, sobald die Pin-Nummern des DIL24-Adapters belegt sind.
+3. Pinbelegung von Schalter und Taster am Teil prüfen. DIL24-Adapter: Beschriftung abgelesen (Kap. 5), Pin-Nummern noch mit Multimeter bestätigen.
+4. Schaltplan des Prüfstands zeichnen.
 
 ## Quellen
 
@@ -104,3 +127,7 @@ Löten am Akku lässt sich nicht rückgängig machen und ist der heikelste Schri
 - Adafruit-Anleitung ISM330DHCX (Adresse): https://learn.adafruit.com/lsm6dsox-and-ism330dhc-6-dof-imu?view=all
 - ST Data Brief STEVAL-MKI251A: https://www.st.com/resource/en/data_brief/steval-mki251a.pdf
 - KiCad-Datei Seeed (Pad-Lagen): Repository Seeed-Studio/OPL_Kicad_Library
+- Foto des gelieferten STEVAL-MKI251A von Juan, 02.12.2026 (Beschriftung der Pins)
+- ST Application Note AN6119 (LSM6DSV320X, CS wählt I2C oder SPI): https://www.st.com/resource/en/application_note/an6119-lsm6dsv320x-6axis-imu-with-ai-highg-accelerometer-and-embedded-sensor-fusion-for-highend-applications-car-crash-detection-stmicroelectronics.pdf
+- ST-Forum, Adresse über SA0 bei der LSM6DSV-Familie (0x6A/0x6B): https://community.st.com/mems-sensors-48/lsm6dsv80x-development-1-reading-gyroscope-data-in-polling-mode-167010
+- ST-Forum, MKI251A WHO_AM_I 0x73 und SPI-Problem: https://stcommunity.st.com/t5/mems-sensors/lsm6dsv320x-who-am-i/td-p/821125/page/2

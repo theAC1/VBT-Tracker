@@ -1,6 +1,6 @@
 # BOM und Bestellliste
 
-Stand 30.11.2026, Hardware-Agent. Status: Die Kernteile sind bestellt (Stand der Bestellungen in Kap. 3). Offen: Taster, Qwiic-Kabel, Schalter.
+Stand 02.12.2026, Hardware-Agent. Status: Board und Vergleichs-IMUs sind geliefert (02.12.2026), Akkus und Magnete noch nicht gemeldet (Stand der Bestellungen in Kap. 3). Offen: Taster, Qwiic-Kabel, Schalter.
 
 Legende: [B] = belegt mit Quelle, [A] = Annahme oder Schätzung, [O] = offen, nicht verifiziert.
 
@@ -10,9 +10,9 @@ Lagerangaben sind Momentaufnahmen aus Suchtreffern und können veraltet sein. Vo
 
 | Thema | Vorschlag | Status |
 |---|---|---|
-| Board | Seeed XIAO nRF52840 Sense, 2 Stück (1 Einbau, 1 Entwicklung/Reserve) | bestellt |
+| Board | Seeed XIAO nRF52840 Sense, 2 Stück (1 Einbau, 1 Entwicklung/Reserve) | geliefert 02.12.2026 |
 | IMU | Onboard LSM6DS3TR-C für v1 | fix für v1 |
-| Vergleichs-IMUs | LSM6DSV320X und ISM330DHCX, je 1 Stück, parallel aufzeichnen in M2 | freigegeben am 29.11.2026, bestellt |
+| Vergleichs-IMUs | LSM6DSV320X und ISM330DHCX, je 1 Stück, parallel aufzeichnen in M2 | freigegeben am 29.11.2026, geliefert 02.12.2026 |
 | Akku | LiPo 3,7 V 250 mAh mit Schutzschaltung (Akyga LP502030, 5 x 20 x 30 mm) | bestellt (3 Stück) |
 | Ladestrom | 50 mA (P0.13 hochohmig lassen) = Standardladung 0,2C der Zelle | Freigabe offen |
 | Hauptschalter | Schiebeschalter in der Akku-Plusleitung, bis Sleep-Strom in M3 gemessen ist | Freigabe offen |
@@ -86,10 +86,10 @@ Begründung für 2 Boards: eines bleibt offen auf dem Tisch für Firmware und Me
 
 | Shop | Bestellt | Betrag |
 |---|---|---|
-| Bastelgarage | 2x XIAO nRF52840 Sense | CHF 44.70 mit Versand. Im Beleg: "Warten auf Zahlung" |
+| Bastelgarage | 2x XIAO nRF52840 Sense | CHF 44.70 mit Versand. **Geliefert 02.12.2026** |
 | Galaxus | 3x Akku LP502030, RS PRO Magnete Ø 8 x 4 mm (10 Stück), Folia Mini-Magnete (20 Stück) | CHF 63.12 |
-| DigiKey | STEVAL-MKI251A (CHF 15.58), Adafruit 4554 (CHF 16.52, falscher Artikel) | |
-| DigiKey, zweite Bestellung | Adafruit 4502 (CHF 16.52) | |
+| DigiKey | STEVAL-MKI251A (CHF 15.58), Adafruit 4554 (CHF 16.52, falscher Artikel) | **Geliefert 02.12.2026** |
+| DigiKey, zweite Bestellung | Adafruit 4502 (CHF 16.52) | **Geliefert 02.12.2026** |
 | gpath | 1x Gpath Pin als Referenzgerät | EUR 109 |
 
 Noch nicht bestellt: Taster (Pos. 6), Qwiic-Kabel (Pos. 12), Schalter (Pos. 5), TPU (Pos. 8), PPK2 (Pos. 9).

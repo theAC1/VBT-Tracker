@@ -1,6 +1,6 @@
 # Status Hardware
 
-Letzte Aktualisierung: 30.11.2026 (Sitzung 13, Gehäuse v0.6, Magnete in den Schrägen)
+Letzte Aktualisierung: 02.12.2026 (Sitzung 14, Lieferung Board und Vergleichs-IMUs)
 
 ## Erledigt
 - Sitzung 1 (M0): `bom.md`, Hardware-Teil von `schnittstellen.md` (H1 bis H8), Übergaben und Entscheide.
@@ -44,6 +44,11 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 13, Gehäuse v0.6, Magnete in den Sch
   - **Gehäuse v0.6:** Adapter mit 4 Magneten in den Schrägen (Schlitze von oben, nach dem Druck einkleben). Gehäuse und Adapter mit 3 Magnetpaaren im Dreieck an den Seiten. Kalibrierhalter ohne Magnete. Kollisionen neu gerechnet, keine.
   - 3D-Ansicht, CAD, Exporte und Doku nachgeführt.
 
+- Sitzung 14 (02.12.2026, Fotos von Juan):
+  - Geliefert: 2x XIAO nRF52840, STEVAL-MKI251A, Adafruit 4502, Adafruit 4554. Akkus und Magnete nicht gemeldet.
+  - Auf dem Etikett des XIAO steht nur «XIAO-nRF52840» (Funkmodul, gilt für beide Varianten). Ob es die Sense-Variante ist, zeigt erst der erste Test (IMU am Bus `Wire1` auf 0x6A). Das Bauteil unten rechts mit Schallöffnung spricht für das Mikrofon der Sense [A].
+  - Pinbelegung STEVAL-MKI251A vom Foto abgelesen, Prüfstand-Verdrahtung mit Adressen festgelegt (`verdrahtung.md` Kap. 5): LSM6DSV320X auf 0x6B, ISM330DHCX 0x6A, ICM-20948 0x69.
+
 ## Ablage
 - Massgebend für geteilte Dateien (`docs/shared/`, `docs/02_software/`) bleibt das Claude-Projekt. Sie liegen nicht im Hardware-Repository.
 - `docs/01_hardware/` wird in beiden Ablagen geführt. Nach jeder Sitzung beide nachführen.
@@ -52,10 +57,11 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 13, Gehäuse v0.6, Magnete in den Sch
 ## Offen
 - Juan: Lötausrüstung und Löterfahrung vorhanden? Davon hängt ab, wie Prüfstand und Einbau verdrahtet werden.
 - Juan: Rückmeldung zur Magnetlage v0.6 (Parameter `MAG_POS`, `FLANK_X`, `FLANK_S` im Skript).
-- Zu testen: Halt an der Stange und dünne Haut über den Flankenmagneten beim Ablegen, Magnet am Board-Ende gegen Spule, Sitz im Kalibrierhalter, Litzenschacht am echten Akku. Pin-Nummern des DIL24-Adapters fehlen noch.
+- Zu testen: Halt an der Stange und dünne Haut über den Flankenmagneten beim Ablegen, Magnet am Board-Ende gegen Spule, Sitz im Kalibrierhalter, Litzenschacht am echten Akku. DIL24-Adapter: Pin-Nummern mit Multimeter bestätigen.
+- Erster Test XIAO: Sense-Variante bestätigen (I2C-Scan an `Wire1`).
 - Noch zu bestellen: Taster 6 x 6 x 4,3 mm, Qwiic-Kabel (Empfehlung: Adafruit 4209 mit Steckern, DigiKey 1528-4209-ND, dazu 4397 mit Buchsen), Schalter SS-12D00-G3, Steckbrett und Stiftleisten falls nicht vorhanden.
 - Juan: PPK2 ja/nein, TPU jetzt oder später. Lizenz fürs Repository wählen.
-- Vergleichs-IMUs: Pinbelegung DIL24-Adapter und Adresse des LSM6DSV320X am Datenblatt prüfen, Arduino-Treiber suchen, Prüfstand-Halter konstruieren.
+- Vergleichs-IMUs: Arduino-Treiber LSM6DSV320X suchen, Pull-ups am MKI251A klären, Prüfstand-Halter konstruieren.
 - Die neuen Board-Fakten in `schnittstellen.md` (H7, H8) nachführen.
 - Aus `abstimmung.md` Kap. 4, noch nicht bearbeitet: L2 `hal_device_id()`, L3 `hal_reboot()`, L5 FIFO-Tiefe, L4 Einschwingzeit der IMU.
 - Gehäuse: Boarddicke und USB-C-Überstand am echten Board messen. Bezugsquelle für Schalter SS-12D00-G3.
@@ -66,11 +72,12 @@ Letzte Aktualisierung: 30.11.2026 (Sitzung 13, Gehäuse v0.6, Magnete in den Sch
 - Noch zu dokumentieren: Filtereinstellung der IMU (Punkt 7 des Software-Agenten).
 
 ## Blockiert
-- Probedruck mit Passungsprüfung und alles mit echter Hardware, bis bestellt und geliefert ist.
+- Probedruck mit Passungsprüfung, bis Akkus und Magnete da sind.
+- Prüfstand, bis Stiftleisten gelötet sind oder Qwiic-Kabel da sind.
 
 ## Nächster Schritt
-1. Restbestellung durch Juan (Taster, Kabel, Schalter).
-2. Pin-Nummern des DIL24-Adapters am Schaltplanbild oder am Board klären, Prüfstand-Halter konstruieren.
+1. Inbetriebnahme XIAO ohne Löten, nur über USB: Bootloader, Blinken, I2C-Scan an `Wire1`, Akkuspannung.
+2. Restbestellung durch Juan (Taster, Kabel, Schalter). Prüfstand-Halter konstruieren.
 3. `schnittstellen.md` nachführen (Board-Fakten, L2, L3, L5, L4).
 4. `firmware-hal.md`, `strombudget.md`, `testplan.md` (mit IMU-Vergleich).
 5. Nach Lieferung: Bauteile messen, CAD-Parameter anpassen, Probedruck.
