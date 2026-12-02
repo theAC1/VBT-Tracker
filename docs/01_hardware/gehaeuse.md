@@ -1,6 +1,6 @@
 # Gehäuse-Entwurf v0.7
 
-Stand 30.11.2026, Hardware-Agent. Status: Entwurf im CAD. Nichts gedruckt, nichts gemessen, keine Hardware vorhanden.
+Stand 02.12.2026, Hardware-Agent. Status: Entwurf im CAD. Nichts gedruckt, nichts gemessen. Board und Vergleichs-IMUs sind geliefert, Akkus und Magnete noch nicht.
 
 Legende: [B] belegt, [A] Annahme, [O] offen, [R] gerechnet (aus dem CAD-Modell).
 

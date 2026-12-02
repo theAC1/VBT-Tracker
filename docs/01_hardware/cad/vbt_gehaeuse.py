@@ -1,6 +1,6 @@
 """
-VBT Tracker, Gehaeuse-Entwurf v0.6 (parametrisch, CadQuery)
-Stand 30.11.2026, Hardware-Agent. ENTWURF, nicht gedruckt, nicht getestet.
+VBT Tracker, Gehaeuse-Entwurf v0.7 (parametrisch, CadQuery)
+Stand 02.12.2026, Hardware-Agent. ENTWURF, nicht gedruckt, nicht getestet.
 
 Koordinaten wie in docs/shared/schnittstellen.md (H3):
   X = lange Kante (parallel zur Stangenachse), Y = Breite, Z = weg von der Stange.
