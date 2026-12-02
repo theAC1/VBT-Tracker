@@ -39,7 +39,8 @@ Wegwerf-Sketch für das Seeed XIAO nRF52840 Sense nach `docs/02_software/auftrag
 | Schlüssel für `hal_kv` | H5 legt keine fest. Annahme: 0x0001 für `boot_count`, als uint16 |
 | `hal_device_id` | steht noch nicht in H5, nur als Vorschlag in `docs/01_hardware/firmware-hal.md` Kap. 5 (64 Bit aus FICR DEVICEID). So umgesetzt, ins Info-Paket gehen die unteren 32 Bit |
 | `hal_reboot` | ebenfalls nur Vorschlag, der Typ von `mode` ist nicht festgelegt. Nicht umgesetzt, REBOOT ruft im Sketch den Systemreset direkt |
-| `hal_imu_poll`, `hal_imu_who_am_i`, `hal_imu_held`, `hal_imu_bus_errors` | gibt es nur in der Test-HAL. Mit der echten HAL (Sensor-FIFO, eigener Task) fallen sie weg, der Sketch muss dann an diesen Stellen angepasst werden |
+| `hal_imu_poll`, `hal_imu_who_am_i`, `hal_imu_held`, `hal_imu_bus_errors` | gibt es nur in der Test-HAL. Mit der echten HAL (Sensor-FIFO) fallen sie weg, der Sketch muss dann an diesen Stellen angepasst werden |
+| Abweichungen der Test-HAL | ein Sample je Block (Polling statt Sensor-FIFO), Zeitstempel beim Auslesen, nur 208 oder 416 Hz bei 16 g und 2000 dps, `hal_imu_dropped` aus der Zeit geschätzt, `hal_usb_present` erst nach dem Start von Bluetooth gültig |
 | `hal_batt_mv`, `hal_batt_charging`, `hal_temp_c`, `hal_led_set`, `hal_button_set_cb`, `hal_may_sleep`, `hal_wake_reason` | aus H5, hier nicht umgesetzt. Akku und Laden überlässt der Auftrag der HAL, die LEDs schaltet der Sketch direkt, einen Taster hat das blosse Board nicht |
 | Achsen | H4 verlangt Gehäuse-Achsen. Die Zuordnung in H3 ist noch offen, die Test-HAL liefert Chip-Achsen |
 | Reihenfolge beim Start | `hal_init` folgt `firmware-hal.md` Kap. 1, Schritte 1 bis 4: P0.14 LOW, P1.08 HIGH mit hoher Treiberstärke, `Wire1` mit 400 kHz und WHO_AM_I, RTC2. Der Sketch setzt P0.14 zusätzlich als erste Anweisung in `setup()` |
@@ -58,7 +59,7 @@ arduino-cli compile -b Seeeduino:nrf52:xiaonRF52840Sense --warnings all firmware
 arduino-cli upload  -b Seeeduino:nrf52:xiaonRF52840Sense -p /dev/ttyACM0 firmware/ble_logger_test
 ```
 
-Unter Windows (nicht am Board ausprobiert, nur das Übersetzen lief dort): Der Port heisst `COM<n>`, `arduino-cli board list` zeigt ihn. `adafruit-nrfutil` muss nicht installiert werden, das Board-Paket bringt es für Windows mit. Statt `cat /dev/ttyACM0` zeigt `arduino-cli monitor -p COM<n> --config 115200` die Ausgabe. Den Monitor vor `usb_record.py` schliessen, den Port kann nur ein Programm öffnen. `usb_record.py` findet den Port selbst oder nimmt `--port COM<n>`.
+Unter Windows (nicht am Board ausprobiert, dort liefen nur Übersetzen und Tests): Der Port heisst `COM<n>`, `arduino-cli board list` zeigt ihn. `adafruit-nrfutil` muss nicht installiert werden, das Board-Paket bringt es für Windows mit. Statt `cat /dev/ttyACM0` zeigt `arduino-cli monitor -p COM<n> --config 115200` die Ausgabe. Den Monitor vor `usb_record.py` schliessen, den Port kann nur ein Programm öffnen. `usb_record.py` findet den Port selbst oder nimmt `--port COM<n>`.
 
 ## Tests auf dem Rechner
 

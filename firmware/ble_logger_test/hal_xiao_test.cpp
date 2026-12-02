@@ -66,7 +66,7 @@ static uint8_t who_am_i = 0;             // in hal_init gelesen
 static uint32_t rtc_last = 0;
 static uint64_t rtc_high = 0;
 
-uint64_t hal_time_us(void) {            // nur aus loop() rufen, oefter als alle 512 s
+uint64_t hal_time_us(void) {            // nur aus dem Task von setup() und loop() rufen, oefter als alle 512 s
   uint32_t c = NRF_RTC2->COUNTER & 0x00FFFFFF;
   if (c < rtc_last) rtc_high += 0x01000000ULL;
   rtc_last = c;

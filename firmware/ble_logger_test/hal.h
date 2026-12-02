@@ -1,8 +1,9 @@
 // VBT Tracker: Zugriff auf die Hardware hinter HAL-Namen
 //
 // Die echte Hardware-Schicht (HAL) baut der Hardware-Agent. Diese Datei ist nur
-// die Naht: Der Rest der Test-Firmware ruft ausschliesslich diese Funktionen,
-// damit sich die Umsetzung (hal_xiao_test.cpp) spaeter ersetzen laesst.
+// die Naht: IMU, Zeit, Geraetenummer, USB-Spannung und Speicher erreicht der Sketch
+// nur ueber diese Funktionen, damit sich die Umsetzung (hal_xiao_test.cpp) spaeter
+// ersetzen laesst. P0.14, LEDs, Serial und den Systemreset bedient der Sketch selbst.
 //
 // Namen, Typen und Signaturen folgen docs/shared/schnittstellen.md, Teil Hardware
 // v0.1: Rohdatenformat H4, HAL-API H5. Die HAL ist dort in C gehalten, darum
@@ -43,7 +44,9 @@ typedef struct __attribute__((packed)) {
 #define HAL_IMU_FLAG_SAT  0x02   // Bit1: Anschlag im Block. ABWEICHUNG: Diese Test-HAL setzt es
                                  // nie, den Anschlag prueft die Anwendungsschicht (vbt_core)
 
-// H4: ein Block. Diese Test-HAL liefert immer count = 1.
+// H4: ein Block je Auslesen des Sensor-FIFO, 4 oder 8 Samples.
+// ABWEICHUNG: Diese Test-HAL fragt die IMU ab (Polling) und liefert immer count = 1. t_us
+// entsteht darum beim Auslesen des Samples und nicht beim Interrupt des FIFO.
 typedef struct {
   uint32_t seq;         // Index des ersten Samples seit hal_imu_start(), springt um verlorene Samples
   uint64_t t_us;        // MCU-Zeit des LETZTEN Samples im Block, us seit Boot

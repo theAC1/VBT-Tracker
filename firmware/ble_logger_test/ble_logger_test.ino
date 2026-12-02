@@ -44,7 +44,7 @@
 #define FW_MAJOR 0
 #define FW_MINOR 1
 #define FW_PATCH 0
-#define HW_REV 0                        // der Hardware-Agent hat noch keine Nummer vergeben
+#define HW_REV 0                        // H1 nennt 1 fuer den Prototyp. 0, bis die Achsen ausgemessen sind (Auftrag, W5)
 
 #define ODR_HZ 416                      // Nennrate. Gemessen am Board: rund 428 Hz.
 #define ACC_RANGE_G 16

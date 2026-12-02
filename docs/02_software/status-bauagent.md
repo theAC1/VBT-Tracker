@@ -97,13 +97,13 @@ Der Auftrag auf `main` wurde während der Arbeit ergänzt (Commits `2730e3b`, `7
 
 ### `hal.h` nach `schnittstellen.md` (Sitzung 3)
 
-Seit 02.12.2026 liegen `docs/shared/schnittstellen.md` und `docs/01_hardware/firmware-hal.md` im Repository. Die Namen in `hal.h` waren bis dahin geraten, jetzt folgen sie H4 und H5:
+Seit 02.12.2026 liegen `docs/shared/schnittstellen.md` und `docs/01_hardware/firmware-hal.md` im Repository. Die Signaturen und ein Teil der Namen in `hal.h` waren bis dahin geraten, jetzt folgen sie H4 und H5:
 
 - Sample und Block wie in H4, Block-Callback statt einzelner Argumente.
 - `hal_init`, `hal_imu_start` (mit den Bereichen), `hal_imu_stop`, `hal_imu_get_scale`, `hal_imu_dropped`, `hal_time_us`, `hal_usb_present`, `hal_kv_read`, `hal_kv_write` mit den Signaturen aus H5, Rückgabe 0 = ok.
 - `hal_init` folgt `firmware-hal.md` Kap. 1, Schritte 1 bis 4, und meldet eine fehlende IMU über den Rückgabewert.
-- In `hal.h` ist jede Stelle markiert, die nicht aus H4 und H5 stammt: ANNAHME, VORSCHLAG, NUR TEST-HAL, ABWEICHUNG. Die Übersicht steht im README der Firmware, Abschnitt "Die Naht zur HAL".
-- Das Verhalten ist sonst gleich. Zwei Ausnahmen: Der Zähler der Neustarts liegt in einer anderen Datei im Flash und beginnt einmal wieder bei 1. Den Fehler "IMU nicht gefunden" liefert jetzt `hal_init`.
+- In `hal.h` sind die Stellen markiert, die nicht aus H4 und H5 stammen: ANNAHME, VORSCHLAG, NUR TEST-HAL, ABWEICHUNG. Die Übersicht steht im README der Firmware, Abschnitt "Die Naht zur HAL".
+- Das Verhalten ist sonst gleich. Eine Ausnahme: Der Zähler der Neustarts liegt in einer anderen Datei im Flash und beginnt einmal wieder bei 1.
 - Die Anleitung zur Abnahme nennt zusätzlich die Befehle für Windows (nicht am Board ausprobiert) und die Adresse der App auf GitHub Pages.
 
 | Aussage | Stand |
@@ -112,9 +112,10 @@ Seit 02.12.2026 liegen `docs/shared/schnittstellen.md` und `docs/01_hardware/fir
 | Sketch mit der neuen Naht | nur übersetzt, `--warnings all`, keine Warnung im eigenen Code |
 | `hal.h` gegen H4, H5 und `firmware-hal.md` | von Claude Opus Zeile für Zeile verglichen: Signaturen stimmen, kein Hindernis. Drei Punkte behoben: WHO_AM_I wurde zweimal gelesen, `hal_imu_get_scale` ohne Prüfung des Rückgabewerts, Abweichungen der Test-HAL ohne Marke |
 | Naht gegen den Quelltext des Board-Pakets | von Gemini 4 Neon gegen Seeeduino:nrf52 1.1.13 gelesen und mit dem Compiler des Pakets nachgeprüft: Dateisystem (`hal_kv`), zweites Setzen von P0.14 ohne Zucken, `extern "C"`, gepacktes Sample ohne Zugriffsfehler, FICR bei laufendem SoftDevice. Kein Hindernis. Dieselben zwei Punkte wie Opus (WHO_AM_I, `hal_imu_get_scale`), dazu behoben: `count` im Block wird auf 32 begrenzt. Bekannt und nicht behoben: `hal_kv_write` bemerkt einen Fehler beim Schliessen der Datei nicht, das Dateisystem meldet ihn nicht |
+| Texte gegen den Code | von Claude Sonnet geprüft. Drei falsche Aussagen behoben: Kommentar zu `HW_REV`, unvollständige Gründe, warum die echte HAL noch nicht passt, fehlende Marken und Zeilen für Abweichungen der Test-HAL. Dazu neun kleinere Stellen im Wortlaut |
 | Am Board | **lief nie auf Hardware** |
 
-Die echte HAL kann `hal_xiao_test.cpp` noch nicht ohne Änderung am Sketch ersetzen. Gründe stehen unten bei den Fragen zur HAL (H-1 bis H-9).
+Die echte HAL kann `hal_xiao_test.cpp` noch nicht ohne Änderung am Sketch ersetzen. Der Sketch ruft `hal_imu_poll`, `hal_imu_who_am_i`, `hal_imu_held` und `hal_imu_bus_errors`, die es nur in der Test-HAL gibt, und ist nicht gegen einen Callback aus einem anderen Task geschützt (H-3 und H-9 unten, README der Firmware).
 
 ### GitHub Pages für die Web-App (Sitzung 3)
 
@@ -144,7 +145,7 @@ Juan hat am 02.12.2026 zugestimmt. Die App wird aus `main` gebaut und unter http
 
 ## Nächster Schritt
 
-1. Die drei Pull Requests sind auf Auftrag von Juan vom Bau-Agenten geprüft und am 02.12.2026 zusammengeführt. Die Fragen unten beantwortet der Software-Agent.
+1. Die drei Pull Requests sind auf Auftrag von Juan vom Bau-Agenten geprüft und am 02.12.2026 zusammengeführt. Die Umstellung der Naht aus Sitzung 3 folgt in Pull Request 5. Die Fragen unten beantwortet der Software-Agent.
 2. Juan flasht die Test-Firmware und meldet, was am Board anders läuft als beschrieben. Ich rechne mit Fehlern im Bluetooth-Teil, der ist nur übersetzt.
 3. Hardware-Agent und Software-Agent beantworten die Fragen zur HAL unten. Danach passe ich die Naht an.
 
@@ -215,13 +216,13 @@ Jede Zeile ist eine Lücke oder Mehrdeutigkeit in `ble-protokoll.md` v0.2. Bis z
 
 ### Fragen zur HAL (an Hardware-Agent und Software-Agent)
 
-Lücken und Widersprüche in `docs/shared/schnittstellen.md` (H1 bis H5) und `docs/01_hardware/firmware-hal.md`, soweit sie die Naht `hal.h` betreffen. Die Lesart rechts ist umgesetzt und in `hal.h` markiert. An den Dokumenten selbst habe ich nichts geändert.
+Lücken und Widersprüche in `docs/shared/schnittstellen.md` (H1 bis H5) und `docs/01_hardware/firmware-hal.md`, soweit sie die Naht `hal.h` betreffen. Die Lesart rechts ist umgesetzt und in `hal.h` oder im Sketch festgehalten. An den Dokumenten selbst habe ich nichts geändert.
 
 | Nr. | Stelle | Frage | Umgesetzt bis zur Antwort |
 |---|---|---|---|
 | H-1 | H5 | `hal_imu_block_cb_t` ist genannt, seine Signatur nicht | `void (*)(const hal_imu_block_t *)`, der Block gilt nur während des Aufrufs |
 | H-2 | H4, `firmware-hal.md` Kap. 4 | H4 hat im Block Bit 1 "Anschlag im Block". `firmware-hal.md` sagt, die HAL melde Rohwerte unverändert, die Prüfung mache die Software. Wer prüft, und ab welchem Wert (Protokoll F9)? Namen für die Bits fehlen | Namen `HAL_IMU_FLAG_LOST` und `HAL_IMU_FLAG_SAT`. Die Test-HAL setzt Bit 1 nie, `vbt_core` prüft jedes Sample (Betrag ab 32700) |
-| H-3 | H5 | Der Callback kommt "im Task-Kontext". Aus welchem Task? Die Test-Firmware rechnet in `loop()` und ist nicht dagegen geschützt, dass ein anderer Task Samples einliefert | Die Test-HAL ruft den Callback aus `hal_imu_poll`, also aus `loop()`. Mit einer HAL, die aus einem eigenen Task ruft, braucht der Sketch zuerst einen Schutz um `on_imu_block` |
+| H-3 | H5 | Der Callback kommt "im Task-Kontext". Aus welchem Task? Die Test-Firmware rechnet in `loop()` und ist nicht dagegen geschützt, dass ein anderer Task Samples einliefert | Die Test-HAL ruft den Callback aus `hal_imu_poll`, also aus `loop()`. Mit einer HAL, die aus einem eigenen Task ruft, braucht der Sketch zuerst einen Schutz für alle gemeinsamen Daten (`core`, Zähler des Satzes), nicht nur in `on_imu_block` |
 | H-4 | H5 | Schlüssel für `hal_kv` sind nicht festgelegt, auch nicht, was beim Lesen mit anderer Länge gilt | 0x0001 für `boot_count` (uint16). Andere Länge oder fehlender Schlüssel: Fehler |
 | H-5 | H5 | Gilt `hal_imu_get_scale` schon vor `hal_imu_start`? Das Info-Paket braucht die Werte vor dem ersten Satz | Ja. Lehnt die HAL ab, nimmt der Sketch die Werte aus H2 für 16 g und 2000 dps |
 | H-6 | H5, `firmware-hal.md` Kap. 1 | H5 nennt für `hal_init` den IMU-Reset, Kap. 1 stellt dort in Schritt 5 schon IMU und FIFO ein. Rate und Bereiche kommen aber erst mit `hal_imu_start` | Die Test-HAL setzt die IMU erst in `hal_imu_start` zurück und stellt sie dort ein, wie der USB-Logger |
@@ -229,7 +230,7 @@ Lücken und Widersprüche in `docs/shared/schnittstellen.md` (H1 bis H5) und `do
 | H-8 | H1, Auftrag | H1 nennt `hw_rev` 1 für den Prototyp. Der Auftrag verlangt `hw_rev` 0, bis die Achsen ausgemessen sind | `hw_rev` 0 (W5) |
 | H-9 | H5 | H5 hat keinen Aufruf für WHO_AM_I. Die Zeile `#H` der USB-Ausgabe zeigt den Wert | `hal_imu_who_am_i` nur in der Test-HAL. Mit der echten HAL fiele der Wert aus `#H` weg |
 
-Beim Vergleich aufgefallen, ohne Folge für die Test-Firmware (sie nutzt den Sensor-FIFO nicht):
+Beim Vergleich aufgefallen, ohne Folge für die Test-Firmware:
 
 - FIFO-Reserve: H4 nennt 682 Samples, `firmware-hal.md` Kap. 4 plant mit 341.
 - Blockgrösse: H4 nennt 4 oder 8 Samples (rund 19 ms), `firmware-hal.md` Kap. 4 eine Schwelle von 32 Samples (75 ms). Mit Schwelle 32 und `HAL_IMU_BLOCK_MAX` 32 kann ein Auslesen mehr Samples enthalten, als in einen Block passen.
